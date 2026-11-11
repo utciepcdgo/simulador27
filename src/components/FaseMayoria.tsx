@@ -1,4 +1,4 @@
-import { useMemo } from 'react'
+import { useMemo, type CSSProperties } from 'react'
 import { useDroppable } from '@dnd-kit/core'
 import { AnimatePresence, m } from 'motion/react'
 import {
@@ -15,7 +15,7 @@ import type { Bloque, DistritoActivo, DistritoEvaluado, IdPartido } from '../dom
 import { plural } from '../domain/texto'
 import { aparicion, ficha } from '../lib/animacion'
 import { acentoDeBloque, rotuloRango } from '../lib/bloques'
-import { COLOR_EMBLEMA, textoSobre } from '../lib/emblemas'
+import { COLOR_EMBLEMA, sobreFondo, textosSobre } from '../lib/emblemas'
 import { descripcion } from '../lib/formula'
 import { cn } from '../lib/utils'
 import { useConfiguracion, useCriterios } from '../store/configuracion'
@@ -33,6 +33,15 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '.
 import { Tabs, TabsContent, TabsList, TabsTrigger } from './ui/tabs'
 
 const BLOQUES: readonly Bloque[] = ['Alta', 'Media', 'Baja']
+
+/**
+ * Cuánto color lleva la cabecera del tablero.
+ *
+ * A pleno color bastaba un solo texto para los once emblemas; rebajado, la
+ * mezcla con la tarjeta empuja al PRI, al PT y a SOMOS a la zona media y hace
+ * falta elegirlo por tema. Ver `textosSobre`.
+ */
+const TINTE_CABECERA = 80
 
 const SIN_FORMULA = 'sin-formula'
 
@@ -392,15 +401,26 @@ function Tablero({
         una regla encima sería decir dos veces lo mismo.
       */}
       <CardHeader
-        className={cn(color && '-mt-(--card-spacing) rounded-t-xl pb-(--card-spacing) pt-(--card-spacing)')}
-        style={color ? { backgroundColor: color, color: textoSobre(color) } : undefined}
+        className={cn(
+          color &&
+            '-mt-(--card-spacing) rounded-t-xl pt-(--card-spacing) pb-(--card-spacing) text-(--texto-claro) dark:text-(--texto-oscuro)',
+        )}
+        style={
+          color
+            ? ({
+                backgroundColor: sobreFondo(color, TINTE_CABECERA),
+                '--texto-claro': textosSobre(color, TINTE_CABECERA).claro,
+                '--texto-oscuro': textosSobre(color, TINTE_CABECERA).oscuro,
+              } as CSSProperties)
+            : undefined
+        }
       >
         <CardTitle className="flex min-w-0 items-center gap-2 text-base">
           {/* La etiqueta ya trae las siglas dentro, así que aquí va el emblema
               solo: repetirlas al lado sería tartamudear. */}
           <EmblemasDe
             partidos={ambito.partido !== null ? [ambito.partido] : integrantes}
-            tamano="lg"
+            tamano="xl"
           />
           <span className="min-w-0 truncate">{ambito.etiqueta}</span>
           {/*

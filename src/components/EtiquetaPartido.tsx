@@ -21,6 +21,12 @@ const TAMANO = {
   sm: 'size-5',
   md: 'size-6',
   lg: 'size-8',
+  /**
+   * El tope, y no uno redondo por gusto: 64 px por 1.5 son 96, justo por debajo
+   * de los 97 del archivo. Un paso más y la cabecera mostraría interpolación en
+   * el tamaño de texto «Mayor».
+   */
+  xl: 'size-16',
 } as const
 
 /**
