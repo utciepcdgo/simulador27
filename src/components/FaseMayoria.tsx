@@ -38,17 +38,27 @@ const BLOQUES: readonly Bloque[] = ['Alta', 'Media', 'Baja']
  * El degradado de la cabecera: arranca en el color del partido y se apaga hacia
  * la derecha hasta desaparecer.
  *
- * Las tres paradas no son decorativas, las decide el contraste. El tramo
- * intenso —el 80% que se pidió— cubre el emblema, que es una imagen y no tiene
- * que leerse. A las 9rem ya ha caído al 25%, y ahí es donde empieza el texto:
- * medido contra los once emblemas, el título da 9.7:1 en claro y 7.4:1 en
- * oscuro sobre ese tramo. Si el 80% llegara hasta el texto, bajaría a 2.6:1.
+ * **Las seis rem de la segunda parada no son ajustables.** Es donde empieza el
+ * texto —1.5rem de relleno, 4rem de emblema y 0.5 de hueco—, y ahí el color no
+ * puede pasar del 25%: medido contra los once emblemas, la descripción atenuada
+ * da 4.5:1 en claro y 4.6:1 en oscuro justo a esa intensidad, y a un 30% ya cae
+ * a 4.3. El título aguanta más, pero manda el más débil de los dos. Si el tramo
+ * intenso alcanzara al texto, el contraste se desplomaría a 2.6:1.
+ *
+ * Lo que sí se puede alargar es la cola, y de ahí la tercera parada: el color
+ * recorre media cabecera ya apagado antes de desaparecer del todo al final.
  *
  * Terminar en `transparent` y no en un color deja que se vea la tarjeta, que es
  * lo que lo adapta a los dos temas sin una segunda tabla de valores.
  */
 function degradadoDeCabecera(color: string): string {
-  return `linear-gradient(to right, ${sobreFondo(color, 80)} 0, ${sobreFondo(color, 25)} 9rem, transparent 60%)`
+  return [
+    'linear-gradient(to right',
+    `${sobreFondo(color, 80)} 0`,
+    `${sobreFondo(color, 25)} 6rem`,
+    `${sobreFondo(color, 10)} 45%`,
+    'transparent 100%)',
+  ].join(', ')
 }
 
 const SIN_FORMULA = 'sin-formula'
