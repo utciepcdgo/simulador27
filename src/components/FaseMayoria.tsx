@@ -15,7 +15,7 @@ import type { Bloque, DistritoActivo, DistritoEvaluado, IdPartido } from '../dom
 import { plural } from '../domain/texto'
 import { aparicion, ficha } from '../lib/animacion'
 import { acentoDeBloque, rotuloRango } from '../lib/bloques'
-import { COLOR_EMBLEMA } from '../lib/emblemas'
+import { COLOR_EMBLEMA, sobreFondo } from '../lib/emblemas'
 import { descripcion } from '../lib/formula'
 import { cn } from '../lib/utils'
 import { useConfiguracion, useCriterios } from '../store/configuracion'
@@ -369,18 +369,34 @@ function Tablero({
   const apilado = useConfiguracion((c) => c.opciones.tableroApilado)
   // El tablero del convenio no es de ningún partido: `partido` es `null` ahí, y
   // el acento se queda acromático. Ver `acentoDeBloque`.
-  const acento = (bloque: Bloque) =>
-    acentoDeBloque(bloque, ambito.partido !== null ? COLOR_EMBLEMA[ambito.partido] : null)
+  const color = ambito.partido !== null ? COLOR_EMBLEMA[ambito.partido] : null
+  const acento = (bloque: Bloque) => acentoDeBloque(bloque, color)
 
   return (
     <Card className="gap-3">
-      <CardHeader>
+      {/*
+        La cabecera toma el color del partido dueño del tablero, con su emblema
+        en grande: es lo primero que se mira al entrar, y en una coalición hay
+        que poder distinguir de un vistazo el tablero propio del PRI del del
+        convenio. El convenio no es de nadie y se queda sin tinte, de modo que la
+        ausencia de color también dice algo.
+
+        Los márgenes negativos suben la banda hasta el borde de la tarjeta, que
+        pone su propio `py`; el redondeo y el recorte ya los trae `Card`.
+
+        Sin línea de separación bajo la banda: la banda ya separa, y una regla
+        del mismo color en el mismo sitio sería decir dos veces lo mismo.
+      */}
+      <CardHeader
+        className={cn(color && '-mt-(--card-spacing) rounded-t-xl pb-(--card-spacing) pt-(--card-spacing)')}
+        style={color ? { backgroundColor: sobreFondo(color, 10) } : undefined}
+      >
         <CardTitle className="flex min-w-0 items-center gap-2 text-base">
           {/* La etiqueta ya trae las siglas dentro, así que aquí va el emblema
               solo: repetirlas al lado sería tartamudear. */}
           <EmblemasDe
             partidos={ambito.partido !== null ? [ambito.partido] : integrantes}
-            tamano="sm"
+            tamano="lg"
           />
           <span className="min-w-0 truncate">{ambito.etiqueta}</span>
           {/*
@@ -394,7 +410,12 @@ function Tablero({
             <ConmutadorDeVista />
           </span>
         </CardTitle>
-        <CardDescription>
+        {/*
+          Sobre la cabecera teñida, `muted-foreground` no pasa de 3.9:1 en el
+          mejor de los once emblemas, y es texto normal. Se atenúa desde el color
+          de texto, que da 5.2:1 en claro y 6:1 en oscuro.
+        */}
+        <CardDescription className={cn(color && 'text-foreground/70')}>
           {ambito.distritos.length} de{' '}
           {plural(ambito.distritos.length + retirados.length, 'distrito', 'distritos')}
           {ambito.fuera

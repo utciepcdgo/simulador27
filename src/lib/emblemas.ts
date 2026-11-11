@@ -31,6 +31,20 @@ export const COLOR_EMBLEMA: Record<IdPartido, string> = {
 }
 
 /**
+ * El color de un partido rebajado sobre la superficie de la tarjeta.
+ *
+ * Se mezcla contra `--card` y no contra blanco, que es lo que mantiene viva la
+ * escala en tema oscuro sin una segunda tabla de valores: al cambiar el tema
+ * cambia el fondo con el que se mezcla y el tinte se recompone solo.
+ *
+ * Vive aquí, junto a los colores, para que el tablero y los bloques no acaben
+ * con dos expresiones distintas de la misma mezcla.
+ */
+export function sobreFondo(color: string, porcentaje: number): string {
+  return `color-mix(in oklab, ${color} ${porcentaje}%, var(--card))`
+}
+
+/**
  * Capas de tinte para el fondo del encabezado.
  *
  * Un halo por integrante, repartidos a lo ancho y anclados por encima del borde

@@ -1,5 +1,6 @@
 import type { CSSProperties } from 'react'
 import type { Bloque } from '../domain/types'
+import { sobreFondo } from './emblemas'
 
 /**
  * El acento de cada bloque de competitividad.
@@ -74,8 +75,8 @@ export function acentoDeBloque(bloque: Bloque, color: string | null): CSSPropert
   }
   const { linea, fondo } = ESCALA[bloque]
   return {
-    borderTopColor: `color-mix(in oklab, ${color} ${linea}%, var(--card))`,
-    backgroundColor: `color-mix(in oklab, ${color} ${fondo}%, var(--card))`,
+    borderTopColor: sobreFondo(color, linea),
+    backgroundColor: sobreFondo(color, fondo),
   }
 }
 

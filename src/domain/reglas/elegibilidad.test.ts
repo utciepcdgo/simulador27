@@ -102,10 +102,11 @@ describe('elegibilidad por ámbito y registro', () => {
     )
   })
 
-  it('el rebote nombra al partido y deja abierta la vía que sí tiene', () => {
+  it('el rebote nombra al partido, la figura y el motivo', () => {
     const rechazo = admiteEnConvenio(PARTIDO.SOMOS, 'Coalición')!
+    expect(rechazo.mensaje).toContain('SOMOS')
     expect(rechazo.mensaje).toContain('nuevo registro')
-    expect(rechazo.mensaje).toContain('postular en lo individual')
+    expect(rechazo.mensaje).toContain('coalición')
     expect(rechazo.gravedad).toBe('sustitucion')
   })
 
