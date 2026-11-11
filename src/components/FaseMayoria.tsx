@@ -1,4 +1,4 @@
-import { useMemo, type CSSProperties } from 'react'
+import { useMemo } from 'react'
 import { useDroppable } from '@dnd-kit/core'
 import { AnimatePresence, m } from 'motion/react'
 import {
@@ -15,7 +15,7 @@ import type { Bloque, DistritoActivo, DistritoEvaluado, IdPartido } from '../dom
 import { plural } from '../domain/texto'
 import { aparicion, ficha } from '../lib/animacion'
 import { acentoDeBloque, rotuloRango } from '../lib/bloques'
-import { COLOR_EMBLEMA, sobreFondo, textosSobre } from '../lib/emblemas'
+import { COLOR_EMBLEMA, sobreFondo } from '../lib/emblemas'
 import { descripcion } from '../lib/formula'
 import { cn } from '../lib/utils'
 import { useConfiguracion, useCriterios } from '../store/configuracion'
@@ -35,13 +35,21 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from './ui/tabs'
 const BLOQUES: readonly Bloque[] = ['Alta', 'Media', 'Baja']
 
 /**
- * Cuánto color lleva la cabecera del tablero.
+ * El degradado de la cabecera: arranca en el color del partido y se apaga hacia
+ * la derecha hasta desaparecer.
  *
- * A pleno color bastaba un solo texto para los once emblemas; rebajado, la
- * mezcla con la tarjeta empuja al PRI, al PT y a SOMOS a la zona media y hace
- * falta elegirlo por tema. Ver `textosSobre`.
+ * Las tres paradas no son decorativas, las decide el contraste. El tramo
+ * intenso —el 80% que se pidió— cubre el emblema, que es una imagen y no tiene
+ * que leerse. A las 9rem ya ha caído al 25%, y ahí es donde empieza el texto:
+ * medido contra los once emblemas, el título da 9.7:1 en claro y 7.4:1 en
+ * oscuro sobre ese tramo. Si el 80% llegara hasta el texto, bajaría a 2.6:1.
+ *
+ * Terminar en `transparent` y no en un color deja que se vea la tarjeta, que es
+ * lo que lo adapta a los dos temas sin una segunda tabla de valores.
  */
-const TINTE_CABECERA = 80
+function degradadoDeCabecera(color: string): string {
+  return `linear-gradient(to right, ${sobreFondo(color, 80)} 0, ${sobreFondo(color, 25)} 9rem, transparent 60%)`
+}
 
 const SIN_FORMULA = 'sin-formula'
 
@@ -257,7 +265,7 @@ function TarjetaDistrito({
  * Es un botón del tablero y no una casilla del diálogo de configuración: se
  * cambia a menudo y mientras se trabaja, y conviene ver el efecto al pulsarlo.
  */
-function ConmutadorDeVista({ sobreColor = false }: { sobreColor?: boolean }) {
+function ConmutadorDeVista() {
   const apilado = useConfiguracion((c) => c.opciones.tableroApilado)
   const establecer = useConfiguracion((c) => c.establecer)
   const Icono = apilado ? IconLayoutColumns : IconLayoutRows
@@ -266,10 +274,6 @@ function ConmutadorDeVista({ sobreColor = false }: { sobreColor?: boolean }) {
     <Button
       variant="outline"
       size="sm"
-      // Sobre la cabecera a pleno color, el contorno de serie dibujaría un
-      // recuadro claro. Hereda el color del texto, que ya se eligió para leerse
-      // sobre ese fondo.
-      className={cn(sobreColor && 'border-current/30 bg-transparent text-current hover:bg-current/10')}
       // Sin `aria-pressed`: el rótulo nombra lo que el botón hace, no el estado
       // en que está. Anunciar «En columnas, presionado» cuando el tablero está
       // apilado diría lo contrario de lo que ocurre.
@@ -402,18 +406,9 @@ function Tablero({
       */}
       <CardHeader
         className={cn(
-          color &&
-            '-mt-(--card-spacing) rounded-t-xl pt-(--card-spacing) pb-(--card-spacing) text-(--texto-claro) dark:text-(--texto-oscuro)',
+          color && '-mt-(--card-spacing) rounded-t-xl pt-(--card-spacing) pb-(--card-spacing)',
         )}
-        style={
-          color
-            ? ({
-                backgroundColor: sobreFondo(color, TINTE_CABECERA),
-                '--texto-claro': textosSobre(color, TINTE_CABECERA).claro,
-                '--texto-oscuro': textosSobre(color, TINTE_CABECERA).oscuro,
-              } as CSSProperties)
-            : undefined
-        }
+        style={color ? { backgroundImage: degradadoDeCabecera(color) } : undefined}
       >
         <CardTitle className="flex min-w-0 items-center gap-2 text-base">
           {/* La etiqueta ya trae las siglas dentro, así que aquí va el emblema
@@ -431,29 +426,29 @@ function Tablero({
             registro, que son justo los que el artículo 23.2 exime.
           */}
           <span className="ml-auto shrink-0">
-            <ConmutadorDeVista sobreColor={color !== null} />
+            <ConmutadorDeVista />
           </span>
         </CardTitle>
         {/*
-          Hereda el color elegido para la cabecera en vez de su gris de serie:
-          `muted-foreground` sobre un fondo a pleno color no se lee. La jerarquía
-          con el título la marcan el tamaño y el peso, no una opacidad, que
-          volvería a bajar el contraste justo en los emblemas más ajustados.
+          `muted-foreground` no se lee ni sobre un 8% de color, así que sobre el
+          tramo apagado del degradado tampoco. Atenuada desde el color de texto
+          da 4.5:1 en claro y 4.6:1 en oscuro, que es el mínimo justo: no hay
+          margen para bajarla más.
         */}
-        <CardDescription className={cn(color && 'text-current')}>
+        <CardDescription className={cn(color && 'text-foreground/70')}>
           {ambito.distritos.length} de{' '}
           {plural(ambito.distritos.length + retirados.length, 'distrito', 'distritos')}
           {/*
             Un partido que compite solo no postula nada «de forma conjunta»: su
-            ranking sale de su propio porcentaje, igual que el de un tablero
+            orden sale de su propio porcentaje, igual que el de un tablero
             fuera del convenio. Lo conjunto es la suma de los integrantes de una
             alianza, que es lo que ordena el artículo 26.2.
           */}
           {ambito.fuera
-            ? ` · ranking propio de ${siglasDe(ambito.partido!)}, con su porcentaje individual`
+            ? ` · orden de rentabilidad propio de ${siglasDe(ambito.partido!)}, con su porcentaje individual`
             : integrantes.length > 1
-              ? ' · ranking de la postulación conjunta, sumando el porcentaje de cada integrante'
-              : ' · ranking con su porcentaje del PEL 2023-2024'}
+              ? ' · orden de rentabilidad de la postulación conjunta, sumando el porcentaje de cada integrante'
+              : ' · orden de rentabilidad con su porcentaje del PEL 2023-2024'}
         </CardDescription>
       </CardHeader>
       <CardContent>

@@ -198,10 +198,10 @@ function Tablero({
 
   // Tres casos, no dos: quien compite solo no suma con nadie.
   const procedencia = tablero.fuera
-    ? 'ranking propio del partido, con su porcentaje individual de la elección 2023-2024'
+    ? 'orden de rentabilidad propio del partido, con su porcentaje individual de la elección 2023-2024'
     : enAlianza
-      ? 'ranking de la postulación conjunta, con la suma de los porcentajes de sus integrantes'
-      : 'ranking del Partido Político, con su porcentaje de la elección 2023-2024'
+      ? 'orden de rentabilidad de la postulación conjunta, con la suma de los porcentajes de sus integrantes'
+      : 'orden de rentabilidad del Partido Político, con su porcentaje de la elección 2023-2024'
 
   return (
     <View style={estilos.seccion} break={false}>

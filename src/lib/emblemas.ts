@@ -45,57 +45,6 @@ export function sobreFondo(color: string, porcentaje: number): string {
 }
 
 /**
- * El canal sRGB aproximado de `--card` en cada tema.
- *
- * Hace falta porque el texto se elige sobre el **fondo real**, y el fondo real
- * es el color del partido ya mezclado con la tarjeta. Al rebajarlo por debajo
- * del 100% la mezcla aclara en tema claro y oscurece en el oscuro, así que el
- * mismo color de partido puede necesitar texto distinto en cada uno.
- *
- * Es una aproximación y basta: lo que se decide con ella es blanco o negro, no
- * un valor fino.
- */
-const FONDO_TARJETA = { claro: 255, oscuro: 48 } as const
-
-function luminancia(canales: readonly number[]): number {
-  const lineal = (c: number) => {
-    const v = c / 255
-    return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4
-  }
-  return 0.2126 * lineal(canales[0]) + 0.7152 * lineal(canales[1]) + 0.0722 * lineal(canales[2])
-}
-
-function canales(color: string): number[] {
-  return [0, 1, 2].map((i) => parseInt(color.slice(1 + i * 2, 3 + i * 2), 16))
-}
-
-/**
- * Blanco o negro, el que se lea mejor sobre ese color rebajado, en cada tema.
- *
- * A plena intensidad el emblema manda y el texto se adapta, no al revés: los
- * once colores son institucionales y no se tocan. Se elige por luminancia
- * relativa, con la fórmula del propio criterio 1.4.3.
- *
- * **Dos valores y no uno**, porque al 80% no existe ningún color de texto que
- * sirva en los dos temas para el PRI, el PT y SOMOS: la mezcla los lleva a la
- * zona media donde ni el blanco ni el negro alcanzan 4.5:1. Eligiendo por tema,
- * los once pasan —4.6:1 el más justo—. Al 100% bastaba uno solo; en cuanto el
- * fondo se mezcla, deja de bastar.
- */
-export function textosSobre(
-  color: string,
-  porcentaje: number,
-): { claro: string; oscuro: string } {
-  const elegir = (base: number) => {
-    const fondo = luminancia(
-      canales(color).map((c) => (c * porcentaje) / 100 + base * (1 - porcentaje / 100)),
-    )
-    return 1.05 / (fondo + 0.05) > (fondo + 0.05) / 0.055 ? '#ffffff' : '#111111'
-  }
-  return { claro: elegir(FONDO_TARJETA.claro), oscuro: elegir(FONDO_TARJETA.oscuro) }
-}
-
-/**
  * Capas de tinte para el fondo del encabezado.
  *
  * Un halo por integrante, repartidos a lo ancho y anclados por encima del borde
