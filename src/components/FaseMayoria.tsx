@@ -15,7 +15,7 @@ import type { Bloque, DistritoActivo, DistritoEvaluado, IdPartido } from '../dom
 import { plural } from '../domain/texto'
 import { aparicion, ficha } from '../lib/animacion'
 import { acentoDeBloque, rotuloRango } from '../lib/bloques'
-import { COLOR_EMBLEMA, sobreFondo } from '../lib/emblemas'
+import { COLOR_EMBLEMA, textoSobre } from '../lib/emblemas'
 import { descripcion } from '../lib/formula'
 import { cn } from '../lib/utils'
 import { useConfiguracion, useCriterios } from '../store/configuracion'
@@ -248,7 +248,7 @@ function TarjetaDistrito({
  * Es un botón del tablero y no una casilla del diálogo de configuración: se
  * cambia a menudo y mientras se trabaja, y conviene ver el efecto al pulsarlo.
  */
-function ConmutadorDeVista() {
+function ConmutadorDeVista({ sobreColor = false }: { sobreColor?: boolean }) {
   const apilado = useConfiguracion((c) => c.opciones.tableroApilado)
   const establecer = useConfiguracion((c) => c.establecer)
   const Icono = apilado ? IconLayoutColumns : IconLayoutRows
@@ -257,6 +257,10 @@ function ConmutadorDeVista() {
     <Button
       variant="outline"
       size="sm"
+      // Sobre la cabecera a pleno color, el contorno de serie dibujaría un
+      // recuadro claro. Hereda el color del texto, que ya se eligió para leerse
+      // sobre ese fondo.
+      className={cn(sobreColor && 'border-current/30 bg-transparent text-current hover:bg-current/10')}
       // Sin `aria-pressed`: el rótulo nombra lo que el botón hace, no el estado
       // en que está. Anunciar «En columnas, presionado» cuando el tablero está
       // apilado diría lo contrario de lo que ocurre.
@@ -384,12 +388,12 @@ function Tablero({
         Los márgenes negativos suben la banda hasta el borde de la tarjeta, que
         pone su propio `py`; el redondeo y el recorte ya los trae `Card`.
 
-        Sin línea de separación bajo la banda: la banda ya separa, y una regla
-        del mismo color en el mismo sitio sería decir dos veces lo mismo.
+        Sin línea de separación bajo la banda: a pleno color ya separa sola, y
+        una regla encima sería decir dos veces lo mismo.
       */}
       <CardHeader
         className={cn(color && '-mt-(--card-spacing) rounded-t-xl pb-(--card-spacing) pt-(--card-spacing)')}
-        style={color ? { backgroundColor: sobreFondo(color, 10) } : undefined}
+        style={color ? { backgroundColor: color, color: textoSobre(color) } : undefined}
       >
         <CardTitle className="flex min-w-0 items-center gap-2 text-base">
           {/* La etiqueta ya trae las siglas dentro, así que aquí va el emblema
@@ -407,20 +411,29 @@ function Tablero({
             registro, que son justo los que el artículo 23.2 exime.
           */}
           <span className="ml-auto shrink-0">
-            <ConmutadorDeVista />
+            <ConmutadorDeVista sobreColor={color !== null} />
           </span>
         </CardTitle>
         {/*
-          Sobre la cabecera teñida, `muted-foreground` no pasa de 3.9:1 en el
-          mejor de los once emblemas, y es texto normal. Se atenúa desde el color
-          de texto, que da 5.2:1 en claro y 6:1 en oscuro.
+          Hereda el color elegido para la cabecera en vez de su gris de serie:
+          `muted-foreground` sobre un fondo a pleno color no se lee. La jerarquía
+          con el título la marcan el tamaño y el peso, no una opacidad, que
+          volvería a bajar el contraste justo en los emblemas más ajustados.
         */}
-        <CardDescription className={cn(color && 'text-foreground/70')}>
+        <CardDescription className={cn(color && 'text-current')}>
           {ambito.distritos.length} de{' '}
           {plural(ambito.distritos.length + retirados.length, 'distrito', 'distritos')}
+          {/*
+            Un partido que compite solo no postula nada «de forma conjunta»: su
+            ranking sale de su propio porcentaje, igual que el de un tablero
+            fuera del convenio. Lo conjunto es la suma de los integrantes de una
+            alianza, que es lo que ordena el artículo 26.2.
+          */}
           {ambito.fuera
             ? ` · ranking propio de ${siglasDe(ambito.partido!)}, con su porcentaje individual`
-            : ' · ranking de la postulación conjunta'}
+            : integrantes.length > 1
+              ? ' · ranking de la postulación conjunta, sumando el porcentaje de cada integrante'
+              : ' · ranking con su porcentaje del PEL 2023-2024'}
         </CardDescription>
       </CardHeader>
       <CardContent>

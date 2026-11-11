@@ -45,6 +45,27 @@ export function sobreFondo(color: string, porcentaje: number): string {
 }
 
 /**
+ * Blanco o negro, el que se lea mejor sobre ese color.
+ *
+ * A plena intensidad el emblema manda y el texto se adapta, no al revés: los
+ * once colores son institucionales y no se tocan. Elegir por luminancia relativa
+ * —la fórmula del criterio 1.4.3— deja a los once por encima de 4.5:1, con
+ * SOMOS en 4.6 y PRI en 4.7 como los más justos.
+ *
+ * No depende del tema: el fondo es el color del partido en claro y en oscuro.
+ */
+export function textoSobre(color: string): string {
+  const canal = (i: number) => {
+    const c = parseInt(color.slice(1 + i * 2, 3 + i * 2), 16) / 255
+    return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4
+  }
+  const luminancia = 0.2126 * canal(0) + 0.7152 * canal(1) + 0.0722 * canal(2)
+  const conBlanco = 1.05 / (luminancia + 0.05)
+  const conNegro = (luminancia + 0.05) / 0.055
+  return conBlanco > conNegro ? '#ffffff' : '#111111'
+}
+
+/**
  * Capas de tinte para el fondo del encabezado.
  *
  * Un halo por integrante, repartidos a lo ancho y anclados por encima del borde
