@@ -9,13 +9,13 @@ import {
   IconLock,
   IconMapPinOff,
 } from '@tabler/icons-react'
-import { nombreDe, rangoDeBloque, siglasDe } from '@/domain/catalogo'
+import { emblemaDe, nombreDe, rangoDeBloque, siglasDe } from '@/domain/catalogo'
 import { ambitosDe, declinaPostular, type Ambito } from '@/domain/reglas'
 import type { Bloque, DistritoActivo, DistritoEvaluado, IdPartido } from '../domain/types'
 import { plural } from '../domain/texto'
 import { aparicion, ficha } from '../lib/animacion'
 import { acentoDeBloque, rotuloRango } from '../lib/bloques'
-import { COLOR_EMBLEMA, sobreFondo } from '../lib/emblemas'
+import { COLOR_EMBLEMA } from '../lib/emblemas'
 import { descripcion } from '../lib/formula'
 import { cn } from '../lib/utils'
 import { useConfiguracion, useCriterios } from '../store/configuracion'
@@ -33,33 +33,6 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '.
 import { Tabs, TabsContent, TabsList, TabsTrigger } from './ui/tabs'
 
 const BLOQUES: readonly Bloque[] = ['Alta', 'Media', 'Baja']
-
-/**
- * El degradado de la cabecera: arranca en el color del partido y se apaga hacia
- * la derecha hasta desaparecer.
- *
- * **Las seis rem de la segunda parada no son ajustables.** Es donde empieza el
- * texto —1.5rem de relleno, 4rem de emblema y 0.5 de hueco—, y ahí el color no
- * puede pasar del 25%: medido contra los once emblemas, la descripción atenuada
- * da 4.5:1 en claro y 4.6:1 en oscuro justo a esa intensidad, y a un 30% ya cae
- * a 4.3. El título aguanta más, pero manda el más débil de los dos. Si el tramo
- * intenso alcanzara al texto, el contraste se desplomaría a 2.6:1.
- *
- * Lo que sí se puede alargar es la cola, y de ahí la tercera parada: el color
- * recorre media cabecera ya apagado antes de desaparecer del todo al final.
- *
- * Terminar en `transparent` y no en un color deja que se vea la tarjeta, que es
- * lo que lo adapta a los dos temas sin una segunda tabla de valores.
- */
-function degradadoDeCabecera(color: string): string {
-  return [
-    'linear-gradient(to right',
-    `${sobreFondo(color, 80)} 0`,
-    `${sobreFondo(color, 25)} 6rem`,
-    `${sobreFondo(color, 10)} 45%`,
-    'transparent 100%)',
-  ].join(', ')
-}
 
 const SIN_FORMULA = 'sin-formula'
 
@@ -400,26 +373,29 @@ function Tablero({
   const acento = (bloque: Bloque) => acentoDeBloque(bloque, color)
 
   return (
-    <Card className="gap-3">
+    <Card className="relative gap-3">
       {/*
-        La cabecera toma el color del partido dueño del tablero, con su emblema
-        en grande: es lo primero que se mira al entrar, y en una coalición hay
-        que poder distinguir de un vistazo el tablero propio del PRI del del
-        convenio. El convenio no es de nadie y se queda sin tinte, de modo que la
-        ausencia de color también dice algo.
+        El emblema del partido como marca de agua, que es como los documentos
+        institucionales dicen de quién es un papel sin gastar una línea en
+        decirlo. Asoma por la esquina superior derecha, detrás de la cabecera y
+        del margen: las fichas de distrito traen fondo propio y lo taparían, así
+        que se ancla donde no hay ninguna.
 
-        Los márgenes negativos suben la banda hasta el borde de la tarjeta, que
-        pone su propio `py`; el redondeo y el recorte ya los trae `Card`.
+        El convenio no lleva ninguna: no es de un partido, y la ausencia de
+        marca también dice algo.
 
-        Sin línea de separación bajo la banda: a pleno color ya separa sola, y
-        una regla encima sería decir dos veces lo mismo.
+        Los once archivos tienen canal alfa, así que es la silueta la que se ve
+        y no un recuadro. En tema oscuro necesita algo más de cuerpo porque el
+        color pierde presencia contra el fondo.
       */}
-      <CardHeader
-        className={cn(
-          color && '-mt-(--card-spacing) rounded-t-xl pt-(--card-spacing) pb-(--card-spacing)',
-        )}
-        style={color ? { backgroundImage: degradadoDeCabecera(color) } : undefined}
-      >
+      {ambito.partido !== null && (
+        <div
+          aria-hidden
+          className="pointer-events-none absolute -top-6 -right-6 size-56 bg-contain bg-top-right bg-no-repeat opacity-[0.06] dark:opacity-[0.12]"
+          style={{ backgroundImage: `url(${emblemaDe(ambito.partido)})` }}
+        />
+      )}
+      <CardHeader className="relative">
         <CardTitle className="flex min-w-0 items-center gap-2 text-base">
           {/* La etiqueta ya trae las siglas dentro, así que aquí va el emblema
               solo: repetirlas al lado sería tartamudear. */}
@@ -439,13 +415,7 @@ function Tablero({
             <ConmutadorDeVista />
           </span>
         </CardTitle>
-        {/*
-          `muted-foreground` no se lee ni sobre un 8% de color, así que sobre el
-          tramo apagado del degradado tampoco. Atenuada desde el color de texto
-          da 4.5:1 en claro y 4.6:1 en oscuro, que es el mínimo justo: no hay
-          margen para bajarla más.
-        */}
-        <CardDescription className={cn(color && 'text-foreground/70')}>
+        <CardDescription>
           {ambito.distritos.length} de{' '}
           {plural(ambito.distritos.length + retirados.length, 'distrito', 'distritos')}
           {/*
@@ -461,7 +431,7 @@ function Tablero({
               : ' · orden de rentabilidad con su porcentaje del PEL 2023-2024'}
         </CardDescription>
       </CardHeader>
-      <CardContent>
+      <CardContent className="relative">
         {ambito.distritos.length === 0 ? (
           <p className="text-muted-foreground py-6 text-center text-sm">
             Todavía no hay distritos en este ámbito. Se reparten en la Fase 1.

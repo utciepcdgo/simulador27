@@ -16,11 +16,14 @@ import { cn } from '../lib/utils'
  * a unas siglas que ya están escritas al lado. Ahí no carga ninguna información
  * por su cuenta, y degradar a texto imprimiría las siglas dos veces.
  *
- * Los archivos no comparten proporción: la mayoría son cuadrados y traen su
- * propio fondo opaco, pero PESD es vertical y PER es un logotipo horizontal con
- * fondo transparente. Por eso el tamaño se fija con una caja y
- * `object-contain`, nunca con un alto suelto: así el más ancho de todos se
+ * Los archivos no comparten proporción: la mayoría son cuadrados, pero PESD es
+ * vertical y PER un logotipo horizontal. Por eso el tamaño se fija con una caja
+ * y `object-contain`, nunca con un alto suelto: así el más ancho de todos se
  * encaja dentro en vez de desbordar la fila.
+ *
+ * **Los once tienen canal alfa** y nueve son transparentes hasta el borde; MC y
+ * SOMOS traen un fondo al 19% que a opacidad baja no se distingue. Por eso
+ * sirven como marca de agua: lo que se ve es la silueta, no un recuadro.
  */
 export function EmblemaPartido({
   partido,
