@@ -17,6 +17,7 @@ import { aparicion, ficha } from '../lib/animacion'
 import { acentoDeBloque, rotuloRango } from '../lib/bloques'
 import { COLOR_EMBLEMA } from '../lib/emblemas'
 import { descripcion } from '../lib/formula'
+import { abreviaturaDe } from '../lib/municipios'
 import { cn } from '../lib/utils'
 import { useConfiguracion, useCriterios } from '../store/configuracion'
 import { tableroVigente, useNavegacion } from '../store/navegacion'
@@ -31,6 +32,7 @@ import { Button } from './ui/button'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from './ui/card'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from './ui/select'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from './ui/tabs'
+import { Tooltip, TooltipContent, TooltipTrigger } from './ui/tooltip'
 
 const BLOQUES: readonly Bloque[] = ['Alta', 'Media', 'Baja']
 
@@ -138,8 +140,22 @@ function TarjetaDistrito({
             {siglasDe(distrito.siglado)}
           </Badge>
         )}
-        <span className="text-muted-foreground min-w-0 flex-1 truncate text-xs">
-          {distrito.cabecera}
+        {/*
+          La abreviatura deja sitio al siglado y al porcentaje en la columna
+          estrecha. El contenedor conserva `flex-1` para empujar las cifras a la
+          derecha; el disparador mide solo lo que mide la abreviatura.
+        */}
+        <span className="min-w-0 flex-1">
+          <Tooltip>
+            <TooltipTrigger
+              render={<span />}
+              className="text-muted-foreground cursor-default text-xs font-medium tracking-wide"
+            >
+              <span aria-hidden>{abreviaturaDe(distrito.cabecera)}</span>
+              <span className="sr-only">{distrito.cabecera}</span>
+            </TooltipTrigger>
+            <TooltipContent>{distrito.cabecera}</TooltipContent>
+          </Tooltip>
         </span>
         {mostrarRentabilidad && distrito.porcentaje !== null && (
           <Badge
@@ -310,12 +326,12 @@ function SinPostular({
                     : alternarPostulacionIndividual(distrito.id_distrito, partido)
                 }
                 aria-label={`Volver a postular en el Distrito ${distrito.numero_romano}`}
-                title="Devolver este distrito a la postulación"
+                title={`${distrito.cabecera} · Devolver este distrito a la postulación`}
                 className="text-muted-foreground hover:border-foreground/30 hover:text-foreground focus-visible:ring-ring flex items-center gap-1 rounded-md border border-dashed px-2 py-1 text-xs transition-colors outline-none focus-visible:ring-[3px]"
               >
                 <IconArrowBackUp className="size-3.5" aria-hidden />
                 <span className="font-semibold">{distrito.numero_romano}</span>
-                <span className="max-w-24 truncate">{distrito.cabecera}</span>
+                <span>{abreviaturaDe(distrito.cabecera)}</span>
               </button>
             </m.li>
           ))}
