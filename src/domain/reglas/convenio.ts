@@ -1,6 +1,6 @@
 import { siglasDe } from '../catalogo/partidos'
 import { TOTAL_DISTRITOS } from '../catalogo/rentabilidad'
-import type { EstadoSimulacion, ResultadoRegla } from '../types'
+import type { EstadoSimulacion, Postulante, ResultadoRegla } from '../types'
 import { FUNDAMENTOS } from './fundamentos'
 import { concuerda, plural } from '../texto'
 
@@ -17,8 +17,24 @@ export const MINIMO_FLEXIBLE = Math.ceil(TOTAL_DISTRITOS / 4)
 
 export type ClaseConvenio = 'Total' | 'Parcial' | 'Flexible' | 'Insuficiente'
 
-export function claseDeConvenio(siglados: number): ClaseConvenio {
+/**
+ * La clase del convenio según cuántos distritos abarca.
+ *
+ * Cada figura tiene su escala:
+ *
+ * - **Coalición** — la del artículo 9.1: total con los quince, parcial desde la
+ *   mitad, flexible desde la cuarta parte, y por debajo no hay coalición que
+ *   registrar.
+ * - **Candidatura común** — total con los quince y parcial con menos. No tiene
+ *   clase flexible ni mínimo de distritos: el artículo 9 es de coaliciones, y
+ *   aplicárselo la marcaba como insuficiente donde nada lo exige.
+ */
+export function claseDeConvenio(
+  siglados: number,
+  modalidad: Postulante['modalidad'],
+): ClaseConvenio {
   if (siglados === TOTAL_DISTRITOS) return 'Total'
+  if (modalidad === 'Candidatura Común') return 'Parcial'
   if (siglados >= MINIMO_PARCIAL) return 'Parcial'
   if (siglados >= MINIMO_FLEXIBLE) return 'Flexible'
   return 'Insuficiente'
@@ -44,7 +60,13 @@ export function repartirConvenio(estado: EstadoSimulacion): ReparticionConvenio 
     else if (distrito.postulacion.modo === 'sin-postular') sinPostular += 1
     else sinDecidir += 1
   }
-  return { siglados, fuera, sinDecidir, sinPostular, clase: claseDeConvenio(siglados) }
+  return {
+    siglados,
+    fuera,
+    sinDecidir,
+    sinPostular,
+    clase: claseDeConvenio(siglados, estado.postulante.modalidad),
+  }
 }
 
 /**
@@ -52,8 +74,8 @@ export function repartirConvenio(estado: EstadoSimulacion): ReparticionConvenio 
  *
  * Solo aplica a una alianza. Mientras queden distritos sin decidir la
  * postulación está incompleta —y ningún tablero los está evaluando, así que
- * pasarían inadvertidos—; por debajo del mínimo flexible ya no hay convenio que
- * registrar.
+ * pasarían inadvertidos—; por debajo del mínimo flexible ya no hay coalición que
+ * registrar. La candidatura común no tiene ese mínimo; ver `claseDeConvenio`.
  */
 export function integracionDelConvenio(estado: EstadoSimulacion): ResultadoRegla | null {
   if (estado.postulante.integrantes.length === 1) return null

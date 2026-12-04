@@ -395,11 +395,19 @@ export function Dictamen({ dossier, recursos }: { dossier: Dossier; recursos: Re
         {convenio && (
           <View style={estilos.seccion} wrap={false}>
             <Text style={estilos.rubro}>Integración del convenio</Text>
-            <Ficha rotulo="Alcance" valor={`Coalición ${convenio.clase}`} estilos={estilos} />
+            {/* La modalidad y no «Coalición» fijo: una candidatura común parcial
+                saldría impresa con el nombre de otra figura. */}
+            <Ficha
+              rotulo="Alcance"
+              valor={`${postulante.modalidad} ${convenio.clase}`}
+              estilos={estilos}
+            />
             <View style={estilos.ficha}>
               <Text style={estilos.fichaRotulo}>Siglados</Text>
               <View style={{ flex: 1 }}>
-                <Text style={estilos.destacado}>{convenio.siglados} distrito(s)</Text>
+                <Text style={estilos.destacado}>
+                  {convenio.siglados === 1 ? '1 distrito' : `${convenio.siglados} distritos`}
+                </Text>
                 {postulante.integrantes.map((integrante, i) => (
                   <View key={integrante.id} style={estilos.celdaConEmblema}>
                     <Emblema partido={integrante.id} recursos={recursos} estilos={estilos} />

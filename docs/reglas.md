@@ -101,9 +101,11 @@ Artículo 53.2 de los Lineamientos. Las fórmulas se integran por una persona pr
 
 ### Integración del convenio
 
-**Condicionada.** Que no queden distritos sin decidir y que lo siglado alcance al menos el veinticinco por ciento, que es el mínimo de la coalición flexible.
+**Condicionada.** Que no queden distritos sin decidir. En coalición, además, que lo siglado alcance al menos el veinticinco por ciento, que es el mínimo de la coalición flexible.
 
 **Se mide sobre:** Los quince distritos. Solo aplica a una alianza.
+
+> Cada figura tiene su escala. La coalición es total, parcial o flexible según el artículo 9.1. La candidatura común es total con los quince distritos y parcial con menos, sin clase flexible ni mínimo.
 
 <details><summary>Fundamento</summary>
 

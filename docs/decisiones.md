@@ -216,6 +216,23 @@ y su propia fuerza electoral. Según cuántos abarque, la coalición es Total, P
 
 Esto parte en tres lo que antes era una sola cosa.
 
+### La candidatura común tiene su propia escala
+
+**Corregido.** El motor clasificaba la candidatura común con la escala de la coalición del
+artículo 9.1: total, parcial, flexible y, por debajo de cuatro distritos, insuficiente. Una
+candidatura común con tres distritos en el convenio se marcaba como incumplida, con un mensaje que
+hablaba de «coalición flexible».
+
+La candidatura común es **total con los quince distritos y parcial con menos**. No tiene clase
+flexible ni mínimo de distritos. Lo confirmó el área el 4 de diciembre de 2026.
+
+La clase sale de cuántos distritos abarca el convenio, no de lo que cada integrante postule por su
+cuenta fuera de él. Tampoco interviene en la paridad: ver *En candidatura común el convenio no se
+reparte entre los partidos*, en el apartado 5-bis.
+
+El PDF imprimía la clase como «Coalición» fijo, sin mirar la modalidad. Ahora imprime la figura
+que es.
+
 ### Integración parcial de bloques (Artículo 27)
 
 Un ámbito parcial **no hereda** las posiciones del ranking de quince: se aísla, se reordena y se

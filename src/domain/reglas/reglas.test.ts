@@ -557,6 +557,34 @@ describe('integración del convenio', () => {
     expect(clase(4)?.mensaje).toContain('Flexible')
     expect(clase(3)?.gravedad).toBe('sustitucion')
   })
+
+  it('la candidatura común es total con los quince y parcial con menos', () => {
+    // No tiene clase flexible ni mínimo de distritos: esa escala es la de las
+    // coaliciones, del artículo 9.
+    const comun: Postulante = { integrantes: [PARTIDO.PAN, PARTIDO.PRI], modalidad: 'Candidatura Común' }
+    const clase = (limite: number) => {
+      const distritos = repartir(tablero('...............', {}, comun), (p) =>
+        p <= limite ? PARTIDO.PRI : 'fuera',
+      )
+      return integracionDelConvenio(simulacion(distritos, [], comun))
+    }
+    expect(clase(15)?.mensaje).toContain('Candidatura Común Total')
+    for (const limite of [14, 8, 4, 3, 1]) {
+      const resultado = clase(limite)
+      expect(resultado?.mensaje, `${limite} distritos`).toContain('Candidatura Común Parcial')
+      expect(resultado?.cumple, `${limite} distritos`).toBe(true)
+    }
+  })
+
+  it('el mensaje de la candidatura común no habla de coalición', () => {
+    const comun: Postulante = { integrantes: [PARTIDO.PAN, PARTIDO.PRI], modalidad: 'Candidatura Común' }
+    const distritos = repartir(tablero('...............', {}, comun), (p) =>
+      p <= 3 ? PARTIDO.PRI : 'fuera',
+    )
+    expect(integracionDelConvenio(simulacion(distritos, [], comun))?.mensaje).not.toMatch(
+      /coalición|Flexible/i,
+    )
+  })
 })
 
 // ─────────────────────────────────────────────────────────────────────────────
