@@ -587,6 +587,88 @@ describe('integración del convenio', () => {
   })
 })
 
+describe('distritos del convenio sin postulación', () => {
+  // El convenio los abarca, pero la alianza decide no postular ahí. Cuentan para
+  // la clase del convenio y para nada más.
+  const alianza = coalicion(PARTIDO.PRI, PARTIDO.PAN)
+  const comun: Postulante = { integrantes: [PARTIDO.PAN, PARTIDO.PRI], modalidad: 'Candidatura Común' }
+
+  function retirar(distritos: DistritoActivo[], posiciones: number[]): DistritoActivo[] {
+    return distritos.map((d) =>
+      posiciones.includes(d.posicion_rentabilidad) && d.postulacion.modo === 'convenio'
+        ? {
+            ...d,
+            postulacion: { modo: 'convenio-sin-postular' as const, partido: d.postulacion.partido },
+          }
+        : d,
+    )
+  }
+
+  function todoEnConvenio(postulante: Postulante, patron = '...............') {
+    return repartir(tablero(patron, {}, postulante), (p) =>
+      p <= 8 ? PARTIDO.PRI : PARTIDO.PAN,
+    )
+  }
+
+  it('una coalición acordada como total lo sigue siendo, con su exención', () => {
+    const estado = simulacion(retirar(todoEnConvenio(alianza), [14, 15]), [], alianza)
+    const integracion = integracionDelConvenio(estado)
+    expect(integracion?.cumple).toBe(true)
+    expect(integracion?.mensaje).toContain('Coalición Total')
+    expect(integracion?.mensaje).toContain('En 2 distritos del convenio no se postula')
+    // El artículo 20.2 sigue relevando a los integrantes.
+    const resultados = ambitosDe(estado).flatMap((a) => evaluarMR(a))
+    expect(resultados.filter((r) => r.regla === 'Paridad global del partido')).toHaveLength(2)
+  })
+
+  it('una candidatura común acordada como total lo sigue siendo', () => {
+    const estado = simulacion(retirar(todoEnConvenio(comun), [14, 15]), [], comun)
+    expect(integracionDelConvenio(estado)?.mensaje).toContain('Candidatura Común Total')
+  })
+
+  it('no se cuenta como distrito sin decidir', () => {
+    // `repartirConvenio` cuenta como pendiente lo que no reconoce: sin atenderlo,
+    // la integración pediría decidir un distrito que ya está decidido.
+    const estado = simulacion(retirar(todoEnConvenio(alianza), [15]), [], alianza)
+    expect(integracionDelConvenio(estado)?.mensaje).not.toContain('Faltan')
+  })
+
+  it('sale del tablero y los bloques se rehacen sin él', () => {
+    const estado = simulacion(retirar(todoEnConvenio(alianza), [14, 15]), [], alianza)
+    const convenio = ambitosDe(estado).find((a) => a.tipo === 'tablero' && !a.fuera)!
+    expect(convenio.distritos).toHaveLength(13)
+    expect(Math.max(...convenio.distritos.map((d) => d.posicion_rentabilidad))).toBe(13)
+  })
+
+  it('la paridad del convenio se mide sobre lo que se postula', () => {
+    const estado = simulacion(
+      retirar(todoEnConvenio(alianza, 'MMMHH MMMHH MMHHH'), [14, 15]),
+      [],
+      alianza,
+    )
+    const general = ambitosDe(estado)
+      .flatMap((a) => evaluarMR(a))
+      .find((r) => r.regla.startsWith('Paridad general'))!
+    expect(general.mensaje).toContain('de 13')
+  })
+
+  it('no cuenta para el umbral de once distritos de la representación proporcional', () => {
+    // Ahí no se registra ninguna candidatura. Quince en el convenio con cinco sin
+    // postular son diez registros: no alcanzan.
+    // Sin derecho a Lista «A» la regla se cumple —once no es un mínimo de
+    // registro—, así que se comprueba el acceso, no el cumplimiento.
+    const estado = simulacion(retirar(todoEnConvenio(alianza), [11, 12, 13, 14, 15]), [], alianza)
+    const sinDerecho = umbralRegistroRP(ambitosDe(estado), PARTIDO.PAN)
+    expect(sinDerecho.mensaje).toContain('postula en 10 distritos')
+    expect(sinDerecho.mensaje).toContain('no tiene derecho a Lista "A"')
+    // Y con los quince postulados, sí lo tiene.
+    const completo = simulacion(todoEnConvenio(alianza), [], alianza)
+    expect(umbralRegistroRP(ambitosDe(completo), PARTIDO.PAN).mensaje).not.toContain(
+      'no tiene derecho',
+    )
+  })
+})
+
 // ─────────────────────────────────────────────────────────────────────────────
 // Mayoría relativa
 // ─────────────────────────────────────────────────────────────────────────────

@@ -301,7 +301,7 @@ Salen del campo `alcance` de cada regla. `src/domain/reglas/base.ts` y `convenio
 
 | Id | Texto actual | Observación | Redacción propuesta |
 |---|---|---|---|
-| D-58 | `{PARTIDO} postula en {n} distritos ({n} por convenio y {n} por su cuenta); el mínimo para RP es 11.` + `Se cuentan todos los distritos que abarca el convenio, con independencia del siglado.` | La distinción postular/siglar que sostiene este cálculo no se explica aquí, y es contraintuitiva | Resuelto: se añadió la segunda frase ✓ |
+| D-58 | `{PARTIDO} postula en {n} distritos ({n} por convenio y {n} por su cuenta); el mínimo para RP es 11.` + `Se cuentan todos los distritos del convenio donde se postula, con independencia del siglado.` | La distinción postular/siglar que sostiene este cálculo no se explica aquí, y es contraintuitiva | Resuelto: se añadió la segunda frase ✓ |
 | D-59 | `{PARTIDO} postula en {n} distritos ({n} por convenio); faltan {n} para el mínimo de 11.` + la misma frase | Igual | ✓ |
 | D-58a | `{PARTIDO} postula en {n} distritos; el mínimo para RP es 11.` | **Rama de postulación individual.** Sin desglose y sin la frase del siglado: quien compite solo no tiene convenio ni sigla nada, y hablarle de ambos describía una figura que no es la suya | — |
 | D-59a | `{PARTIDO} postula en {n} distritos; faltan {n} para el mínimo de 11.` | Igual | — |

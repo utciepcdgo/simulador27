@@ -133,7 +133,19 @@ export interface TokenFormula {
  * para el reordenamiento por porcentaje, ni para el reparto en bloques, ni para
  * ninguna de las reglas que se miden sobre ellos.
  *
- * Se modela como unión y no como campos sueltos porque los cuatro modos son
+ * `convenio-sin-postular` es un distrito que el convenio abarca pero en el que
+ * la alianza decide no postular. Sigue contando para la **clase** del convenio
+ * —una coalición o candidatura común acordada como total lo sigue siendo—, pero
+ * sale del tablero igual que `sin-postular`: no cuenta para los bloques, ni para
+ * la paridad, ni para el umbral de once distritos de la representación
+ * proporcional, porque ahí no se registra ninguna candidatura. Conserva el
+ * siglado para que volver a postular lo devuelva a su partido.
+ *
+ * Es un modo propio y no una bandera dentro de `convenio` a propósito: todo lo
+ * que hoy cuenta los distritos del convenio pregunta por `'convenio'`, y así
+ * ninguno puede incluir por descuido un distrito donde no hay candidatura.
+ *
+ * Se modela como unión y no como campos sueltos porque los modos son
  * excluyentes: no existe un distrito que tenga a la vez fórmula de convenio y
  * fórmulas individuales, y el tipo no debe permitir escribirlo.
  */
@@ -152,6 +164,7 @@ export type Postulacion =
   | { modo: 'sin-decidir' }
   | { modo: 'sin-postular' }
   | { modo: 'convenio'; partido: IdPartido; formula: TokenFormula | null }
+  | { modo: 'convenio-sin-postular'; partido: IdPartido }
   | { modo: 'fuera'; formulas: Readonly<Partial<Record<IdPartido, PostulacionIndividual>>> }
 
 /**

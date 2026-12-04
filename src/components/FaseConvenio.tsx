@@ -31,17 +31,34 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '.
  * cualquier borde.
  */
 export function CajaDistrito({ distrito }: { distrito: DistritoActivo }) {
+  // Sigue en el convenio, siglado a su partido, pero la alianza decidió no
+  // postular ahí. Se ve en su columna para que el siglado no se pierda de vista.
+  const noPostula = distrito.postulacion.modo === 'convenio-sin-postular'
   return (
     <div
-      className="bg-card flex aspect-square flex-col items-center justify-center gap-0.5 rounded-md border p-1 text-center shadow-xs"
-      title={`Distrito ${distrito.numero_romano} · ${distrito.cabecera} · posición de rentabilidad ${distrito.posicion_rentabilidad} para la alianza`}
+      className={cn(
+        'bg-card flex aspect-square flex-col items-center justify-center gap-0.5 rounded-md border p-1 text-center shadow-xs',
+        noPostula && 'border-dashed shadow-none',
+      )}
+      title={
+        noPostula
+          ? `Distrito ${distrito.numero_romano} · ${distrito.cabecera} · en el convenio, sin postulación`
+          : `Distrito ${distrito.numero_romano} · ${distrito.cabecera} · posición de rentabilidad ${distrito.posicion_rentabilidad} para la alianza`
+      }
     >
-      <span className="text-base leading-none font-semibold">{distrito.numero_romano}</span>
+      <span
+        className={cn(
+          'text-base leading-none font-semibold',
+          noPostula && 'text-muted-foreground',
+        )}
+      >
+        {distrito.numero_romano}
+      </span>
       <span className="text-muted-foreground w-full truncate text-xs leading-tight">
         {distrito.cabecera}
       </span>
       <Badge variant="outline" className="mt-0.5">
-        #{distrito.posicion_rentabilidad}
+        {noPostula ? 'No postula' : `#${distrito.posicion_rentabilidad}`}
       </Badge>
     </div>
   )
@@ -131,12 +148,16 @@ function ListaConSelects({ distritos }: { distritos: DistritoActivo[] }) {
         <li key={distrito.id_distrito} className="flex items-center gap-2">
           <span className="w-10 shrink-0 font-semibold">{distrito.numero_romano}</span>
           <span className="text-muted-foreground min-w-0 flex-1 truncate text-xs">
-            {distrito.cabecera} · #{distrito.posicion_rentabilidad}
+            {distrito.cabecera} ·{' '}
+            {distrito.postulacion.modo === 'convenio-sin-postular'
+              ? 'No postula'
+              : `#${distrito.posicion_rentabilidad}`}
           </span>
           <Select
             items={opciones}
             value={
-              distrito.postulacion.modo === 'convenio'
+              distrito.postulacion.modo === 'convenio' ||
+              distrito.postulacion.modo === 'convenio-sin-postular'
                 ? codigoDestino(distrito.postulacion.partido)
                 : distrito.postulacion.modo === 'fuera'
                   ? FUERA_DEL_CONVENIO
@@ -249,7 +270,10 @@ export function FaseConvenio({ arrastre }: { arrastre: boolean }) {
                   }
                   destino={partido}
                   distritos={porOrden.filter(
-                    (d) => d.postulacion.modo === 'convenio' && d.postulacion.partido === partido,
+                    (d) =>
+                      (d.postulacion.modo === 'convenio' ||
+                        d.postulacion.modo === 'convenio-sin-postular') &&
+                      d.postulacion.partido === partido,
                   )}
                   activo={arrastre}
                 />

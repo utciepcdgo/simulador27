@@ -233,6 +233,31 @@ reparte entre los partidos*, en el apartado 5-bis.
 El PDF imprimía la clase como «Coalición» fijo, sin mirar la modalidad. Ahora imprime la figura
 que es.
 
+### Un convenio acordado como total lo sigue siendo aunque no postule en algún distrito
+
+La clase del convenio es la que se acuerda, y no se pierde porque la alianza decida después no
+postular en uno o varios de sus distritos. Vale para las dos figuras: para la candidatura común lo
+confirmó el área el 4 de diciembre de 2026, y para la coalición el mismo día. En la coalición
+total eso significa que sus integrantes **conservan la exención** de paridad propia del artículo
+20.2.
+
+Antes no había forma de representarlo: el tablero del convenio no podía retirar distritos, y la
+única salida era sacarlos del convenio, con lo que una coalición total pasaba a parcial.
+
+Ahora un distrito puede quedar **en el convenio sin postulación** (`convenio-sin-postular`). Ese
+distrito:
+
+- **Cuenta para la clase.** Es lo único para lo que cuenta.
+- **Sale del tablero del convenio.** Los bloques se rehacen sin él, por el artículo 27.
+- **No cuenta para la paridad** ni para el **umbral de once distritos** de la representación
+  proporcional: ahí no se registra ninguna candidatura.
+- **Conserva el siglado**, así que volver a postular lo devuelve a su partido. En la Fase 1 sigue
+  en la columna de su partido, marcado «No postula».
+
+Es un modo propio de la postulación y no una bandera dentro de `convenio`: todo lo que cuenta los
+distritos del convenio pregunta por `'convenio'`, y así ninguno puede incluir por descuido un
+distrito donde no hay candidatura.
+
 ### Integración parcial de bloques (Artículo 27)
 
 Un ámbito parcial **no hereda** las posiciones del ranking de quince: se aísla, se reordena y se

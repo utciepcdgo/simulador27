@@ -119,12 +119,13 @@ export function armarDossier(estado: EstadoSimulacion, criterios: Criterios): Do
     .map<TableroImpreso>((ambito) => {
       const suyo = ambito.fuera ? ambito.partido : null
       // El mismo criterio que en pantalla: en un tablero individual la negativa
-      // es del partido; en el de quien compite solo, del distrito entero.
+      // es del partido; en el de quien compite solo, del distrito entero; en el
+      // convenio de una alianza, de la alianza, sin que el distrito salga de él.
       const retirados = suyo
         ? distritos.filter((d) => declinaPostular(d.postulacion, suyo))
         : solo
           ? distritos.filter((d) => d.postulacion.modo === 'sin-postular')
-          : []
+          : distritos.filter((d) => d.postulacion.modo === 'convenio-sin-postular')
       return {
         etiqueta: ambito.etiqueta,
         partido: ambito.partido === null ? 'Partido' : nombreDe(ambito.partido),

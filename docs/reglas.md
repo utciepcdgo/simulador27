@@ -105,7 +105,7 @@ Artículo 53.2 de los Lineamientos. Las fórmulas se integran por una persona pr
 
 **Se mide sobre:** Los quince distritos. Solo aplica a una alianza.
 
-> Cada figura tiene su escala. La coalición es total, parcial o flexible según el artículo 9.1. La candidatura común es total con los quince distritos y parcial con menos, sin clase flexible ni mínimo.
+> Cada figura tiene su escala. La coalición es total, parcial o flexible según el artículo 9.1. La candidatura común es total con los quince distritos y parcial con menos, sin clase flexible ni mínimo. Un distrito del convenio donde la alianza decide no postular cuenta para la clase, pero no para los bloques, la paridad ni el umbral de representación proporcional.
 
 <details><summary>Fundamento</summary>
 

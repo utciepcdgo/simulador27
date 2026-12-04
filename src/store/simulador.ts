@@ -63,6 +63,9 @@ interface Simulador {
    * postula, así que quitar uno reordena el resto por porcentaje, vuelve a
    * repartirlos en tres y recalcula todo lo que se mide sobre ellos. El motor ya
    * lo hacía; lo único que faltaba era poder decírselo.
+   *
+   * En una alianza vale para el tablero del convenio: el distrito sigue en el
+   * convenio, con su siglado, pero sin postulación. Ver `Postulacion`.
    */
   alternarPostulacion: (id_distrito: number) => void
   /**
@@ -153,6 +156,17 @@ function ambitoPorEtiqueta(s: Simulador, etiqueta: string): Ambito | undefined {
 
 function contiene(postulacion: Postulacion, id: string): boolean {
   return formulasEnDistrito(postulacion).some((f) => f.id === id)
+}
+
+/**
+ * La columna de la Fase 1 en la que está un distrito. Un distrito del convenio
+ * sin postulación sigue en la de su partido.
+ */
+function destinoActual(postulacion: Postulacion): DestinoSiglado {
+  if (postulacion.modo === 'convenio' || postulacion.modo === 'convenio-sin-postular') {
+    return postulacion.partido
+  }
+  return postulacion.modo === 'fuera' ? 'fuera' : 'sin-decidir'
 }
 
 function sinFormula(postulacion: Postulacion, id: string): Postulacion {
@@ -246,6 +260,11 @@ export const useSimulador = create<Simulador>()((set, get) => ({
     set((s) => {
       const distrito = s.distritos.find((d) => d.id_distrito === id_distrito)
       if (!distrito) return {}
+      // Soltarlo en la columna donde ya estaba no cambia nada. Sin esta guarda
+      // el distrito se reiniciaba: su fórmula volvía a la bandeja y, si el
+      // convenio había decidido no postular ahí, volvía a postularse sin que
+      // nadie lo pidiera.
+      if (destinoActual(distrito.postulacion) === destino) return {}
       // Cambiar de modo cambia quién postula, así que las fórmulas que había
       // dejan de tener sentido ahí y vuelven a la bandeja en lugar de perderse.
       const desalojadas = formulasEnDistrito(distrito.postulacion)
@@ -266,17 +285,27 @@ export const useSimulador = create<Simulador>()((set, get) => ({
   alternarPostulacion: (id_distrito) =>
     set((s) => {
       const distrito = s.distritos.find((d) => d.id_distrito === id_distrito)
-      // Solo para quien compite solo: en alianza, un distrito donde no se va a
-      // postular sencillamente no se sigla.
-      if (!distrito || s.postulante?.integrantes.length !== 1) return {}
-      const partido = s.postulante.integrantes[0]
+      if (!distrito || !s.postulante) return {}
       // La fórmula que hubiera ahí vuelve a la bandeja: el distrito deja de
       // formar parte del ámbito y quedarse dentro no significaría nada.
       const desalojadas = formulasEnDistrito(distrito.postulacion)
-      const postulacion: Postulacion =
-        distrito.postulacion.modo === 'sin-postular'
-          ? { modo: 'convenio', partido, formula: null }
-          : { modo: 'sin-postular' }
+      const actual = distrito.postulacion
+      let postulacion: Postulacion
+      if (s.postulante.integrantes.length === 1) {
+        const partido = s.postulante.integrantes[0]
+        postulacion =
+          actual.modo === 'sin-postular'
+            ? { modo: 'convenio', partido, formula: null }
+            : { modo: 'sin-postular' }
+      } else if (actual.modo === 'convenio') {
+        // En alianza, el distrito no sale del convenio: conserva el siglado y
+        // con él la clase que se acordó.
+        postulacion = { modo: 'convenio-sin-postular', partido: actual.partido }
+      } else if (actual.modo === 'convenio-sin-postular') {
+        postulacion = { modo: 'convenio', partido: actual.partido, formula: null }
+      } else {
+        return {}
+      }
       return {
         distritos: s.distritos.map((d) =>
           d.id_distrito === id_distrito ? { ...d, postulacion } : d,

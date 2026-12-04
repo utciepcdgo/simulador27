@@ -91,19 +91,11 @@ function TarjetaDistrito({
   partido,
   arrastre,
   conSiglado,
-  puedeRetirarse,
 }: {
   distrito: DistritoEvaluado
   partido: IdPartido | null
   arrastre: boolean
   conSiglado: boolean
-  /**
-   * Si en este tablero se puede decidir no postular. Lo permiten el de quien
-   * compite solo y los individuales de una coalición parcial o flexible; el del
-   * convenio no, porque un distrito que la alianza no va a disputar sencillamente
-   * no se sigla.
-   */
-  puedeRetirarse: boolean
 }) {
   const devolverABandeja = useSimulador((s) => s.devolverABandeja)
   const alternarPostulacion = useSimulador((s) => s.alternarPostulacion)
@@ -167,25 +159,28 @@ function TarjetaDistrito({
             #{distrito.posicion_rentabilidad}
           </Badge>
         )}
-        {puedeRetirarse && (
-          <button
-            type="button"
-            onClick={() =>
-              partido === null
-                ? alternarPostulacion(distrito.id_distrito)
-                : alternarPostulacionIndividual(distrito.id_distrito, partido)
-            }
-            aria-label={
-              partido === null
-                ? `No postular en el Distrito ${distrito.numero_romano}`
-                : `${siglasDe(partido)} no postula en el Distrito ${distrito.numero_romano}`
-            }
-            title="No postular en este distrito. Los bloques se rehacen con los distritos restantes."
-            className="text-muted-foreground hover:bg-muted hover:text-foreground focus-visible:ring-ring -mr-0.5 shrink-0 rounded p-1 transition-colors outline-none focus-visible:ring-[3px]"
-          >
-            <IconMapPinOff className="size-3.5" />
-          </button>
-        )}
+        {/*
+          Todos los tableros pueden retirar un distrito: el de quien compite
+          solo, los individuales fuera del convenio y el propio convenio. En
+          este último el distrito no sale del convenio, solo de la postulación.
+        */}
+        <button
+          type="button"
+          onClick={() =>
+            partido === null
+              ? alternarPostulacion(distrito.id_distrito)
+              : alternarPostulacionIndividual(distrito.id_distrito, partido)
+          }
+          aria-label={
+            partido === null
+              ? `No postular en el Distrito ${distrito.numero_romano}`
+              : `${siglasDe(partido)} no postula en el Distrito ${distrito.numero_romano}`
+          }
+          title="No postular en este distrito. Los bloques se rehacen con los distritos restantes."
+          className="text-muted-foreground hover:bg-muted hover:text-foreground focus-visible:ring-ring -mr-0.5 shrink-0 rounded p-1 transition-colors outline-none focus-visible:ring-[3px]"
+        >
+          <IconMapPinOff className="size-3.5" />
+        </button>
       </div>
 
       {(blindada || distrito.mayoria_indigena) && (
@@ -282,7 +277,8 @@ function ConmutadorDeVista() {
  * fuerza. No es una inconsistencia: es el artículo 28.8 en pantalla.
  */
 /**
- * Los distritos que el partido dejó fuera de su postulación.
+ * Los distritos que el partido dejó fuera de su postulación, o la alianza en el
+ * tablero del convenio. Estos últimos siguen en el convenio, con su siglado.
  *
  * Van al pie del tablero y no dentro de los bloques, porque el artículo 27
  * integra los bloques con los distritos donde **sí** se postula: uno retirado no
@@ -309,7 +305,7 @@ function SinPostular({
       className="mt-4 border-t pt-3"
     >
       <h3 className="text-muted-foreground mb-2 text-xs font-medium">
-        No postula en {distritos.length} distrito(s)
+        No postula en {plural(distritos.length, 'distrito', 'distritos')}
       </h3>
       <ul className="flex flex-wrap gap-1.5">
         <AnimatePresence initial={false}>
@@ -358,14 +354,13 @@ function Tablero({
   const conSiglado = mostrarSiglado && ambito.partido === null
 
   // Quién decidió no postular aquí. En un tablero individual es cosa de ese
-  // partido; en el de quien compite solo, del distrito entero. En el convenio de
-  // una alianza no hay tal decisión: lo que no se sigla queda fuera de él.
+  // partido; en el de quien compite solo, del distrito entero; en el convenio de
+  // una alianza, de la alianza, y el distrito sigue en el convenio.
   const retirados = partido
     ? distritos.filter((d) => declinaPostular(d.postulacion, partido))
     : integrantes.length === 1
       ? distritos.filter((d) => d.postulacion.modo === 'sin-postular')
-      : []
-  const puedeRetirarse = partido !== null || integrantes.length === 1
+      : distritos.filter((d) => d.postulacion.modo === 'convenio-sin-postular')
   const apilado = useConfiguracion((c) => c.opciones.tableroApilado)
   // El tablero del convenio no es de ningún partido: `partido` es `null` ahí, y
   // el acento se queda acromático. Ver `acentoDeBloque`.
@@ -452,7 +447,6 @@ function Tablero({
                   partido={partido}
                   arrastre={arrastre}
                   conSiglado={conSiglado}
-                  puedeRetirarse={puedeRetirarse}
                 />
               ))}
           </ul>
@@ -529,7 +523,6 @@ function Tablero({
                           partido={partido}
                           arrastre={arrastre}
                           conSiglado={conSiglado}
-                          puedeRetirarse={puedeRetirarse}
                         />
                       ))}
                     </ul>

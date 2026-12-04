@@ -68,7 +68,7 @@ export const INVENTARIO_REGLAS: readonly ReglaInventariada[] = [
       'Que no queden distritos sin decidir. En coalición, además, que lo siglado alcance al menos el veinticinco por ciento, que es el mínimo de la coalición flexible.',
     universo: 'Los quince distritos. Solo aplica a una alianza.',
     fundamento: FUNDAMENTOS.convenio,
-    nota: 'Cada figura tiene su escala. La coalición es total, parcial o flexible según el artículo 9.1. La candidatura común es total con los quince distritos y parcial con menos, sin clase flexible ni mínimo.',
+    nota: 'Cada figura tiene su escala. La coalición es total, parcial o flexible según el artículo 9.1. La candidatura común es total con los quince distritos y parcial con menos, sin clase flexible ni mínimo. Un distrito del convenio donde la alianza decide no postular cuenta para la clase, pero no para los bloques, la paridad ni el umbral de representación proporcional.',
   },
   {
     regla: 'Integración del tablero',

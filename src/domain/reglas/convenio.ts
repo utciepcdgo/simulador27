@@ -41,7 +41,13 @@ export function claseDeConvenio(
 }
 
 export interface ReparticionConvenio {
+  /** Distritos del convenio donde se postula. */
   siglados: number
+  /**
+   * Distritos que el convenio abarca pero donde la alianza no postula. Cuentan
+   * para la clase y no para nada más; ver `Postulacion`.
+   */
+  sinPostularEnConvenio: number
   fuera: number
   sinDecidir: number
   /** Distritos donde no se postula: no son un pendiente, son una decisión. */
@@ -51,21 +57,27 @@ export interface ReparticionConvenio {
 
 export function repartirConvenio(estado: EstadoSimulacion): ReparticionConvenio {
   let siglados = 0
+  let sinPostularEnConvenio = 0
   let fuera = 0
   let sinDecidir = 0
   let sinPostular = 0
   for (const distrito of estado.distritos) {
-    if (distrito.postulacion.modo === 'convenio') siglados += 1
-    else if (distrito.postulacion.modo === 'fuera') fuera += 1
-    else if (distrito.postulacion.modo === 'sin-postular') sinPostular += 1
+    const { modo } = distrito.postulacion
+    if (modo === 'convenio') siglados += 1
+    else if (modo === 'convenio-sin-postular') sinPostularEnConvenio += 1
+    else if (modo === 'fuera') fuera += 1
+    else if (modo === 'sin-postular') sinPostular += 1
     else sinDecidir += 1
   }
   return {
     siglados,
+    sinPostularEnConvenio,
     fuera,
     sinDecidir,
     sinPostular,
-    clase: claseDeConvenio(siglados, estado.postulante.modalidad),
+    // La clase la decide lo que el convenio abarca, se postule o no: una alianza
+    // acordada como total lo sigue siendo aunque no postule en algún distrito.
+    clase: claseDeConvenio(siglados + sinPostularEnConvenio, estado.postulante.modalidad),
   }
 }
 
@@ -79,7 +91,8 @@ export function repartirConvenio(estado: EstadoSimulacion): ReparticionConvenio 
  */
 export function integracionDelConvenio(estado: EstadoSimulacion): ResultadoRegla | null {
   if (estado.postulante.integrantes.length === 1) return null
-  const { siglados, fuera, sinDecidir, clase } = repartirConvenio(estado)
+  const { siglados, sinPostularEnConvenio, fuera, sinDecidir, clase } = repartirConvenio(estado)
+  const abarcados = siglados + sinPostularEnConvenio
   const alcance = `${estado.postulante.modalidad} ${estado.postulante.integrantes.map(siglasDe).join('-')}`
   const base = {
     regla: 'Integración del convenio',
@@ -101,12 +114,16 @@ export function integracionDelConvenio(estado: EstadoSimulacion): ResultadoRegla
       ...base,
       cumple: false,
       gravedad: 'sustitucion',
-      mensaje: `El convenio abarca ${plural(siglados, 'distrito', 'distritos')}. Una coalición flexible requiere cuando menos ${MINIMO_FLEXIBLE}. Por debajo de ese mínimo no hay coalición que registrar.`,
+      mensaje: `El convenio abarca ${plural(abarcados, 'distrito', 'distritos')}. Una coalición flexible requiere cuando menos ${MINIMO_FLEXIBLE}. Por debajo de ese mínimo no hay coalición que registrar.`,
     }
   }
   return {
     ...base,
     cumple: true,
-    mensaje: `${estado.postulante.modalidad} ${clase}. ${plural(siglados, 'distrito', 'distritos')} en convenio y ${fuera} fuera de él, que cada integrante postula por su cuenta.`,
+    mensaje: `${estado.postulante.modalidad} ${clase}. ${plural(abarcados, 'distrito', 'distritos')} en convenio y ${fuera} fuera de él, que cada integrante postula por su cuenta.${
+      sinPostularEnConvenio > 0
+        ? ` En ${plural(sinPostularEnConvenio, 'distrito', 'distritos')} del convenio no se postula.`
+        : ''
+    }`,
   }
 }

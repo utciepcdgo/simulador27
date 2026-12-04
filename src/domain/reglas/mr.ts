@@ -607,7 +607,7 @@ export function umbralRegistroRP(
       ? ` (${enConvenio} por convenio y ${individuales} por su cuenta)`
       : ` (${enConvenio} por convenio)`
   const siglado = acceso.hayConvenio
-    ? ' Se cuentan todos los distritos que abarca el convenio, con independencia del siglado.'
+    ? ' Se cuentan todos los distritos del convenio donde se postula, con independencia del siglado.'
     : ''
 
   const base = {
