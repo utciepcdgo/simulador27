@@ -52,9 +52,10 @@ function ubicacionProhibida(cuantas: number): string {
  * mujeres.
  *
  * Se mide sobre el ámbito consolidado —lo que el partido registra dentro y fuera
- * del convenio, unificado—, que es lo que exige el artículo 20.2 de los
- * Lineamientos. Un partido que sigló 8 distritos y compite solo en 7 responde
- * por los 15 juntos: mínimo 8 mujeres.
+ * del convenio, unificado—, que es lo que exige el artículo 20 de los
+ * Lineamientos. En coalición, un partido que sigló 8 distritos y compite solo en
+ * 7 responde por los 15 juntos: mínimo 8 mujeres. En candidatura común carga el
+ * convenio entero, no solo lo que sigla; ver `Ambito.candidaturaComun`.
  */
 export function paridadGeneral(
   ambito: Ambito,
@@ -85,6 +86,19 @@ export function paridadGeneral(
     mensaje = `Faltan ${minimo - mujeres} fórmulas encabezadas por mujeres para alcanzar el mínimo de ${minimo}.`
   } else {
     mensaje = `Faltan ${minimo - mujeres} fórmulas encabezadas por mujeres para el mínimo de ${minimo}, y ${sinAsignar} distrito(s) sin asignar no bastan: habrá que sustituir alguna de las ya colocadas.`
+  }
+  // En candidatura común se dice de qué se compone el universo. Sin esto, el
+  // registro de un partido que no postula nada propio repetiría la cifra del
+  // convenio sin explicar por qué, y el de quien sí postula mostraría un total
+  // mayor que lo que sigla sin decir de dónde sale.
+  const comun = ambito.candidaturaComun
+  if (comun && ambito.partido !== null) {
+    const siglas = siglasDe(ambito.partido)
+    const composicion =
+      comun.propias === 0
+        ? `${siglas} no postula ningún distrito por su cuenta. Su paridad global se compone solo de las candidaturas comunes.`
+        : `${siglas} suma las candidaturas comunes y ${plural(comun.propias, 'distrito', 'distritos')} que postula por su cuenta.`
+    mensaje = `${composicion} ${mensaje}`
   }
   return {
     regla: 'Paridad general de MR',

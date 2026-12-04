@@ -684,6 +684,124 @@ describe('paridad general', () => {
     expect(resultados.some((r) => r.regla === 'Paridad global del partido')).toBe(false)
   })
 
+  describe('candidatura común: el convenio no se reparte entre los partidos (artículo 20.3)', () => {
+    // El 20.3 manda a cada integrante sumar «estos espacios» —las candidaturas
+    // postuladas de forma conjunta— a sus postulaciones individuales. El 20.2
+    // manda al de una coalición sumar solo las que «le correspondan». Durante un
+    // tiempo el motor aplicó la regla de la coalición a las dos figuras, y a cada
+    // partido de una candidatura común le contaba solo lo que siglaba.
+    // En orden de registro, como lo deja `ordenarPorRegistro` al configurar: la
+    // etiqueta de cada ámbito sale de ese orden.
+    const comun: Postulante = { integrantes: [PARTIDO.PAN, PARTIDO.PRI], modalidad: 'Candidatura Común' }
+    const listas: ListaRP[] = comun.integrantes.map((partido) => ({
+      partido,
+      posiciones: [null, null, null, null, null],
+    }))
+
+    function evaluar(distritos: DistritoActivo[], postulante: Postulante = comun) {
+      const estado = simulacion(distritos, listas, postulante)
+      const ambitos = ambitosDe(estado)
+      const paridad = (alcance: string) =>
+        ambitos
+          .flatMap((a) => evaluarMR(a))
+          .find((r) => r.regla.startsWith('Paridad general') && r.alcance === alcance)!
+      const registro = (partido: IdPartido) =>
+        ambitos.find((a) => a.tipo === 'consolidado' && a.partido === partido)!
+      return { estado, paridad, registro }
+    }
+
+    /** PRI declina los distritos que quedan fuera del convenio; PAN los postula. */
+    function priDeclina(distritos: DistritoActivo[]): DistritoActivo[] {
+      return distritos.map((d) =>
+        d.postulacion.modo === 'fuera'
+          ? {
+              ...d,
+              postulacion: {
+                modo: 'fuera' as const,
+                formulas: { ...d.postulacion.formulas, [PARTIDO.PRI]: 'sin-postular' as const },
+              },
+            }
+          : d,
+      )
+    }
+
+    it('cada integrante carga el convenio entero, no solo lo que sigla', () => {
+      // PRI sigla ocho con una sola mujer; PAN siete, todas mujeres. El convenio
+      // tiene ocho de quince. Con la regla de la coalición, PRI fallaba con uno de
+      // ocho aunque el convenio cumpliera y no postulara nada por su cuenta.
+      const distritos = repartir(tablero('MHHHHHHH MMMMMMM', {}, comun), (p) =>
+        p <= 8 ? PARTIDO.PRI : PARTIDO.PAN,
+      )
+      const { paridad, registro } = evaluar(distritos)
+      expect(registro(PARTIDO.PRI).distritos).toHaveLength(15)
+      expect(paridad('Candidatura Común PAN-PRI · convenio').cumple).toBe(true)
+      const pri = paridad('PRI · paridad global')
+      expect(pri.cumple).toBe(true)
+      expect(pri.mensaje).toContain('PRI no postula ningún distrito por su cuenta')
+      expect(pri.mensaje).toContain('8 de 15')
+    })
+
+    it('si el convenio no llega, el partido sin postulaciones propias tampoco', () => {
+      // Coincidir con el convenio no es estar exento. Una nota siempre cumplida,
+      // como la de la coalición total, marcaría en verde una paridad que falta.
+      const distritos = repartir(tablero('HHHHHHHH MMMMMMM', {}, comun), (p) =>
+        p <= 8 ? PARTIDO.PRI : PARTIDO.PAN,
+      )
+      const { paridad } = evaluar(distritos)
+      expect(paridad('Candidatura Común PAN-PRI · convenio').cumple).toBe(false)
+      expect(paridad('PRI · paridad global').cumple).toBe(false)
+      expect(paridad('PAN · paridad global').cumple).toBe(false)
+    })
+
+    it('en candidatura común parcial suma el convenio y lo que postula por su cuenta', () => {
+      // Doce en el convenio, con seis mujeres. Los tres de fuera los postula PAN
+      // con hombres y PRI los declina. El convenio cumple, PRI coincide con él y
+      // PAN queda por debajo de su mínimo por sus postulaciones propias.
+      const distritos = priDeclina(
+        repartir(tablero('MMMHHHMM MHHHHHH', {}, comun), (p) =>
+          p > 12 ? 'fuera' : p <= 6 ? PARTIDO.PRI : PARTIDO.PAN,
+        ),
+      )
+      const { paridad, registro } = evaluar(distritos)
+      expect(paridad('Candidatura Común PAN-PRI · convenio').cumple).toBe(true)
+
+      expect(registro(PARTIDO.PAN).distritos).toHaveLength(15)
+      const pan = paridad('PAN · paridad global')
+      expect(pan.cumple).toBe(false)
+      expect(pan.mensaje).toContain('PAN suma las candidaturas comunes y 3 distritos')
+
+      expect(registro(PARTIDO.PRI).distritos).toHaveLength(12)
+      const pri = paridad('PRI · paridad global')
+      expect(pri.cumple).toBe(true)
+      expect(pri.mensaje).toContain('PRI no postula ningún distrito por su cuenta')
+    })
+
+    it('la coalición parcial sigue contando solo lo que sigla', () => {
+      // El mismo reparto como coalición: el 20.2 sí dice «que le correspondan».
+      const alianza = coalicion(PARTIDO.PRI, PARTIDO.PAN)
+      const distritos = priDeclina(
+        repartir(tablero('MMMHHHMM MHHHHHH', {}, alianza), (p) =>
+          p > 12 ? 'fuera' : p <= 6 ? PARTIDO.PRI : PARTIDO.PAN,
+        ),
+      )
+      const { paridad, registro } = evaluar(distritos, alianza)
+      expect(registro(PARTIDO.PAN).distritos).toHaveLength(9)
+      expect(registro(PARTIDO.PAN).candidaturaComun).toBeUndefined()
+      expect(paridad('PAN · paridad global').mensaje).not.toContain('candidaturas comunes')
+    })
+
+    it('el encabezado de la Lista «A» mira el mismo universo', () => {
+      // El 53.6 y el 53.7 cuentan las postulaciones de mayoría relativa de cada
+      // partido, y en candidatura común cada integrante postula todas las comunes.
+      const distritos = repartir(tablero('MHHHHHHH MMMMMMM', {}, comun), (p) =>
+        p <= 8 ? PARTIDO.PRI : PARTIDO.PAN,
+      )
+      const { estado } = evaluar(distritos)
+      const pri = ambitosRP(estado).find((a) => a.partido === PARTIDO.PRI)!
+      expect(pri.distritosMR).toHaveLength(15)
+    })
+  })
+
   it('el partido que compite solo la mide una vez, no dos', () => {
     const resultados = ambitosDe(simulacion(tablero('MMMHH MMMHH MMHHH'))).flatMap((a) => evaluarMR(a))
     expect(resultados.filter((r) => r.regla.startsWith('Paridad general'))).toHaveLength(1)

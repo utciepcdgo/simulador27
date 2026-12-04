@@ -57,10 +57,12 @@ export function formulasEnDistrito(postulacion: Postulacion): TokenFormula[] {
  *   de dónde cae cada distrito —bloques, liderazgo, blindaje, cuota indígena—.
  *   Hay uno para el convenio y uno por cada partido que postula fuera de él, y
  *   **no se acumulan entre sí**: es el artículo 28.8 de los Lineamientos.
- * - `consolidado`: las candidaturas **atribuidas** a un partido, dentro y fuera
- *   del convenio: las que sigló más las que postula por su cuenta. Le tocan las
- *   reglas de conteo —paridad general y cuota joven—, que el artículo 20.2 exige
- *   medir sobre ese universo unificado. No tiene bloques propios: sus distritos
+ * - `consolidado`: las candidaturas de un partido, dentro y fuera del convenio.
+ *   En coalición son las que sigló más las que postula por su cuenta (artículo
+ *   20.2); en candidatura común, **todas** las candidaturas comunes más las que
+ *   postula por su cuenta (artículo 20.3). Le tocan las reglas de conteo
+ *   —paridad general y cuota joven—, que el artículo 20 exige medir sobre ese
+ *   universo unificado. No tiene bloques propios: sus distritos
  *   conservan los del tablero del que vienen, porque acumularlos sería justo lo
  *   que el 28.8 prohíbe.
  *
@@ -93,13 +95,35 @@ export interface Ambito {
    * - **Integrante de una coalición total:** **no.** El 20.2 dice que ahí la
    *   paridad se verifica «exclusivamente» sobre el conjunto y que los partidos
    *   «podrán distribuir los géneros libremente» en los distritos que siglen.
-   * - **Integrante de una coalición parcial o flexible, o de una candidatura
-   *   común:** sí, sobre su registro consolidado.
+   * - **Integrante de una coalición parcial o flexible:** sí, sobre su registro
+   *   consolidado: lo que sigla más lo que postula por su cuenta.
+   * - **Integrante de una candidatura común:** sí, sin importar el alcance del
+   *   convenio, pero sobre **todas** las candidaturas comunes más lo que postula
+   *   por su cuenta. Ver `candidaturaComun`.
    *
    * Los tableros de distritos fuera del convenio nunca lo hacen por su cuenta:
    * sus fórmulas se cuentan dentro del consolidado del partido.
    */
   paridadPropia: boolean
+  /**
+   * Solo en el registro consolidado de un integrante de candidatura común: de
+   * cuántos distritos propios se compone, además de las candidaturas comunes.
+   *
+   * Existe porque en candidatura común el convenio **no se reparte entre los
+   * partidos**. El artículo 20.3 manda a cada uno sumar «estos espacios» —las
+   * candidaturas postuladas de forma conjunta— a sus postulaciones individuales,
+   * mientras que el 20.2 manda al integrante de una coalición sumar solo las que
+   * «le correspondan». Y el artículo 5, fracción 5, define la candidatura común
+   * como postular a la misma fórmula: cada integrante postula todas. El siglado
+   * del convenio dice qué partido propone cada candidatura, no a quién se le
+   * cuenta para la paridad.
+   *
+   * Con `propias: 0` el registro coincide con el convenio y su paridad da el
+   * mismo resultado. **No es una exención** como la de la coalición total: el
+   * 20.3 sigue exigiéndola, solo que no puede discrepar de la del convenio. La
+   * regla lo dice en el mensaje para que no se lea como un error duplicado.
+   */
+  candidaturaComun?: { propias: number }
   /**
    * Si a este ámbito le aplican los bloques de competitividad.
    *
@@ -239,6 +263,7 @@ export function ambitosDe(
   // dos, la del convenio y la de cada partido, sin importar el alcance.
   const coalicionTotal =
     !solo && postulante.modalidad === 'Coalición' && huerfanos.length === 0
+  const candidaturaComun = postulante.modalidad === 'Candidatura Común'
 
   const tableroDelConvenio = proyectarTablero(
     enConvenio(distritos),
@@ -279,20 +304,25 @@ export function ambitosDe(
       })
     }
 
-    const siglados = proyectarTablero(
-      enConvenio(distritos, partido),
-      postulante.integrantes,
-      formulaEnConvenio,
-      criterios,
-    )
+    // Lo que el partido carga del convenio. En coalición, lo que sigla; en
+    // candidatura común, el convenio entero. Ver `Ambito.candidaturaComun`.
+    const delConvenio = candidaturaComun
+      ? tableroDelConvenio
+      : proyectarTablero(
+          enConvenio(distritos, partido),
+          postulante.integrantes,
+          formulaEnConvenio,
+          criterios,
+        )
     ambitos.push({
       etiqueta: `${siglasDe(partido)} · paridad global`,
       tipo: 'consolidado',
       partido,
       fuera: false,
       paridadPropia: !coalicionTotal,
+      ...(candidaturaComun ? { candidaturaComun: { propias: propio.length } } : {}),
       conBloques: false,
-      distritos: [...siglados, ...propio],
+      distritos: [...delConvenio, ...propio],
     })
   }
 

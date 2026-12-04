@@ -98,7 +98,7 @@ export const INVENTARIO_REGLAS: readonly ReglaInventariada[] = [
     exigencia: 'obligatoria',
     exige: 'Al menos el cincuenta por ciento de fórmulas encabezadas por mujeres.',
     universo:
-      'El convenio de una alianza, y el registro consolidado de cada partido: lo que sigla más lo que postula por su cuenta.',
+      'El convenio de una alianza, y el registro consolidado de cada partido. En coalición, lo que sigla más lo que postula por su cuenta; en candidatura común, todas las candidaturas comunes más lo que postula por su cuenta.',
     fundamento: FUNDAMENTOS.paridadGeneral,
   },
   {

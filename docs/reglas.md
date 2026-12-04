@@ -143,11 +143,11 @@ Artículo 23, numeral 2 de los Lineamientos. Los bloques de competitividad no ap
 
 **Obligatoria.** Al menos el cincuenta por ciento de fórmulas encabezadas por mujeres.
 
-**Se mide sobre:** El convenio de una alianza, y el registro consolidado de cada partido: lo que sigla más lo que postula por su cuenta.
+**Se mide sobre:** El convenio de una alianza, y el registro consolidado de cada partido. En coalición, lo que sigla más lo que postula por su cuenta; en candidatura común, todas las candidaturas comunes más lo que postula por su cuenta.
 
 <details><summary>Fundamento</summary>
 
-Artículo 23, numeral 1 de los Lineamientos: se deberán postular candidaturas considerando por lo menos 50% de fórmulas del género femenino. Artículo 20, numeral 2, fracción I y II: en coalición total la paridad se verifica exclusivamente sobre el conjunto de la coalición y los partidos distribuyen los géneros libremente en los distritos que siglan; en coalición parcial o flexible el convenio debe ser paritario y, además, cada integrante garantiza su propia paridad global sumando lo que sigla más sus registros individuales. Artículo 20.3: la candidatura común exige las dos, la del convenio y la de cada partido.
+Artículo 23, numeral 1 de los Lineamientos: se deberán postular candidaturas considerando por lo menos 50% de fórmulas del género femenino. Artículo 20, numeral 2, fracción I y II: en coalición total la paridad se verifica exclusivamente sobre el conjunto de la coalición y los partidos distribuyen los géneros libremente en los distritos que siglan; en coalición parcial o flexible el convenio debe ser paritario y, además, cada integrante garantiza su propia paridad global sumando lo que sigla más sus registros individuales. Artículo 20, numeral 3, fracciones I y II: en candidatura común la paridad se exige sobre el total de las candidaturas postuladas de forma conjunta en el convenio, y cada partido asegura su paridad global sumando esos espacios a sus postulaciones individuales fuera de él.
 
 </details>
 
@@ -161,7 +161,7 @@ Artículo 23, numeral 1 de los Lineamientos: se deberán postular candidaturas c
 
 <details><summary>Fundamento</summary>
 
-Artículo 23, numeral 1 de los Lineamientos: se deberán postular candidaturas considerando por lo menos 50% de fórmulas del género femenino. Artículo 20, numeral 2, fracción I y II: en coalición total la paridad se verifica exclusivamente sobre el conjunto de la coalición y los partidos distribuyen los géneros libremente en los distritos que siglan; en coalición parcial o flexible el convenio debe ser paritario y, además, cada integrante garantiza su propia paridad global sumando lo que sigla más sus registros individuales. Artículo 20.3: la candidatura común exige las dos, la del convenio y la de cada partido.
+Artículo 23, numeral 1 de los Lineamientos: se deberán postular candidaturas considerando por lo menos 50% de fórmulas del género femenino. Artículo 20, numeral 2, fracción I y II: en coalición total la paridad se verifica exclusivamente sobre el conjunto de la coalición y los partidos distribuyen los géneros libremente en los distritos que siglan; en coalición parcial o flexible el convenio debe ser paritario y, además, cada integrante garantiza su propia paridad global sumando lo que sigla más sus registros individuales. Artículo 20, numeral 3, fracciones I y II: en candidatura común la paridad se exige sobre el total de las candidaturas postuladas de forma conjunta en el convenio, y cada partido asegura su paridad global sumando esos espacios a sus postulaciones individuales fuera de él.
 
 </details>
 

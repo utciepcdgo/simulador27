@@ -151,8 +151,8 @@ supuesto **releva expresamente** al partido:
 |---|---|---|
 | Partido solo | — | Sí, sobre sus quince (art. 23.1) |
 | **Coalición total** | Sí | **No** (art. 20.2) |
-| Coalición parcial o flexible | Sí | Sí, sobre su registro consolidado (art. 20.2) |
-| Candidatura común | Sí | Sí (art. 20.3) |
+| Coalición parcial o flexible | Sí | Sí, sobre lo que sigla más lo que postula por su cuenta (art. 20.2) |
+| Candidatura común | Sí | Sí, sobre **todo el convenio** más lo que postula por su cuenta (art. 20.3) |
 
 > **Artículo 20.2, Coalición Total.** La paridad de género se verificará **exclusivamente** sobre
 > el conjunto de las candidaturas postuladas por la coalición en su totalidad. Los partidos
@@ -163,6 +163,45 @@ La corrección destapó una segunda omisión: **el convenio no medía su propio 
 solo corría `paridadGeneral` sobre ámbitos consolidados, así que al eximir a los integrantes de
 una coalición total nadie habría verificado el conjunto. Ahora el convenio de toda alianza lo
 mide, que es lo que el 20.2 y el 20.3 exigen en las cuatro figuras.
+
+### En candidatura común el convenio no se reparte entre los partidos
+
+**Corregido.** El motor aplicaba a la candidatura común la regla de la coalición: a cada
+integrante le contaba solo lo que siglaba. Con los quince distritos en el convenio, ocho mujeres
+en total y un partido que siglaba ocho con una sola mujer, ese partido fallaba su paridad aunque
+el convenio cumpliera y él no postulara nada por su cuenta. La misma distribución, como coalición
+total, cumplía.
+
+Las dos fracciones del artículo 20 usan palabras distintas para lo que suma cada partido:
+
+> **Artículo 20.2, fracción II (coalición parcial o flexible).** …sumando las candidaturas de la
+> Coalición **que le correspondan** más sus registros individuales fuera de ella.
+
+> **Artículo 20.3, fracción II (candidatura común).** Cada partido político deberá asegurar su
+> paridad global **sumando estos espacios** a sus postulaciones individuales fuera de ella…
+
+«Estos espacios» remite a la fracción I: «el total de las candidaturas postuladas de forma
+conjunta en el convenio». Y el artículo 5, fracción 5, define la candidatura común como el
+convenio para «postular a la misma persona o fórmula». El siglado del convenio dice qué partido
+propone cada candidatura —y pesa en la Lista «B»—, pero no reparte las candidaturas para la
+paridad.
+
+Así que cada integrante de una candidatura común responde por **todo el convenio más lo que
+postula por su cuenta**:
+
+- **Si no postula nada por su cuenta**, su paridad coincide con la del convenio y da el mismo
+  resultado. **No es una exención** como la de la coalición total: el 20.3 la sigue exigiendo.
+  Por eso no se le emite una nota siempre cumplida, que marcaría en verde una paridad que falta
+  cuando el convenio no llega. El mensaje dice que coincide.
+- **Si postula por su cuenta**, sus distritos propios se suman al convenio entero, y su paridad
+  puede fallar aunque la del convenio cumpla.
+
+La clase de la candidatura común —total o parcial— no interviene en el cálculo: el 20.3 no la
+menciona. La paridad sale de lo que cada partido postula.
+
+El mismo registro decide el encabezado de la Lista «A» de cada partido (artículos 53.6 y 53.7),
+así que en candidatura común también se calcula sobre todo el convenio más lo propio. Es
+coherente con la regla: cada integrante postula todas las candidaturas comunes.
 
 `Ambito.paridadPropia` es el campo que lo decide, y su comentario lleva el reparto completo.
 Al integrante exento se le emite `Paridad global del partido`, que cumple siempre y explica por
