@@ -95,13 +95,31 @@ const CRITERIOS: Criterio[] = [
         valor: 'ambito',
         titulo: 'Cuenta todos los distritos del ámbito',
         detalle:
-          'Fija el mínimo desde el primer movimiento. Cuenta también los distritos fuera del convenio en los que el partido podría no contender.',
+          'Fija el margen desde el primer movimiento. Cuenta también los distritos fuera del convenio en los que el partido podría no contender.',
       },
       {
         valor: 'registradas',
         titulo: 'Cuenta solo las candidaturas registradas',
         detalle:
-          'Recoge las palabras del artículo: «sumando las candidaturas… más sus registros». Exige que las mujeres no sean menos que los hombres. El mínimo se mueve con cada fórmula que se coloca.',
+          'Recoge las palabras del artículo: «sumando las candidaturas… más sus registros». El margen se mueve con cada fórmula que se coloca.',
+      },
+    ],
+  },
+  {
+    clave: 'margenParidad',
+    articulo: 'Artículos 20.2, 20.3 y 23.1 de los Lineamientos',
+    lecturas: [
+      {
+        valor: 'acotado',
+        titulo: 'Admite 7 u 8 de cada género',
+        detalle:
+          'Ningún género supera la mitad redondeada hacia arriba. Criterio del Consejo General. Se apoya en el artículo 184, inciso e), fracción I de la LIPEED, que prevé más del 50% de hombres en mayoría relativa.',
+      },
+      {
+        valor: 'pisoMujeres',
+        titulo: 'Exige al menos 8 mujeres, sin techo',
+        detalle:
+          'Recoge las palabras de los artículos 20.2.1 y 20.3.2: «al menos el 50% de mujeres». Admite más mujeres que hombres en cualquier proporción.',
       },
     ],
   },

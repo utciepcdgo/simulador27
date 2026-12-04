@@ -642,7 +642,7 @@ describe('distritos del convenio sin postulación', () => {
 
   it('la paridad del convenio se mide sobre lo que se postula', () => {
     const estado = simulacion(
-      retirar(todoEnConvenio(alianza, 'MMMHH MMMHH MMHHH'), [14, 15]),
+      retirar(todoEnConvenio(alianza, 'MMMHH MMHHH MMHHH'), [14, 15]),
       [],
       alianza,
     )
@@ -684,20 +684,52 @@ describe('paridad general', () => {
     expect(resultado.gravedad).toBe('por-completar')
   })
 
-  it('sigue siendo subsanable con el tablero lleno: la vía es sustituir', () => {
-    // Siete mujeres y ocho hombres en los quince distritos. El mínimo de ocho no
-    // está cumplido, pero la ley no lo tiene por irreparable: obliga al Instituto
-    // a fijar plazo para sustituir antes de cancelar nada.
+  it('admite la fórmula sobrante para cualquier género: siete mujeres y ocho hombres', () => {
+    // Criterio del Consejo General: con quince distritos, 7 u 8 de cada género.
     const resultado = paridadGeneral(ambitoDe(tablero('MMMHH MMMHH MHHHH')))
+    expect(resultado.cumple).toBe(true)
+    expect(resultado.mensaje).toContain('7 de 15')
+    expect(resultado.mensaje).toContain('entre 7 y 8')
+  })
+
+  it('pone techo a las mujeres: nueve de quince exceden', () => {
+    const resultado = paridadGeneral(ambitoDe(tablero('MMMMM MMMMH HHHHH')))
     expect(resultado.cumple).toBe(false)
     expect(resultado.gravedad).toBe('sustitucion')
-    expect(resultado.mensaje).toContain('hay 7 fórmulas de mujeres y 8 de hombres')
+    expect(resultado.mensaje).toContain('El máximo de 8')
+    expect(resultado.mensaje).toContain('hay 9 fórmulas de mujeres y 6 de hombres')
+  })
+
+  it('el techo de mujeres no se repara llenando huecos', () => {
+    // Nueve mujeres con distritos vacíos: el máximo es de ocho sobre los quince,
+    // y ningún hombre que se agregue lo baja.
+    expect(paridadGeneral(ambitoDe(tablero('MMMMM MMMM. .....'))).gravedad).toBe('sustitucion')
+  })
+
+  it('con la lectura anterior siete mujeres no alcanzan y no hay techo', () => {
+    const pisoMujeres = { ...CRITERIOS_LEY, margenParidad: 'pisoMujeres' } as const
+    const siete = paridadGeneral(ambitoDe(tablero('MMMHH MMMHH MHHHH')), pisoMujeres)
+    expect(siete.cumple).toBe(false)
+    expect(siete.mensaje).toContain('El mínimo de 8')
+    const nueve = paridadGeneral(ambitoDe(tablero('MMMMM MMMMH HHHHH')), pisoMujeres)
+    expect(nueve.cumple).toBe(true)
+    expect(nueve.mensaje).toContain('mínimo 8')
+  })
+
+  it('sigue siendo subsanable con el tablero lleno: la vía es sustituir', () => {
+    // Seis mujeres y nueve hombres en los quince distritos. El mínimo de siete no
+    // está cumplido, pero la ley no lo tiene por irreparable: obliga al Instituto
+    // a fijar plazo para sustituir antes de cancelar nada.
+    const resultado = paridadGeneral(ambitoDe(tablero('MMMHH MMHHH MHHHH')))
+    expect(resultado.cumple).toBe(false)
+    expect(resultado.gravedad).toBe('sustitucion')
+    expect(resultado.mensaje).toContain('hay 6 fórmulas de mujeres y 9 de hombres')
     expect(resultado.mensaje).toContain('sustituir')
   })
 
   it('avisa de que llenar los huecos no bastará, antes de que se acaben', () => {
     // Diez distritos ocupados por hombres y cinco vacíos: aunque los cinco se
-    // llenen con mujeres, cinco no llega a ocho.
+    // llenen con mujeres, cinco no llega a siete.
     const resultado = paridadGeneral(ambitoDe(tablero('HHHHH HHHHH .....')))
     expect(resultado.gravedad).toBe('sustitucion')
     expect(resultado.mensaje).toContain('no bastan')
@@ -707,7 +739,12 @@ describe('paridad general', () => {
     // Con hueco suficiente basta asignar; sin él, hay que reemplazar. Ninguno de
     // los dos casos es irreparable, y el tipo ya no tiene cómo decir que lo sea.
     const conHueco = ['MMMHH MMMHH ..HHH', 'MMMHH MM... .....']
-    const sinRemedioPorAsignar = ['HHHHH HHHHH HHHHH', 'MMMHH MMMHH MHHHH', 'HHHHH HHHHH .....']
+    const sinRemedioPorAsignar = [
+      'HHHHH HHHHH HHHHH',
+      'MMMHH MMHHH MHHHH',
+      'HHHHH HHHHH .....',
+      'MMMMM MMMMH HHHHH',
+    ]
     for (const patron of conHueco) {
       expect(paridadGeneral(ambitoDe(tablero(patron))).gravedad).toBe('por-completar')
     }
@@ -733,15 +770,15 @@ describe('paridad general', () => {
     expect(paridadGeneral(pri).cumple).toBe(true)
   })
 
-  it('exige la mayoría femenina cuando el universo es impar', () => {
+  it('con un universo impar deja libre la fórmula sobrante', () => {
     const alianza = coalicion(PARTIDO.PRI, PARTIDO.PAN)
-    // Trece distritos en convenio: 13 es impar, así que el mínimo es 7.
+    // Trece distritos en convenio: 6 o 7 de cada género, así que el mínimo es 6.
     const distritos = repartir(tablero('...............', {}, alianza), (p) =>
       p <= 13 ? PARTIDO.PRI : 'fuera',
     )
     const convenio = ambitosDe(simulacion(distritos, [], alianza))[0]
     expect(convenio.distritos).toHaveLength(13)
-    expect(paridadGeneral(convenio).mensaje).toContain('mínimo de 7')
+    expect(paridadGeneral(convenio).mensaje).toContain('mínimo de 6')
   })
 
   it('en coalición total la paridad se verifica solo sobre el convenio', () => {
@@ -847,14 +884,14 @@ describe('paridad general', () => {
       expect(paridad('Candidatura Común PAN-PRI · convenio').cumple).toBe(true)
       const pri = paridad('PRI · paridad global')
       expect(pri.cumple).toBe(true)
-      expect(pri.mensaje).toContain('PRI no postula ningún distrito por su cuenta')
+      expect(pri.mensaje).toContain('PRI no postula distritos por su cuenta')
       expect(pri.mensaje).toContain('8 de 15')
     })
 
     it('si el convenio no llega, el partido sin postulaciones propias tampoco', () => {
       // Coincidir con el convenio no es estar exento. Una nota siempre cumplida,
       // como la de la coalición total, marcaría en verde una paridad que falta.
-      const distritos = repartir(tablero('HHHHHHHH MMMMMMM', {}, comun), (p) =>
+      const distritos = repartir(tablero('HHHHHHHHH MMMMMM', {}, comun), (p) =>
         p <= 8 ? PARTIDO.PRI : PARTIDO.PAN,
       )
       const { paridad } = evaluar(distritos)
@@ -878,12 +915,12 @@ describe('paridad general', () => {
       expect(registro(PARTIDO.PAN).distritos).toHaveLength(15)
       const pan = paridad('PAN · paridad global')
       expect(pan.cumple).toBe(false)
-      expect(pan.mensaje).toContain('PAN suma las candidaturas comunes y 3 distritos')
+      expect(pan.mensaje).toContain('Cuenta las candidaturas comunes y 3 distritos que PAN')
 
       expect(registro(PARTIDO.PRI).distritos).toHaveLength(12)
       const pri = paridad('PRI · paridad global')
       expect(pri.cumple).toBe(true)
-      expect(pri.mensaje).toContain('PRI no postula ningún distrito por su cuenta')
+      expect(pri.mensaje).toContain('PRI no postula distritos por su cuenta')
     })
 
     it('la coalición parcial sigue contando solo lo que sigla', () => {
@@ -928,7 +965,7 @@ describe('paridad general', () => {
       (a) => a.tipo === 'consolidado' && a.partido === PARTIDO.PRI,
     )!
     expect(pri.distritos).toHaveLength(15)
-    expect(paridadGeneral(pri).mensaje).toContain('mínimo de 8')
+    expect(paridadGeneral(pri).mensaje).toContain('mínimo de 7')
   })
 })
 
@@ -1286,7 +1323,7 @@ describe('umbral de registro para RP', () => {
     // En coalición sí, que es donde la distinción postular/siglar hace falta.
     const enAlianza = umbralRegistroRP(conHuella(12, { convenio: true }), PARTIDO.PAN)
     expect(enAlianza.mensaje).toContain('12 por convenio y 0 por su cuenta')
-    expect(enAlianza.mensaje).toContain('con independencia del siglado')
+    expect(enAlianza.mensaje).toContain('sin importar el siglado')
   })
 
   it('es pendiente mientras falten distritos por llenar, nunca infracción', () => {
@@ -1677,10 +1714,10 @@ describe('recuento de fórmulas y candidaturas', () => {
     )
     const { paridad } = recuentoDe(simulacion(distritos, [], alianza))
     // El artículo 20.2 verifica la paridad exclusivamente sobre el conjunto.
-    expect(paridad.map((f) => [f.siglas, f.total, f.minimo])).toEqual([
-      ['Convenio', 15, 8],
-      ['PAN', 7, null],
-      ['PRI', 8, null],
+    expect(paridad.map((f) => [f.siglas, f.total, f.minimo, f.maximo])).toEqual([
+      ['Convenio', 15, 7, 8],
+      ['PAN', 7, null, null],
+      ['PRI', 8, null, null],
     ])
     expect(paridad[2].mujeres).toBe(4)
   })
@@ -1810,7 +1847,7 @@ describe('criterios de interpretación', () => {
     it('sobre el ámbito completo mide contra los quince', () => {
       const r = paridadGeneral(aMedias, { ...CRITERIOS_LEY, denominadorParidad: 'ambito' })
       expect(r.cumple).toBe(false)
-      expect(r.mensaje).toContain('mínimo de 8')
+      expect(r.mensaje).toContain('mínimo de 7')
     })
 
     it('sobre lo registrado mide contra las ocho colocadas', () => {
@@ -1820,11 +1857,31 @@ describe('criterios de interpretación', () => {
       expect(r.mensaje).toContain('no sobre los 15 distritos')
     })
 
-    it('sobre lo registrado equivale a exigir que las mujeres no sean menos', () => {
+    it('sobre lo registrado ningún género supera al otro por más de una', () => {
       const criterios = { ...CRITERIOS_LEY, denominadorParidad: 'registradas' as const }
-      // Tres mujeres y cuatro hombres: no alcanza.
+      // Tres y cuatro, en cualquier sentido: el universo impar deja libre la sobrante.
+      expect(paridadGeneral(ambitoDe(tablero('MMMHHHH ........')), criterios).cumple).toBe(true)
+      expect(paridadGeneral(ambitoDe(tablero('MMMMHHH ........')), criterios).cumple).toBe(true)
+      // Dos y cinco: no alcanza.
+      expect(paridadGeneral(ambitoDe(tablero('MMHHHHH ........')), criterios).cumple).toBe(false)
+    })
+
+    it('sobre lo registrado, más hombres reparan un exceso de mujeres', () => {
+      // Cinco mujeres y dos hombres exceden el máximo de cuatro sobre siete, pero
+      // caben hombres en los huecos: es por completar, no por sustituir.
+      const criterios = { ...CRITERIOS_LEY, denominadorParidad: 'registradas' as const }
+      const r = paridadGeneral(ambitoDe(tablero('MMMMMHH ........')), criterios)
+      expect(r.cumple).toBe(false)
+      expect(r.gravedad).toBe('por-completar')
+    })
+
+    it('sobre lo registrado y con la lectura anterior, las mujeres no pueden ser menos', () => {
+      const criterios = {
+        ...CRITERIOS_LEY,
+        denominadorParidad: 'registradas',
+        margenParidad: 'pisoMujeres',
+      } as const
       expect(paridadGeneral(ambitoDe(tablero('MMMHHHH ........')), criterios).cumple).toBe(false)
-      // Cuatro y tres: el universo impar se lo lleva la mujer.
       expect(paridadGeneral(ambitoDe(tablero('MMMMHHH ........')), criterios).cumple).toBe(true)
     })
 
@@ -1835,7 +1892,7 @@ describe('criterios de interpretación', () => {
         ...CRITERIOS_LEY,
         denominadorParidad: 'registradas',
       }).paridad[0]
-      expect(porAmbito.minimo).toBe(8)
+      expect(porAmbito.minimo).toBe(7)
       expect(porRegistro.minimo).toBe(4)
     })
   })
@@ -1978,10 +2035,11 @@ describe('criterios de interpretación', () => {
     expect(
       criteriosFueraDeLey({
         denominadorParidad: 'registradas',
+        margenParidad: 'pisoMujeres',
         aritmeticaImposible: 'blindajeProporcional',
         alcanceMenorVotacion: 'propietaria',
       }),
-    ).toHaveLength(3)
+    ).toHaveLength(4)
   })
 })
 
@@ -2036,10 +2094,19 @@ describe('ámbitos sin bloques de competitividad', () => {
   })
 
   it('el reparto sugerido llega al piso sin declarar nada irresoluble', () => {
+    // Propone el mínimo que exige la norma, no el que permite: siete y ocho.
     const propuesta = repartoNecesario(pesd)
     expect(propuesta.irresolubles).toEqual([])
-    expect(propuesta.faltan.Mujer).toBe(8)
-    expect(propuesta.faltan.Hombre).toBe(7)
+    expect(propuesta.faltan.Mujer).toBe(7)
+    expect(propuesta.faltan.Hombre).toBe(8)
+  })
+
+  it('sin bloques, el reparto anuncia el exceso de mujeres ya colocado', () => {
+    // Nueve mujeres en un tablero sin bloques: ningún hombre que se agregue las
+    // devuelve al margen, y el reparto lo dice en lugar de callarlo.
+    const solo = individual(PARTIDO.PESD)
+    const conExceso = ambitoDe(tablero('MMMMM MMMM. .....', {}, solo), solo)
+    expect(repartoNecesario(conExceso).irresolubles).toEqual(['Paridad general de MR'])
   })
 
   it('una alianza conserva los bloques aunque incluya a un partido local', () => {
@@ -2113,13 +2180,13 @@ describe('postulación parcial', () => {
   })
 
   it('mide las demás reglas sobre el ámbito reducido', () => {
-    // El piso del cincuenta por ciento baja de ocho a seis, y la medida de
+    // El margen de la paridad general baja de 7-8 a 5-6, y la medida de
     // personas jóvenes sigue la proporción del 27.1.V.
     const registro = ambitosDe(
       simulacion(sinPostularEn(tablero('...............'), RETIRADOS)),
     ).find((a) => a.tipo === 'consolidado')!
     expect(registro.distritos).toHaveLength(11)
-    expect(paridadGeneral(registro).mensaje).toContain('mínimo de 6')
+    expect(paridadGeneral(registro).mensaje).toContain('mínimo de 5')
     expect(minimoJovenes({ ...parcial(), fuera: true })).toBe(1)
   })
 
@@ -2268,13 +2335,14 @@ describe('repartoNecesario', () => {
   it('un tablero de once sí tiene acomodo, y el reparto lo encuentra', () => {
     // Es el tamaño del umbral de representación proporcional, y su prohibición
     // cierra una sola posición por acuerdo del Consejo General. Con eso el
-    // reparto 2-2-2 satisface a la vez el piso del 23.1, la mayoría del 28.5 y
-    // la paridad de los tres bloques.
+    // reparto 2-2-2 satisface a la vez el margen del 23.1, la mayoría del 28.5 y
+    // la paridad de los tres bloques. Son seis: el techo del margen, porque los
+    // bloques no admiten menos.
     const once = retirar(tablero('...............'), [3, 8, 13, 15])
     const reparto = repartoNecesario(ambitoDe(once))
 
     expect(reparto.irresolubles).toEqual([])
-    expect(reparto.faltan.Mujer).toBe(minimoMujeres(11))
+    expect(reparto.faltan.Mujer).toBe(6)
     expect(incumplidas(aplicar(once, reparto))).toEqual([])
   })
 
@@ -2344,10 +2412,13 @@ describe('repartoNecesario', () => {
   })
 
   it('no sacrifica la paridad de un bloque que sí tenía acomodo para llegar al piso', () => {
-    // En cinco el techo del ámbito son dos mujeres y el piso pide tres. Llegar
-    // a tres obligaría a meter dos en un bloque de dos, cuyo tope es una: sería
-    // cambiar un incumplimiento por otro, y en el bloque más rentable.
-    const reparto = repartoNecesario(ambitoDe(tableroParcial(5)))
+    // En cinco el techo material del ámbito son dos mujeres, y con la lectura
+    // anterior el piso pedía tres. Llegar a tres obligaría a meter dos en un
+    // bloque de dos, cuyo tope es una: sería cambiar un incumplimiento por otro,
+    // y en el bloque más rentable. Con el criterio del Consejo General dos ya
+    // alcanzan, así que la prueba corre la lectura donde el choque existe.
+    const pisoMujeres = { ...CRITERIOS_LEY, margenParidad: 'pisoMujeres' } as const
+    const reparto = repartoNecesario(ambitoDe(tableroParcial(5)), pisoMujeres)
 
     expect(reparto.faltan.Mujer).toBe(2)
     expect(reparto.irresolubles).toContain('Paridad general de MR')

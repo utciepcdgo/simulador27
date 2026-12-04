@@ -25,11 +25,34 @@ export interface Criterios {
    *   quien decide no contender en algunos distritos fuera del convenio: nada le
    *   obliga a postular en todos.
    * - `registradas` — solo las candidaturas efectivamente colocadas. Es lo que
-   *   dicen las palabras del 20.2, y equivale a exigir que las mujeres no sean
-   *   menos que los hombres. A cambio, mientras el tablero se arma el mínimo se
-   *   mueve con cada ficha.
+   *   dicen las palabras del 20.2. Con el margen de la ley equivale a que ningún
+   *   género supere al otro por más de una fórmula. A cambio, mientras el
+   *   tablero se arma el margen se mueve con cada ficha.
    */
   denominadorParidad: 'ambito' | 'registradas'
+
+  /**
+   * Cuántas fórmulas encabezadas por mujeres admite la paridad general de un
+   * ámbito. Solo se nota con un universo impar: con uno par las dos lecturas
+   * piden la mitad exacta, salvo que la segunda no pone techo.
+   *
+   * - `acotado` — ningún género supera la mitad redondeada hacia arriba. Con
+   *   quince distritos, 7 u 8 fórmulas de cada género, en los dos sentidos. Es el
+   *   criterio del Consejo General. El artículo 23.1 pide «por lo menos 50% de
+   *   fórmulas del género femenino y 50% del género masculino», y con un número
+   *   impar los dos no caben: la fórmula sobrante queda libre. El artículo 184,
+   *   inciso e), fracción I de la LIPEED prevé una postulación de mayoría
+   *   relativa con más del cincuenta por ciento de hombres y la compensa en la
+   *   Lista «A»; con un piso de ocho mujeres esa fracción no operaría nunca.
+   * - `pisoMujeres` — al menos la mitad redondeada hacia arriba son mujeres, sin
+   *   techo. Es la letra de los artículos 20.2.1 y 20.3.2: «al menos el 50% de
+   *   mujeres». Fue la lectura del simulador hasta diciembre de 2026.
+   *
+   * Ojo con los bloques: en un tablero de quince con bloques, el 26.3 y el 28.4
+   * ya exigen ocho mujeres por su cuenta (3 + 3 + 2). Ahí `acotado` no abre el
+   * 7-8; cierra el 9-6 que los bloques permitían.
+   */
+  margenParidad: 'acotado' | 'pisoMujeres'
 
   /**
    * Qué hacer cuando un requisito no se puede satisfacer por la geometría del
@@ -96,6 +119,7 @@ export interface Criterios {
 /** Lo que corre en producción. Cambiarlo es una decisión jurídica, no técnica. */
 export const CRITERIOS_LEY: Criterios = {
   denominadorParidad: 'ambito',
+  margenParidad: 'acotado',
   aritmeticaImposible: 'reportar',
   alcanceMenorVotacion: 'candidatura',
 }
@@ -109,6 +133,7 @@ export const CRITERIOS_LEY: Criterios = {
  */
 export const NOMBRE_CRITERIO: Record<keyof Criterios, string> = {
   denominadorParidad: 'Universo que mide la paridad global',
+  margenParidad: 'Margen de la paridad global',
   alcanceMenorVotacion: 'Alcance de la prohibición en distritos de menor votación',
   aritmeticaImposible: 'Requisito imposible por la geometría del ámbito',
 }

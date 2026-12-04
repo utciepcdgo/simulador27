@@ -19,7 +19,9 @@ export {
   distritoEnPosicion,
   esFormulaJoven,
   minimoMujeres,
+  rangoParidad,
   type ConteoGenero,
+  type RangoParidad,
 } from './base'
 export {
   claseDeConvenio,

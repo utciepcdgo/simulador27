@@ -4,10 +4,12 @@ import {
   blindajeFactible,
   minimoMujeres,
   posicionesBlindadasProporcionales,
+  rangoParidad,
   repartoMinimo,
   sinSolucionLiteral,
   type RepartoPorBloque,
 } from './holgura'
+import { CRITERIOS_LEY } from './criterios'
 
 /** Los quince tamaños que puede tener un ámbito, más el vacío. */
 const TAMANOS = Array.from({ length: 16 }, (_, n) => n)
@@ -23,9 +25,11 @@ function infracciones(total: number, blindaje: number, reparto: RepartoPorBloque
   const tamanos = tamanosDeBloque(total)
   const fallas: string[] = []
 
-  // Artículo 23.1: por lo menos el 50% de fórmulas del género femenino.
+  // Artículo 23.1, con el criterio del Consejo General: ningún género pasa de la
+  // mitad redondeada hacia arriba.
   const suma = BLOQUES.reduce((acc, bloque) => acc + reparto[bloque], 0)
-  if (suma < Math.ceil(total / 2)) fallas.push(`piso: ${suma} < ${Math.ceil(total / 2)}`)
+  if (suma < Math.floor(total / 2)) fallas.push(`piso: ${suma} < ${Math.floor(total / 2)}`)
+  if (suma > Math.ceil(total / 2)) fallas.push(`techo: ${suma} > ${Math.ceil(total / 2)}`)
 
   for (const bloque of BLOQUES) {
     const tamano = tamanos[bloque]
@@ -56,8 +60,33 @@ function infracciones(total: number, blindaje: number, reparto: RepartoPorBloque
 }
 
 describe('holgura de un ámbito', () => {
-  it('el piso del cincuenta por ciento no cambió al mudarse de archivo', () => {
-    expect(TAMANOS.map(minimoMujeres)).toEqual([0, 1, 1, 2, 2, 3, 3, 4, 4, 5, 5, 6, 6, 7, 7, 8])
+  it('el margen de la paridad general admite la fórmula sobrante para cualquier género', () => {
+    // Criterio del Consejo General: con un universo impar, ninguno de los dos
+    // géneros pasa de la mitad redondeada hacia arriba. Con quince, 7 u 8.
+    expect(TAMANOS.map((n) => minimoMujeres(n))).toEqual([
+      0, 0, 1, 1, 2, 2, 3, 3, 4, 4, 5, 5, 6, 6, 7, 7,
+    ])
+    expect(rangoParidad(15)).toEqual({ minimo: 7, maximo: 8 })
+    expect(rangoParidad(14)).toEqual({ minimo: 7, maximo: 7 })
+  })
+
+  it('la lectura anterior exige la mitad redondeada hacia arriba y no pone techo', () => {
+    const pisoMujeres = { ...CRITERIOS_LEY, margenParidad: 'pisoMujeres' } as const
+    expect(TAMANOS.map((n) => minimoMujeres(n, pisoMujeres))).toEqual([
+      0, 1, 1, 2, 2, 3, 3, 4, 4, 5, 5, 6, 6, 7, 7, 8,
+    ])
+    expect(rangoParidad(15, pisoMujeres)).toEqual({ minimo: 8, maximo: 15 })
+  })
+
+  it('con bloques, el mínimo que exigen los bloques nunca pasa del techo', () => {
+    // El 26.3 y la mayoría del 28.4 y 28.5 piden, en todo tamaño impar, justo la
+    // mitad redondeada hacia arriba. El techo del Consejo General no deja a
+    // ningún tablero sin solución: solo cierra los repartos con más mujeres.
+    for (const n of TAMANOS) {
+      const reparto = repartoMinimo(n, blindajeFactible(n))
+      const suma = reparto ? BLOQUES.reduce((acc, b) => acc + reparto[b], 0) : null
+      expect(suma, `ámbito de ${n} distritos`).toBe(Math.ceil(n / 2))
+    }
   })
 
   it('cuántas posiciones cierra cada lectura, tamaño por tamaño', () => {
@@ -171,7 +200,7 @@ describe('holgura de un ámbito', () => {
     expect(infracciones(15, 2, { Alta: 5, Media: 3, Baja: 3 })).toContain(
       'Alta: 5 mujeres sobre un tope de 3',
     )
-    expect(infracciones(15, 2, { Alta: 0, Media: 0, Baja: 0 })).toContain('piso: 0 < 8')
+    expect(infracciones(15, 2, { Alta: 0, Media: 0, Baja: 0 })).toContain('piso: 0 < 7')
     expect(infracciones(15, 3, { Alta: 3, Media: 3, Baja: 3 })).toContain(
       'Baja: 3 mujeres en 2 posición(es) abierta(s)',
     )

@@ -1,6 +1,6 @@
 import { BLOQUES, posicionesBlindadas, tamanosDeBloque } from '../catalogo/rentabilidad'
 import type { Bloque } from '../types'
-import type { Criterios } from './criterios'
+import { CRITERIOS_LEY, type Criterios } from './criterios'
 
 /**
  * Cuántas fórmulas encabezadas por mujeres **caben** en un ámbito y cuántas
@@ -21,9 +21,40 @@ import type { Criterios } from './criterios'
  * medio llenar, y ésta contesta si el tablero tiene solución antes de que exista.
  */
 
-/** Mínimo de fórmulas encabezadas por mujeres para alcanzar el 50% (artículo 23.1). */
-export function minimoMujeres(total: number): number {
-  return Math.ceil(total / 2)
+/** Cuántas fórmulas encabezadas por mujeres admite la paridad general. */
+export interface RangoParidad {
+  minimo: number
+  maximo: number
+}
+
+/**
+ * El intervalo de la paridad general (artículo 23.1) para un universo de
+ * `total` fórmulas. Ver `Criterios.margenParidad`.
+ *
+ * En la lectura de la ley el máximo de mujeres es también el de hombres: el
+ * intervalo es simétrico, y que los hombres no pasen del máximo equivale a que
+ * las mujeres no bajen del mínimo.
+ */
+export function rangoParidad(total: number, criterios: Criterios = CRITERIOS_LEY): RangoParidad {
+  return criterios.margenParidad === 'acotado'
+    ? { minimo: Math.floor(total / 2), maximo: Math.ceil(total / 2) }
+    : { minimo: Math.ceil(total / 2), maximo: total }
+}
+
+/**
+ * Cómo se lee el margen en pantalla: «entre 7 y 8» con quince, «exactamente 7»
+ * con catorce, «mínimo 8» cuando no hay techo. Lo comparten el dictamen y el
+ * balance, que no pueden nombrar el mismo margen de dos maneras.
+ */
+export function rotuloMargen({ minimo, maximo }: RangoParidad, universo: number): string {
+  if (minimo === maximo) return `exactamente ${minimo}`
+  if (maximo >= universo) return `mínimo ${minimo}`
+  return `entre ${minimo} y ${maximo}`
+}
+
+/** Mínimo de fórmulas encabezadas por mujeres de la paridad general. */
+export function minimoMujeres(total: number, criterios: Criterios = CRITERIOS_LEY): number {
+  return rangoParidad(total, criterios).minimo
 }
 
 /**
@@ -79,7 +110,7 @@ function mayoriasExigidas(franjas: readonly Franja[]): number {
 export type RepartoPorBloque = Record<Bloque, number>
 
 /**
- * El reparto con menos mujeres que satisface a la vez el piso del 23.1, el tope
+ * El reparto con menos mujeres que satisface a la vez el margen del 23.1, el tope
  * del 26.3, la mayoría del 28.4 o el 28.5 y un blindaje de `blindaje` posiciones.
  * `null` cuando ninguno lo hace.
  *
@@ -93,7 +124,7 @@ export type RepartoPorBloque = Record<Bloque, number>
  */
 export function repartoMinimo(total: number, blindaje: number): RepartoPorBloque | null {
   const franjas = franjasDe(total, blindaje)
-  const piso = minimoMujeres(total)
+  const { minimo: piso, maximo: techo } = rangoParidad(total)
   const exigidas = mayoriasExigidas(franjas)
 
   let mejor: number[] | null = null
@@ -103,7 +134,7 @@ export function repartoMinimo(total: number, blindaje: number): RepartoPorBloque
       for (let baja = franjas[2].minimo; baja <= franjas[2].maximo; baja += 1) {
         const reparto = [alta, media, baja]
         const suma = alta + media + baja
-        if (suma < piso || suma >= menorSuma) continue
+        if (suma < piso || suma > techo || suma >= menorSuma) continue
         const conMayoria = franjas.filter(
           (f, i) => f.esImpar && reparto[i] >= f.mayoria,
         ).length

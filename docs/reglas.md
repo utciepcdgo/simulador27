@@ -143,7 +143,7 @@ Artículo 23, numeral 2 de los Lineamientos. Los bloques de competitividad no ap
 
 ### Paridad general de MR
 
-**Obligatoria.** Al menos el cincuenta por ciento de fórmulas encabezadas por mujeres.
+**Obligatoria.** Ningún género por encima de la mitad redondeada hacia arriba. Con quince distritos, 7 u 8 fórmulas encabezadas por mujeres.
 
 **Se mide sobre:** El convenio de una alianza, y el registro consolidado de cada partido. En coalición, lo que sigla más lo que postula por su cuenta; en candidatura común, todas las candidaturas comunes más lo que postula por su cuenta.
 
@@ -331,6 +331,15 @@ Artículo 20.2 de los Lineamientos.
 |---|---|---|
 | `ambito` | Todos los distritos del ámbito, se hayan ocupado o no. | **Sí** |
 | `registradas` | Solo las candidaturas efectivamente registradas. | No |
+
+### margenParidad
+
+Artículos 20.2, 20.3 y 23.1; 184, inciso e), fracción I de la LIPEED de los Lineamientos.
+
+| Lectura | Qué significa | ¿Es la de la ley? |
+|---|---|---|
+| `acotado` | Ningún género supera la mitad redondeada hacia arriba: con quince distritos, 7 u 8 de cada uno. Criterio del Consejo General. | **Sí** |
+| `pisoMujeres` | Al menos la mitad redondeada hacia arriba son mujeres, sin techo. | No |
 
 ### aritmeticaImposible
 

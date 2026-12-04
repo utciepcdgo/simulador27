@@ -164,6 +164,43 @@ solo corría `paridadGeneral` sobre ámbitos consolidados, así que al eximir a 
 una coalición total nadie habría verificado el conjunto. Ahora el convenio de toda alianza lo
 mide, que es lo que el 20.2 y el 20.3 exigen en las cuatro figuras.
 
+### El margen de la paridad general: siete u ocho de quince
+
+**Criterio del Consejo General, diciembre de 2026.** Ningún género supera la mitad redondeada
+hacia arriba. Con quince distritos, 7 u 8 fórmulas encabezadas por mujeres, en los dos sentidos.
+Con un universo par, la mitad exacta. Hasta entonces el motor exigía al menos 8 mujeres y no
+ponía techo: 9 y 6, o 15 y 0, cumplían.
+
+| Universo | Antes | Ahora |
+|---|---|---|
+| 15 | 8 o más | 7 u 8 |
+| 14 | 7 o más | exactamente 7 |
+| 13 | 7 o más | 6 o 7 |
+| 11 | 6 o más | 5 o 6 |
+
+**Fundamento.**
+
+- **Artículo 23.1.** Pide «por lo menos 50% de fórmulas del género femenino y 50% del género
+  masculino». Con un número impar los dos pisos no caben a la vez (8 + 8 = 16), así que la
+  fórmula sobrante queda libre.
+- **Artículo 184, inciso e), fracción I de la LIPEED**, que el 53.6 de los Lineamientos repite.
+  Prevé una postulación de mayoría relativa con más del cincuenta por ciento de hombres y la
+  compensa encabezando la Lista «A» con una mujer. Con un piso de ocho mujeres esa fracción no
+  operaba nunca: en el censo de composiciones válidas de diciembre de 2026, ninguna tenía
+  mayoría de hombres.
+
+**Lo que choca con la letra** está en el [pendiente 8](pendientes-juridicos.md): el 20.2.1 y el
+20.3.2 dicen «al menos el 50% de mujeres».
+
+**Con bloques el margen casi no se nota.** En un tablero con bloques, el tope del 26.3 y la
+mayoría del 28.4 y el 28.5 ya exigen, en todo tamaño impar, justo la mitad redondeada hacia
+arriba: con quince, 3 + 3 + 2 = 8. El techo no deja a ningún tablero sin solución, pero sí cierra
+los repartos con más mujeres —el 9 y 6 que los bloques admitían—. El 7 y 8 solo aparece donde
+no hay bloques —PESD, PV, PER, PAZ y SOMOS— y en los registros consolidados que suman un
+convenio y postulaciones propias. `holgura.test.ts` lo comprueba tamaño por tamaño.
+
+La lectura anterior se conserva como criterio de desarrollo: `margenParidad: 'pisoMujeres'`.
+
 ### En candidatura común el convenio no se reparte entre los partidos
 
 **Corregido.** El motor aplicaba a la candidatura común la regla de la coalición: a cada
@@ -579,6 +616,7 @@ pruebas que corren las dos lecturas: `src/domain/reglas/criterios.ts`.
 | Criterio | Artículo | Lectura de la ley | Lectura alterna |
 |---|---|---|---|
 | `denominadorParidad` | 20.2 | `ambito` — todos los distritos del ámbito | `registradas` — solo las candidaturas colocadas |
+| `margenParidad` | 20.2, 20.3 y 23.1 | `acotado` — ningún género por encima de la mitad redondeada hacia arriba | `pisoMujeres` — al menos esa mitad son mujeres, sin techo |
 | `aritmeticaImposible` | 27.1.V, 28.2 y 28.5 | `reportar` — se reporta el incumplimiento | `inaplicable` — no resulta exigible |
 
 **`CRITERIOS_LEY` es lo que corre en producción**, sin interruptor. La capa que permite cambiarlos
@@ -599,8 +637,8 @@ dictamen circula como captura de pantalla, sin la configuración que lo produjo 
 ### Qué revela cada uno
 
 **El denominador.** El artículo 20.2 dice «sumando las candidaturas… más sus registros». Leído al
-pie de la letra, el universo son las candidaturas efectivamente colocadas, y el mínimo equivale a
-exigir que las mujeres no sean menos que los hombres. El motor mide hoy sobre todos los distritos
+pie de la letra, el universo son las candidaturas efectivamente colocadas, y el margen equivale a
+que ningún género supere al otro por más de una fórmula. El motor mide hoy sobre todos los distritos
 del ámbito, que da un objetivo estable desde el primer movimiento pero infla el denominador de
 quien decide no contender en algunos distritos fuera del convenio — nada le obliga a postular en
 todos. **Creo que la lectura literal es la mejor y que el valor de origen debería cambiar**, pero

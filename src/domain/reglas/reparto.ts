@@ -1,7 +1,8 @@
 import { BLOQUES, tamanosDeBloque } from '../catalogo/rentabilidad'
 import type { Bloque, GeneroParidad } from '../types'
 import type { Ambito } from './base'
-import { conteoGenero, minimoMujeres } from './base'
+import { conteoGenero, rangoParidad } from './base'
+import { CRITERIOS_LEY, type Criterios } from './criterios'
 
 /**
  * Qué género debe encabezar la fórmula de cada distrito para que el ámbito
@@ -116,8 +117,8 @@ interface Acomodo {
  * Se prefiere el mínimo y no el máximo a propósito: el reparto propone lo que la
  * norma exige, no lo que permite. Quien quiera más lo coloca a mano.
  */
-function mujeresPorBloque(ambito: Ambito, franjas: Franja[]): Acomodo {
-  const piso = minimoMujeres(ambito.distritos.length)
+function mujeresPorBloque(ambito: Ambito, franjas: Franja[], criterios: Criterios): Acomodo {
+  const { minimo: piso, maximo: techo } = rangoParidad(ambito.distritos.length, criterios)
   const impares = franjas.filter((f) => f.esImpar)
   const requeridos = impares.length === 3 ? 2 : impares.length > 0 ? 1 : 0
   const rangos = franjas.map(rango)
@@ -137,7 +138,7 @@ function mujeresPorBloque(ambito: Ambito, franjas: Franja[]): Acomodo {
         ).length
         const cumpleMayoria = conMayoria >= requeridos
         const total = a + m + b
-        const cumplePiso = total >= piso
+        const cumplePiso = total >= piso && total <= techo
         const puntaje =
           (BLOQUES.length - sinAcomodo.length) * 4 + (cumpleMayoria ? 2 : 0) + (cumplePiso ? 1 : 0)
         if (puntaje > puntajeMejor || (puntaje === puntajeMejor && total < totalMejor)) {
@@ -155,18 +156,21 @@ function mujeresPorBloque(ambito: Ambito, franjas: Franja[]): Acomodo {
  * El reparto cuando no hay bloques que respetar.
  *
  * Cae aquí el tablero de un partido local o de nuevo registro, y el de cualquier
- * ámbito sin porcentaje con el que ordenar. Queda una sola exigencia, el piso
- * del artículo 23.1, y ninguna posición cerrada: siempre tiene solución, así que
- * nunca devuelve requisitos irresolubles.
+ * ámbito sin porcentaje con el que ordenar. Queda una sola exigencia, el margen
+ * del artículo 23.1, y ninguna posición cerrada. Sobre un tablero vacío siempre
+ * tiene solución; sobre uno a medio llenar, lo ya colocado puede haberse pasado
+ * del margen por cualquiera de los dos lados, y eso solo se repara sustituyendo.
  *
  * Las mujeres se colocan en los distritos de menor número primero, que es el
  * orden en que se presenta el tablero. Sin rentabilidad que medir, cualquier
  * orden es igual de defendible y el ascendente es el único que no insinúa un
  * ranking que no existe.
  */
-function sinBloques(ambito: Ambito): Reparto {
-  const { mujeres } = conteoGenero(ambito.distritos)
-  let porColocar = minimoMujeres(ambito.distritos.length) - mujeres
+function sinBloques(ambito: Ambito, criterios: Criterios): Reparto {
+  const { mujeres, sinAsignar } = conteoGenero(ambito.distritos)
+  const { minimo, maximo } = rangoParidad(ambito.distritos.length, criterios)
+  let porColocar = minimo - mujeres
+  const fueraDeMargen = mujeres > maximo || porColocar > sinAsignar
 
   const porDistrito = new Map<number, GeneroParidad>()
   const enOrden = [...ambito.distritos].sort((a, b) => a.id_distrito - b.id_distrito)
@@ -186,7 +190,7 @@ function sinBloques(ambito: Ambito): Reparto {
     faltaJoven: !ambito.distritos.some(
       (d) => d.formula_asignada?.propietario.esJoven && d.formula_asignada.suplente.esJoven,
     ),
-    irresolubles: [],
+    irresolubles: fueraDeMargen ? ['Paridad general de MR'] : [],
   }
 }
 
@@ -206,10 +210,10 @@ function sinBloques(ambito: Ambito): Reparto {
  * viene acotado por el techo de cada bloque, así que `porColocar` siempre cabe
  * en los huecos abiertos. Lo que no cabe se dijo antes, en `irresolubles`.
  */
-export function repartoNecesario(ambito: Ambito): Reparto {
-  if (!ambito.conBloques) return sinBloques(ambito)
+export function repartoNecesario(ambito: Ambito, criterios: Criterios = CRITERIOS_LEY): Reparto {
+  if (!ambito.conBloques) return sinBloques(ambito, criterios)
   const franjas = franjasDe(ambito)
-  const { reparto, cumpleMayoria, cumplePiso, sinAcomodo } = mujeresPorBloque(ambito, franjas)
+  const { reparto, cumpleMayoria, cumplePiso, sinAcomodo } = mujeresPorBloque(ambito, franjas, criterios)
 
   const porDistrito = new Map<number, GeneroParidad>()
   franjas.forEach((franja, i) => {

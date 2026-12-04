@@ -422,4 +422,4 @@ export function acreditaIndigena(formula: TokenFormula): boolean {
  * preguntarle qué posiciones cierra el artículo 28.2, y la dependencia solo
  * puede correr en un sentido.
  */
-export { minimoMujeres } from './holgura'
+export { minimoMujeres, rangoParidad, rotuloMargen, type RangoParidad } from './holgura'

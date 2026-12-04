@@ -9,7 +9,7 @@ Los cinco primeros salieron de verificar las catorce citas de
 arregladas— y destapó esos cinco puntos de fondo. El sexto es posterior y llegó por otro camino:
 al medir qué tableros parciales admiten alguna composición válida.
 
-Los cinco primeros van ordenados por riesgo; el sexto y el séptimo se numeran al final para no
+Los cinco primeros van ordenados por riesgo; del sexto en adelante se numeran al final para no
 mover los que ya estaban. **El punto 1 y el punto 5 están resueltos** y se conservan con su
 respuesta, porque explican por qué el motor hace hoy lo que hace. El 6 afecta al tamaño de tablero
 más probable de todos, y el 7 nació al implementar el 1.
@@ -372,6 +372,47 @@ menor población?— y eso ya no lo dice el articulado.
 **La pregunta.** ¿El artículo 21.1 vincula por su cuenta a un partido sin bloques de
 competitividad? Y si vincula, ¿sobre qué distritos se mide, si no hay votación con la que
 ordenarlos?
+
+**Respuesta:**
+
+---
+
+## 8 · El margen de siete u ocho frente a la letra de los artículos 20 y 22
+
+**Riesgo: medio.** El simulador ya aplica el criterio del Consejo General; lo que queda abierto es
+cómo se concilia con el texto de sus propios Lineamientos.
+
+**De dónde sale**
+
+El Consejo General fijó que, con quince distritos, la paridad general admite 7 u 8 fórmulas de
+cada género, en los dos sentidos. Está en
+[decisiones.md](decisiones.md#el-margen-de-la-paridad-general-siete-u-ocho-de-quince) y en
+`margenParidad` de `criterios.ts`.
+
+**Lo que dice el documento**
+
+> **Artículo 20.2.1, Coalición Total.** …siempre que el resultado final de la Coalición
+> garantice, al menos, el 50% de mujeres.
+
+> **Artículo 20.3.2, Paridad individual.** …de forma que el gran total de sus candidaturas dé como
+> resultado al menos el 50% de mujeres.
+
+> **Artículo 22.1.** Los partidos políticos no podrán postular menos mujeres de las que se
+> establezcan en los presentes Lineamientos para cada bloque de competitividad, ya que tal
+> distribución constituye el referente mínimo para garantizar la paridad, aun cuando realicen una
+> mayor postulación de ellas en cualquiera de los otros bloques.
+
+**Los dos choques**
+
+- **Con el 20.2.1 y el 20.3.2.** Siete de quince es el 46.7%. Esos dos numerales ponen piso solo a
+  las mujeres y lo ponen en el cincuenta por ciento.
+- **Con el 22.1.** Supone que un partido puede postular más mujeres que el mínimo de los bloques.
+  Con bloques, ese mínimo ya es ocho de quince, así que el techo de ocho deja la «mayor
+  postulación» sin espacio.
+
+**La pregunta.** ¿El acuerdo del Consejo General que fija el margen dice expresamente que
+desplaza la letra del 20.2.1, el 20.3.2 y el 22.1? Si no lo dice, ¿conviene que lo diga antes del
+registro?
 
 **Respuesta:**
 

@@ -97,7 +97,8 @@ export const INVENTARIO_REGLAS: readonly ReglaInventariada[] = [
     regla: 'Paridad general de MR',
     ambito: 'MR',
     exigencia: 'obligatoria',
-    exige: 'Al menos el cincuenta por ciento de fórmulas encabezadas por mujeres.',
+    exige:
+      'Ningún género por encima de la mitad redondeada hacia arriba. Con quince distritos, 7 u 8 fórmulas encabezadas por mujeres.',
     universo:
       'El convenio de una alianza, y el registro consolidado de cada partido. En coalición, lo que sigla más lo que postula por su cuenta; en candidatura común, todas las candidaturas comunes más lo que postula por su cuenta.',
     fundamento: FUNDAMENTOS.paridadGeneral,

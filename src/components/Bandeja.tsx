@@ -8,7 +8,7 @@ import { ID_BANDEJA } from './arrastre'
 import { CreadorFormulas } from './CreadorFormulas'
 import { FormulaArrastrable } from './FichaFormula'
 import { Button } from './ui/button'
-import { Card, CardAction, CardContent, CardDescription, CardHeader, CardTitle } from './ui/card'
+import { Card, CardAction, CardContent, CardHeader, CardTitle } from './ui/card'
 import { cn } from '../lib/utils'
 
 /**
@@ -82,9 +82,6 @@ export function Bandeja({ arrastre }: { arrastre: boolean }) {
     <Card className="gap-4">
       <CardHeader>
         <CardTitle className="text-base">Fórmulas disponibles</CardTitle>
-        <CardDescription>
-          Pares anónimos de atributos jurídicos. El sistema no captura nombres.
-        </CardDescription>
         <CardAction>
           <VaciarBandeja cuantas={bandeja.length} />
         </CardAction>

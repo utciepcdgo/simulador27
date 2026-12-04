@@ -45,6 +45,12 @@ function TiraParidad({ fila }: { fila: ParidadDeAmbito }) {
     ...repetir('Hombre', fila.hombres),
     ...repetir('Vacio', fila.sinAsignar),
   ]
+  // Una marca en el mínimo y otra en el máximo: las mujeres van primero, así que
+  // el margen se cumple cuando la última celda fucsia cae entre las dos. Sin
+  // techo —o con techo igual al mínimo— basta una.
+  const cortes = new Set<number>()
+  if (fila.minimo !== null) cortes.add(fila.minimo)
+  if (fila.maximo !== null && fila.maximo < celdas.length) cortes.add(fila.maximo)
 
   return (
     <div className="space-y-1.5">
@@ -56,9 +62,9 @@ function TiraParidad({ fila }: { fila: ParidadDeAmbito }) {
         )}
         <span className="text-muted-foreground tabular-nums">
           Encabezadas por mujeres: {fila.mujeres} de {fila.total}
-          {/* En coalición total el integrante no tiene mínimo propio: el
+          {/* En coalición total el integrante no tiene margen propio: el
               artículo 20.2 lo verifica sobre el conjunto. */}
-          {fila.minimo === null ? ' · sin mínimo propio' : ` · mínimo ${fila.minimo}`}
+          {fila.rotulo === null ? ' · sin margen propio' : ` · ${fila.rotulo}`}
         </span>
       </div>
       {celdas.length === 0 ? (
@@ -69,11 +75,11 @@ function TiraParidad({ fila }: { fila: ParidadDeAmbito }) {
         <div
           className="flex h-3 items-stretch gap-0.5"
           role="img"
-          aria-label={`${fila.siglas}: ${fila.mujeres} fórmulas encabezadas por mujeres, ${fila.hombres} por hombres, ${fila.sinAsignar} sin asignar.${fila.minimo === null ? ' Sin mínimo propio.' : ` Mínimo ${fila.minimo}.`}`}
+          aria-label={`${fila.siglas}: ${fila.mujeres} fórmulas encabezadas por mujeres, ${fila.hombres} por hombres, ${fila.sinAsignar} sin asignar.${fila.rotulo === null ? ' Sin margen propio.' : ` Margen: ${fila.rotulo}.`}`}
         >
           {celdas.map((celda, i) => (
             <Fragment key={i}>
-              {i === fila.minimo && <Umbral />}
+              {cortes.has(i) && <Umbral />}
               <div className={cn('flex-1 rounded-[2px]', COLOR_CELDA[celda])} />
             </Fragment>
           ))}

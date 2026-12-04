@@ -16,7 +16,8 @@ import {
   conteoGenero,
   distritoEnPosicion,
   esFormulaJoven,
-  minimoMujeres,
+  rangoParidad,
+  rotuloMargen,
 } from './base'
 import { FUNDAMENTOS } from './fundamentos'
 
@@ -48,42 +49,58 @@ function ubicacionProhibida(cuantas: number): string {
 }
 
 /**
- * Paridad general: cuando menos la mitad de las fórmulas encabezadas por
- * mujeres.
+ * Paridad general: ningún género por encima de la mitad redondeada hacia arriba.
+ * Con quince distritos, 7 u 8 fórmulas encabezadas por mujeres. Ver
+ * `Criterios.margenParidad`, que guarda también la lectura anterior: al menos la
+ * mitad de mujeres, sin techo.
  *
  * Se mide sobre el ámbito consolidado —lo que el partido registra dentro y fuera
  * del convenio, unificado—, que es lo que exige el artículo 20 de los
  * Lineamientos. En coalición, un partido que sigló 8 distritos y compite solo en
- * 7 responde por los 15 juntos: mínimo 8 mujeres. En candidatura común carga el
- * convenio entero, no solo lo que sigla; ver `Ambito.candidaturaComun`.
+ * 7 responde por los 15 juntos. En candidatura común carga el convenio entero, no
+ * solo lo que sigla; ver `Ambito.candidaturaComun`.
  */
 export function paridadGeneral(
   ambito: Ambito,
   criterios: Criterios = CRITERIOS_LEY,
 ): ResultadoRegla {
   const { mujeres, hombres, asignadas, sinAsignar, total } = conteoGenero(ambito.distritos)
-  // Ver `Criterios.denominadorParidad`. Medido sobre lo registrado, el mínimo
-  // equivale a exigir que las mujeres no sean menos que los hombres.
+  // Ver `Criterios.denominadorParidad`. Medido sobre lo registrado, el margen
+  // se mueve con cada fórmula que se coloca.
   const sobreRegistradas = criterios.denominadorParidad === 'registradas'
   const universo = sobreRegistradas ? asignadas : total
-  const minimo = minimoMujeres(universo)
-  const cumple = mujeres >= minimo
+  const margen = rangoParidad(universo, criterios)
+  const { minimo, maximo } = margen
+  const rotulo = rotuloMargen(margen, universo)
+  // El exceso de mujeres no se repara llenando huecos: el máximo es fijo. Solo
+  // midiendo sobre lo registrado puede bajar la proporción con más hombres, y
+  // solo mientras quepan en el tablero.
+  const excedeMujeres = mujeres > maximo
+  const cumple = !excedeMujeres && mujeres >= minimo
   // No basta con llenar los huecos: si aun ocupándolos todos con mujeres el
   // mínimo queda lejos, la reparación pasa por sustituir. Conviene decirlo antes
   // de que se acabe el tablero, no después.
   const bastaConLlenar = mujeres + sinAsignar >= minimo
+  const reparableLlenando = excedeMujeres
+    ? sobreRegistradas && sinAsignar > 0 && mujeres <= rangoParidad(total, criterios).maximo
+    : sinAsignar > 0 && bastaConLlenar
   let mensaje: string
   if (sobreRegistradas) {
-    const detalle = `${mujeres} de ${asignadas} candidatura(s) registrada(s) encabezada(s) por mujeres (mínimo ${minimo}); se mide sobre lo registrado y no sobre los ${total} distritos del ámbito.`
+    const detalle = `${mujeres} de ${asignadas} candidatura(s) registrada(s) encabezada(s) por mujeres (${rotulo}); se mide sobre lo registrado y no sobre los ${total} distritos del ámbito.`
     mensaje = cumple
       ? detalle
-      : `${detalle} Faltan ${minimo - mujeres} para alcanzarlo, ya sea registrando más fórmulas encabezadas por mujeres o sustituyendo alguna de las colocadas.`
+      : excedeMujeres
+        ? `${detalle} El máximo por género es ${maximo}.`
+        : `${detalle} Faltan ${minimo - mujeres} para alcanzarlo, ya sea registrando más fórmulas encabezadas por mujeres o sustituyendo alguna de las colocadas.`
   } else if (cumple) {
-    mensaje = `${mujeres} de ${total} fórmulas encabezadas por mujeres (mínimo ${minimo}).`
+    mensaje = `${mujeres} de ${total} fórmulas encabezadas por mujeres (${rotulo}).`
+  } else if (excedeMujeres) {
+    mensaje = `El máximo de ${maximo} fórmulas encabezadas por mujeres se ha superado: hay ${mujeres} fórmulas de mujeres y ${hombres} de ${hombres === 1 ? 'hombre' : 'hombres'}. Es necesario sustituir candidaturas para garantizar la paridad global.`
   } else if (sinAsignar === 0) {
     mensaje = `El mínimo de ${minimo} fórmulas encabezadas por mujeres no se ha cumplido: hay ${mujeres} ${mujeres === 1 ? 'fórmula' : 'fórmulas'} de mujeres y ${hombres} de hombres. Es necesario sustituir candidaturas para garantizar la paridad global.`
   } else if (bastaConLlenar) {
-    mensaje = `Faltan ${minimo - mujeres} fórmulas encabezadas por mujeres para alcanzar el mínimo de ${minimo}.`
+    const faltan = minimo - mujeres
+    mensaje = `${faltan === 1 ? 'Falta 1 fórmula encabezada' : `Faltan ${faltan} fórmulas encabezadas`} por mujeres para alcanzar el mínimo de ${minimo}.`
   } else {
     mensaje = `Faltan ${minimo - mujeres} fórmulas encabezadas por mujeres para el mínimo de ${minimo}, y ${sinAsignar} distrito(s) sin asignar no bastan: habrá que sustituir alguna de las ya colocadas.`
   }
@@ -96,8 +113,8 @@ export function paridadGeneral(
     const siglas = siglasDe(ambito.partido)
     const composicion =
       comun.propias === 0
-        ? `${siglas} no postula ningún distrito por su cuenta. Su paridad global se compone solo de las candidaturas comunes.`
-        : `${siglas} suma las candidaturas comunes y ${plural(comun.propias, 'distrito', 'distritos')} que postula por su cuenta.`
+        ? `Cuenta solo las candidaturas comunes. ${siglas} no postula distritos por su cuenta.`
+        : `Cuenta las candidaturas comunes y ${plural(comun.propias, 'distrito', 'distritos')} que ${siglas} postula por su cuenta.`
     mensaje = `${composicion} ${mensaje}`
   }
   return {
@@ -110,7 +127,7 @@ export function paridadGeneral(
     // plazo improrrogable para ello antes de cancelar nada por sorteo. Lo que
     // cambia al llenarse el tablero no es si tiene arreglo, sino cuál: deja de
     // bastar con asignar y hay que reemplazar.
-    gravedad: cumple ? undefined : sinAsignar > 0 && bastaConLlenar ? 'por-completar' : 'sustitucion',
+    gravedad: cumple ? undefined : reparableLlenando ? 'por-completar' : 'sustitucion',
     mensaje,
     fundamento_legal: FUNDAMENTOS.paridadGeneral,
   }
@@ -123,7 +140,7 @@ export function paridadGeneral(
  * nada, pero entonces la sección del partido desaparecería del dictamen sin
  * explicación, y la regla del artículo 20.2 es lo bastante contraintuitiva como
  * para que valga la pena decirla en voz alta: el mismo partido, compitiendo
- * solo, sí tendría que llevar ocho de quince.
+ * solo, sí tendría que llevar siete u ocho de quince.
  */
 function exencionParidadPropia(ambito: Ambito): ResultadoRegla {
   const { mujeres, hombres, total } = conteoGenero(ambito.distritos)
@@ -607,7 +624,7 @@ export function umbralRegistroRP(
       ? ` (${enConvenio} por convenio y ${individuales} por su cuenta)`
       : ` (${enConvenio} por convenio)`
   const siglado = acceso.hayConvenio
-    ? ' Se cuentan todos los distritos del convenio donde se postula, con independencia del siglado.'
+    ? ' Cuenta todos los distritos del convenio con postulación, sin importar el siglado.'
     : ''
 
   const base = {
@@ -678,14 +695,15 @@ export function umbralRegistroRP(
 function exencionDeBloques(ambito: Ambito): ResultadoRegla {
   const suyo = ambito.partido !== null ? siglasDe(ambito.partido) : null
   const porDerecho = suyo !== null && !aplicanBloques(ambito.partido!)
+  const cuantos = ambito.distritos.length
   return {
     regla: 'Bloques de competitividad',
     ambito: 'MR',
     alcance: ambito.etiqueta,
     cumple: true,
     mensaje: porDerecho
-      ? `Los bloques de competitividad no le aplican a ${suyo}, así que sus ${ambito.distritos.length} distritos se presentan en orden ascendente y no se le evalúan la paridad por bloque, el liderazgo de bloque, la mayoría en bloques impares ni la prohibición en distritos de menor votación.`
-      : `Ningún integrante de este ámbito compitió en el Proceso Electoral Local 2023-2024, así que no hay porcentaje de votación con el que ordenar los distritos. Se presentan en orden ascendente y no se evalúan las reglas que dependen de los bloques.`,
+      ? `Los bloques de competitividad no le aplican a ${suyo}. ${cuantos === 1 ? 'Su distrito va' : `Sus ${cuantos} distritos van`} en orden ascendente. No se evalúan la paridad por bloque, el liderazgo de bloque, la mayoría en bloques impares ni la prohibición en distritos de menor votación.`
+      : `Ningún integrante de este ámbito compitió en el Proceso Electoral Local 2023-2024. No hay porcentaje de votación para ordenar los distritos. Van en orden ascendente. No se evalúan las reglas que dependen de los bloques.`,
     fundamento_legal: FUNDAMENTOS.bloquesInaplicables,
     implicados: ambito.distritos.map((d) => d.id_distrito),
   }

@@ -1,7 +1,7 @@
 import { Document, Font, Image, Page, Text, View } from '@react-pdf/renderer'
 import { siglasDe } from '@/domain/catalogo'
 import type { GeneroParidad, IdPartido, TokenFormula } from '../domain/types'
-import { GRUPOS } from '@/domain/reglas'
+import { GRUPOS, type ParidadDeAmbito } from '@/domain/reglas'
 import { cuotasAcreditadas } from '../lib/formula'
 import { ROTULO_GRUPO } from '../lib/rotulos'
 import type { Dossier, ListaImpresa, TableroImpreso } from './dossier'
@@ -33,6 +33,14 @@ const ABREVIATURA: Record<string, string> = {
  */
 function genero(perfil: TokenFormula['propietario']): string {
   return ABREVIATURA[perfil.genero]
+}
+
+/** El margen de paridad en una celda angosta: «7 a 8», «7», «8 o más» o «—». */
+function margenCorto({ minimo, maximo, total }: ParidadDeAmbito): string {
+  if (minimo === null || maximo === null) return '—'
+  if (minimo === maximo) return `${minimo}`
+  if (maximo >= total) return `${minimo} o más`
+  return `${minimo} a ${maximo}`
 }
 
 function fechaLarga(momento: Date): string {
@@ -469,7 +477,7 @@ export function Dictamen({ dossier, recursos }: { dossier: Dossier; recursos: Re
             <Text style={{ width: '13%', textAlign: 'right' }}>Mujeres</Text>
             <Text style={{ width: '13%', textAlign: 'right' }}>Hombres</Text>
             <Text style={{ width: '13%', textAlign: 'right' }}>Total</Text>
-            <Text style={{ width: '13%', textAlign: 'right' }}>Mínimo</Text>
+            <Text style={{ width: '13%', textAlign: 'right' }}>Margen</Text>
           </View>
           {recuento.paridad.map((fila) => (
             <View key={fila.ambito} style={estilos.fila}>
@@ -487,14 +495,15 @@ export function Dictamen({ dossier, recursos }: { dossier: Dossier; recursos: Re
               <Text style={{ width: '13%', textAlign: 'right' }}>{fila.hombres}</Text>
               <Text style={{ width: '13%', textAlign: 'right' }}>{fila.total}</Text>
               <Text style={[{ width: '13%', textAlign: 'right' }, estilos.tenue]}>
-                {fila.minimo ?? '—'}
+                {margenCorto(fila)}
               </Text>
             </View>
           ))}
           <Text style={estilos.nota}>
-            El mínimo es el 50% de fórmulas encabezadas por mujeres que exige el artículo 23,
-            numeral 1. Un "-" señala el ámbito que no responde por su paridad propia, porque la
-            verifica el conjunto de la coalición (artículo 20, numeral 2).
+            Margen: fórmulas encabezadas por mujeres que admite el artículo 23, numeral 1.
+            Ningún género supera la mitad redondeada hacia arriba. Un «—» señala el ámbito que
+            no responde por su paridad propia: la verifica el conjunto de la coalición (artículo
+            20, numeral 2).
           </Text>
 
           <Text style={estilos.subrubro}>Quién encabeza las fórmulas</Text>

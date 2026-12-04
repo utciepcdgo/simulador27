@@ -9,7 +9,7 @@ import type {
   PerfilCandidato,
   TokenFormula,
 } from '../types'
-import { ambitosDe, conteoGenero, formulasEnDistrito, minimoMujeres } from './base'
+import { ambitosDe, conteoGenero, formulasEnDistrito, rangoParidad, rotuloMargen } from './base'
 import { CRITERIOS_LEY, type Criterios } from './criterios'
 
 /**
@@ -113,6 +113,10 @@ export interface ParidadDeAmbito {
   total: number
   /** `null` cuando el ámbito no responde por su propia paridad. */
   minimo: number | null
+  /** Máximo de fórmulas encabezadas por mujeres; `null` igual que `minimo`. */
+  maximo: number | null
+  /** El margen como se lee en pantalla, el mismo del dictamen; `null` igual que `minimo`. */
+  rotulo: string | null
 }
 
 export interface RecuentoPostulacion {
@@ -151,6 +155,7 @@ export function recuentoDe(
       // El mismo universo que usa el dictamen: la tira no puede marcar un umbral
       // distinto del que la regla exige.
       const universo = criterios.denominadorParidad === 'registradas' ? asignadas : total
+      const margen = ambito.paridadPropia ? rangoParidad(universo, criterios) : null
       return {
         ambito: ambito.etiqueta,
         partido: ambito.partido,
@@ -159,7 +164,9 @@ export function recuentoDe(
         hombres,
         sinAsignar,
         total,
-        minimo: ambito.paridadPropia ? minimoMujeres(universo) : null,
+        minimo: margen?.minimo ?? null,
+        maximo: margen?.maximo ?? null,
+        rotulo: margen ? rotuloMargen(margen, universo) : null,
       }
     })
 

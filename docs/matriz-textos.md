@@ -238,8 +238,9 @@ Salen del campo `alcance` de cada regla. `src/domain/reglas/base.ts` y `convenio
 
 | Id | Texto actual | Observación | Redacción propuesta |
 |---|---|---|---|
-| D-30 | `{n} de {n} fórmulas encabezadas por mujeres (mínimo {n}).` | — | — |
-| D-31 | `Faltan {n} fórmulas encabezadas por mujeres para alcanzar el mínimo de {n}.` | T-05: falla con 1 | — |
+| D-30 | `{n} de {n} fórmulas encabezadas por mujeres ({entre n y n\|exactamente n}).` | Margen del Consejo General: ningún género por encima de la mitad redondeada hacia arriba (diciembre de 2026) | — |
+| D-31 | `{Falta 1 fórmula encabezada\|Faltan {n} fórmulas encabezadas} por mujeres para alcanzar el mínimo de {n}.` | Concordancia resuelta ✓ | — |
+| D-31a | `El máximo de {n} fórmulas encabezadas por mujeres se ha superado: hay {n} fórmulas de mujeres y {n} de {hombre\|hombres}. Es necesario sustituir candidaturas para garantizar la paridad global.` | Nuevo, por el techo del margen. Calcado de la forma revisada del mínimo incumplido | — |
 | D-32 | `Ya es imposible alcanzar el mínimo de {n}: hay {n} fórmulas encabezadas por mujeres y solo {n} distritos sin asignar.` | «Ya es imposible» es correcto pero seco para un dictamen | El mínimo de {n} ya no es alcanzable: hay {n} fórmulas encabezadas por mujeres y {n} distritos sin asignar. |
 
 #### Paridad de bloques — `mr.ts`
@@ -301,7 +302,7 @@ Salen del campo `alcance` de cada regla. `src/domain/reglas/base.ts` y `convenio
 
 | Id | Texto actual | Observación | Redacción propuesta |
 |---|---|---|---|
-| D-58 | `{PARTIDO} postula en {n} distritos ({n} por convenio y {n} por su cuenta); el mínimo para RP es 11.` + `Se cuentan todos los distritos del convenio donde se postula, con independencia del siglado.` | La distinción postular/siglar que sostiene este cálculo no se explica aquí, y es contraintuitiva | Resuelto: se añadió la segunda frase ✓ |
+| D-58 | `{PARTIDO} postula en {n} distritos ({n} por convenio y {n} por su cuenta); el mínimo para RP es 11.` + `Cuenta todos los distritos del convenio con postulación, sin importar el siglado.` | La distinción postular/siglar que sostiene este cálculo no se explica aquí, y es contraintuitiva | Resuelto: se añadió la segunda frase ✓ |
 | D-59 | `{PARTIDO} postula en {n} distritos ({n} por convenio); faltan {n} para el mínimo de 11.` + la misma frase | Igual | ✓ |
 | D-58a | `{PARTIDO} postula en {n} distritos; el mínimo para RP es 11.` | **Rama de postulación individual.** Sin desglose y sin la frase del siglado: quien compite solo no tiene convenio ni sigla nada, y hablarle de ambos describía una figura que no es la suya | — |
 | D-59a | `{PARTIDO} postula en {n} distritos; faltan {n} para el mínimo de 11.` | Igual | — |
@@ -354,9 +355,9 @@ Salen del campo `alcance` de cada regla. `src/domain/reglas/base.ts` y `convenio
 | B-02 | `Una fórmula acredita una cuota solo cuando sus dos integrantes comparten el grupo. Las candidaturas se cuentan una por persona, acredite su fórmula o no.` | T-03 y T-04 | Una fórmula acredita una acción afirmativa solo cuando sus dos integrantes pertenecen al mismo grupo. Las candidaturas se cuentan una por persona, acredite su fórmula o no. ⚠ |
 | B-03 | `Quién encabeza la fórmula` | — | — |
 | B-04 | `{n} fórmulas · {n} candidaturas` | Falla con 1 | — |
-| B-05 | `{n} de {n} encabezadas por mujeres · mínimo {n}` | Elide el sustantivo | {n} de {n} fórmulas encabezadas por mujeres · mínimo {n} |
+| B-05 | `Encabezadas por mujeres: {n} de {n} · {entre n y n\|exactamente n}` (o `· sin margen propio`) | Elide el sustantivo | {n} de {n} fórmulas encabezadas por mujeres · mínimo {n} |
 | B-06 | `Sin distritos registrados` | «Registrados» sugiere un registro formal ante el Instituto; aquí solo significa que el partido no tiene distritos en su ámbito | Sin distritos en este ámbito |
-| B-07 | `{SIGLAS}: {n} fórmulas encabezadas por mujeres, {n} por hombres, {n} sin asignar. Mínimo {n}.` | Etiqueta accesible de la tira. No se ve, sí se escucha | — |
+| B-07 | `{SIGLAS}: {n} fórmulas encabezadas por mujeres, {n} por hombres, {n} sin asignar. Margen: {entre n y n\|exactamente n}.` | Etiqueta accesible de la tira. No se ve, sí se escucha | — |
 | B-08 | `Entre las {n} candidaturas de mayoría relativa hay {n} mujeres, {n} hombres y {n} personas no binarias. Para la paridad, las candidaturas no binarias ocupan espacios del género masculino, así que solo aparecen en este renglón.` | La segunda oración enuncia una regla jurídica de fondo. Es la que más conviene alinear literalmente | ⚠ Confirmar contra el criterio aplicable del Consejo General |
 | B-09 | `Grupos en desventaja` | Ver T-04 | ⚠ |
 | B-10 | `Aún no hay fórmulas en el tablero. Al colocarlas aparecerá cuántas acreditan cada cuota y cuántas personas pertenecen al grupo sin que la fórmula lo acredite.` | T-03 y T-06 | Aún no hay fórmulas asignadas. Al colocarlas aparecerá cuántas acreditan cada acción afirmativa y cuántas personas pertenecen al grupo sin que su fórmula lo acredite. ⚠ |

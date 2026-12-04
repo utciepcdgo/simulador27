@@ -35,6 +35,14 @@ const LECTURAS: Record<keyof Criterios, { articulo: string; opciones: Record<str
       registradas: 'Solo las candidaturas efectivamente registradas.',
     },
   },
+  margenParidad: {
+    articulo: 'Artículos 20.2, 20.3 y 23.1; 184, inciso e), fracción I de la LIPEED',
+    opciones: {
+      acotado:
+        'Ningún género supera la mitad redondeada hacia arriba: con quince distritos, 7 u 8 de cada uno. Criterio del Consejo General.',
+      pisoMujeres: 'Al menos la mitad redondeada hacia arriba son mujeres, sin techo.',
+    },
+  },
   aritmeticaImposible: {
     articulo: 'Artículos 27.1.V, 28.2 y 28.5',
     opciones: {
