@@ -151,15 +151,6 @@ function TarjetaDistrito({
           </Badge>
         )}
         {/*
-          Sin bloques no hay posición de rentabilidad: el número sería el orden
-          del distrito y leerlo como ranking de votación sería falso.
-        */}
-        {distrito.bloque !== null && (
-          <Badge variant="outline" className="shrink-0">
-            #{distrito.posicion_rentabilidad}
-          </Badge>
-        )}
-        {/*
           Todos los tableros pueden retirar un distrito: el de quien compite
           solo, los individuales fuera del convenio y el propio convenio. En
           este último el distrito no sale del convenio, solo de la postulación.
