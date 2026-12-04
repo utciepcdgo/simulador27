@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { AnimatePresence, m } from 'motion/react'
+import { AnimatePresence, m, type Variants } from 'motion/react'
 import {
   IconArrowsExchange,
   IconChevronDown,
@@ -12,12 +12,30 @@ import { DescargarDictamen } from './DescargarDictamen'
 import { EmblemasDe } from './EtiquetaPartido'
 import { Button } from './ui/button'
 import type { AmbitoRegla, ResultadoRegla } from '../domain/types'
-import { relevo } from '../lib/animacion'
+import { RAPIDO, relevo, SUAVE } from '../lib/animacion'
 import { useDictamen } from '../store/dictamen'
 import { Badge } from './ui/badge'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from './ui/card'
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from './ui/collapsible'
 import { cn } from '../lib/utils'
+
+/**
+ * Entrada y salida de un ámbito: `revelado`, con el recorte solo mientras dura.
+ *
+ * El alto animado necesita `overflow: hidden`, pero dejarlo puesto recortaría el
+ * anillo de foco del disparador, que sobresale unos píxeles de la caja. Por eso
+ * se quita al terminar de entrar.
+ */
+const ambitoQueEntra: Variants = {
+  oculto: { opacity: 0, height: 0, overflow: 'hidden' },
+  visible: {
+    opacity: 1,
+    height: 'auto',
+    transition: SUAVE,
+    transitionEnd: { overflow: 'visible' },
+  },
+  saliente: { opacity: 0, height: 0, overflow: 'hidden', transition: RAPIDO },
+}
 
 function Icono({ resultado }: { resultado: ResultadoRegla }) {
   if (resultado.cumple) {
@@ -263,8 +281,15 @@ export function PanelDictamen({ fase }: { fase: string }) {
       <CardContent className="space-y-4">
         {/*
           Los ámbitos aparecen y desaparecen al repartir el convenio: una
-          coalición que pasa a total pierde los tableros individuales. `layout`
-          hace que los que quedan se acomoden en vez de saltar.
+          coalición que pasa a total pierde los tableros individuales. Entran y
+          salen animando su alto real, así que los de abajo los empuja el flujo
+          de la página.
+
+          No lleva `layout`. Lo llevó, y encimaba las cajas: cada vez que un
+          ámbito crecía —una regla más, un mensaje más largo— Motion pintaba los
+          de abajo en su posición anterior, encima del que creció, y los
+          deslizaba desde ahí. Con varios movimientos seguidos las
+          transformaciones se encadenaban y el encime se quedaba a la vista.
         */}
         <AnimatePresence initial={false}>
         {grupos.map(([alcance, delAlcance]) => {
@@ -273,8 +298,7 @@ export function PanelDictamen({ fase }: { fase: string }) {
           return (
           <m.section
             key={alcance}
-            layout="position"
-            variants={relevo}
+            variants={ambitoQueEntra}
             initial="oculto"
             animate="visible"
             exit="saliente"
