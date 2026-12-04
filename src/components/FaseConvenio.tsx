@@ -235,16 +235,15 @@ export function FaseConvenio({ arrastre }: { arrastre: boolean }) {
             </Badge>
           )}
         </CardTitle>
-        <CardDescription>
-          <span className="inline-flex flex-wrap items-center gap-1.5 align-text-bottom">
+        <CardDescription className="space-y-1">
+          <span className="flex flex-wrap items-center gap-1.5">
             {modalidad}
             {integrantes.map((partido) => (
               <EtiquetaPartido key={partido} partido={partido} tamano="sm" />
             ))}
-          </span>{' '}
-          · el número es la posición de rentabilidad del distrito para la alianza. Lo que queda
-          fuera del convenio lo postula cada partido por su cuenta. En la Fase 2 cuenta su propia
-          competitividad, no la suma.
+          </span>
+          <span className="block">#: posición de rentabilidad de la alianza</span>
+          <span className="block">Fuera del convenio: cada partido con su propia rentabilidad</span>
         </CardDescription>
       </CardHeader>
       <CardContent>
