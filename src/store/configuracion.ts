@@ -24,8 +24,10 @@ export interface Opciones {
   /**
    * Muestra en la Fase 2 el porcentaje de votación que sustenta cada posición de
    * rentabilidad: la suma de la alianza en el tablero del convenio, y el
-   * porcentaje individual del partido en el suyo. Un partido de registro nuevo
-   * no compitió en 2023-2024 y aparece con 0% en los quince distritos.
+   * porcentaje individual del partido en el suyo. Un partido sin historial no
+   * tiene porcentaje y su tablero no muestra ninguno.
+   *
+   * Encendida de origen: el porcentaje es lo que explica el orden de la columna.
    */
   mostrarRentabilidad: boolean
   /**
@@ -87,7 +89,7 @@ export interface Opciones {
 }
 
 const INICIALES: Opciones = {
-  mostrarRentabilidad: false,
+  mostrarRentabilidad: true,
   mostrarSiglado: false,
   mostrarLlenadoRapido: false,
   mostrarEditorFormulas: true,
@@ -129,6 +131,17 @@ export const useConfiguracion = create<Configuracion>()(
     }),
     {
       name: 'simulador27:configuracion',
+      // Versión 1: el porcentaje de votación pasa a mostrarse de origen. Las
+      // opciones se guardan completas, así que un navegador que ya abrió el
+      // simulador traería el `false` de antes como si alguien lo hubiera elegido.
+      version: 1,
+      migrate: (persistido, version) => {
+        const guardado = persistido as { opciones?: Partial<Opciones> } | undefined
+        if (version < 1 && guardado?.opciones) {
+          return { ...guardado, opciones: { ...guardado.opciones, mostrarRentabilidad: true } }
+        }
+        return persistido
+      },
       partialize: (estado) => ({
         opciones: estado.opciones,
         tutorialVisto: estado.tutorialVisto,
