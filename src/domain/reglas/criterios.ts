@@ -39,7 +39,9 @@ export interface Criterios {
    * - `pisoMujeres` — al menos la mitad redondeada hacia arriba son mujeres, sin
    *   techo. Es la letra del artículo 23.1, «por lo menos 50% de fórmulas del
    *   género femenino», y de los artículos 20.2.1 y 20.3.2, «al menos el 50% de
-   *   mujeres». Con quince distritos, 8 o más.
+   *   mujeres». La excepción es el universo de quince, donde bastan 7: criterio
+   *   del Consejo General del 14 de diciembre de 2026, que admite siete mujeres
+   *   y ocho hombres o al revés. Ver `rangoParidad`.
    * - `acotado` — ningún género supera la mitad redondeada hacia arriba. Con
    *   quince distritos, 7 u 8 fórmulas de cada género, en los dos sentidos. Lee
    *   el 23.1 como dos pisos que con un número impar no caben a la vez, y se
@@ -48,10 +50,8 @@ export interface Criterios {
    *   hombres. Fue la lectura del simulador del 4 al 14 de diciembre de 2026; el
    *   área la retiró para volver a la letra de los Lineamientos.
    *
-   * En un tablero de quince con bloques, `acotado` admite siete mujeres en
-   * 3-2-2. Hasta el 14 de diciembre de 2026 el 28.4 se sumaba ahí al 28.1 y
-   * exigía dos bloques con tres, así que la octava salía de los bloques; el
-   * Consejo General resolvió que con los quince rige solo el 28.1.
+   * Con quince las dos lecturas comparten el piso de 7 y solo `acotado` pone
+   * techo de 8. En los demás tamaños impares `acotado` además baja el piso.
    */
   margenParidad: 'acotado' | 'pisoMujeres'
 

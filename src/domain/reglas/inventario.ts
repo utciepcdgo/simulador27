@@ -98,7 +98,7 @@ export const INVENTARIO_REGLAS: readonly ReglaInventariada[] = [
     ambito: 'MR',
     exigencia: 'obligatoria',
     exige:
-      'Al menos la mitad redondeada hacia arriba de fórmulas encabezadas por mujeres, sin techo. Con quince distritos, 8 o más.',
+      'Al menos la mitad redondeada hacia arriba de fórmulas encabezadas por mujeres, sin techo. Con quince distritos bastan 7, por criterio del Consejo General del 14 de diciembre de 2026.',
     universo:
       'El convenio de una alianza, y el registro consolidado de cada partido. En coalición parcial o flexible, lo que sigla más lo que postula por su cuenta; en candidatura común, todas las candidaturas comunes más lo que postula por su cuenta. En coalición total, solo el convenio: cuenta para todos los integrantes y no se mide por partido.',
     fundamento: FUNDAMENTOS.paridadGeneral,

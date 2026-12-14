@@ -38,7 +38,8 @@ const LECTURAS: Record<keyof Criterios, { articulo: string; opciones: Record<str
   margenParidad: {
     articulo: 'Artículos 20.2, 20.3 y 23.1',
     opciones: {
-      pisoMujeres: 'Al menos la mitad redondeada hacia arriba son mujeres, sin techo.',
+      pisoMujeres:
+        'Al menos la mitad redondeada hacia arriba son mujeres, sin techo. Con quince distritos bastan 7, por criterio del Consejo General del 14 de diciembre de 2026.',
       acotado:
         'Ningún género supera la mitad redondeada hacia arriba: con quince distritos, 7 u 8 de cada uno. Se apoya en el artículo 184, inciso e), fracción I de la LIPEED.',
     },

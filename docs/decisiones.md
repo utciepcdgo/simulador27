@@ -195,8 +195,11 @@ candidatura común, es justo la lectura que el 20.2.II descarta.
 
 **Revertido el 14 de diciembre de 2026, por indicación del área.** La paridad general se evalúa
 como dice el artículo 23.1: «por lo menos 50% de fórmulas del género femenino». Es la mitad
-redondeada hacia arriba, sin techo. Con quince distritos, 8 o más fórmulas encabezadas por
-mujeres; con nueve, 5 o más.
+redondeada hacia arriba, sin techo: con nueve, 5 o más fórmulas encabezadas por mujeres.
+
+**Excepción del universo de quince**, por criterio del Consejo General del mismo día: bastan 7, y
+se admite postular siete mujeres y ocho hombres o al revés. Sigue sin techo. Ver [Con quince
+distritos bastan siete mujeres](#con-quince-distritos-bastan-siete-mujeres).
 
 Del 4 al 14 de diciembre el motor aplicó otra lectura, el «7 u 8»: ningún género por encima de la
 mitad redondeada hacia arriba, en los dos sentidos. Se retiró por apartarse de la letra de los
@@ -204,7 +207,7 @@ Lineamientos, y se conserva como criterio de desarrollo: `margenParidad: 'acotad
 
 | Universo | Ley (vigente) | Criterio del 7 u 8 (retirado) |
 |---|---|---|
-| 15 | 8 o más | 7 u 8 |
+| 15 | 7 o más (criterio del Consejo) | 7 u 8 |
 | 14 | 7 o más | exactamente 7 |
 | 13 | 7 o más | 6 o 7 |
 | 11 | 6 o más | 5 o 6 |
@@ -226,11 +229,10 @@ el 20.3.2 dicen «al menos el 50% de mujeres», y el 22.1 supone que se pueden p
 mujeres que el mínimo.
 
 **Dónde se nota la diferencia.** En un tablero parcial con bloques, el tope del 26.3 y la mayoría
-del 28.4 y el 28.5 ya exigen, en todo tamaño impar, justo la mitad redondeada hacia arriba. Con
-quince el 28.4 ya no rige (ver [Con los quince distritos rige el
-28.1](#con-los-quince-distritos-rige-el-281-no-el-284)), así que el mínimo de ocho lo pone solo el
-23.1. En los parciales las dos lecturas solo se distinguen en el techo. Donde sí cambian el
-mínimo es en el de quince, donde `acotado` admite siete, sin bloques —PESD, PV, PER, PAZ y SOMOS— y en los registros consolidados de una
+del 28.4 y el 28.5 ya exigen, en todo tamaño impar, justo la mitad redondeada hacia arriba, así
+que ahí las dos lecturas solo se distinguen en el techo. Con quince comparten el piso de siete
+(ver [Con quince distritos bastan siete mujeres](#con-quince-distritos-bastan-siete-mujeres)) y
+también difieren solo en el techo. Donde sí cambian el mínimo es sin bloques —PESD, PV, PER, PAZ y SOMOS— y en los registros consolidados de una
 coalición parcial o flexible, que suman lo siglado y lo propio.
 
 ### En candidatura común el convenio no se reparte entre los partidos
@@ -275,7 +277,7 @@ coherente con la regla: cada integrante postula todas las candidaturas comunes.
 `Ambito.paridadPropia` es el campo que lo decide, y su comentario lleva el reparto completo.
 Al integrante exento se le emite `Paridad global del partido`, que cumple siempre y explica por
 qué no se le mide: la regla es lo bastante contraintuitiva —el mismo partido, solo, sí cargaría
-ocho de quince— como para que el silencio se leyera como una falla.
+siete de quince— como para que el silencio se leyera como una falla.
 
 ## 6. Coalición parcial y flexible
 
@@ -612,18 +614,46 @@ Hasta esa fecha el motor los acumulaba en el tablero de quince, porque el 28.4 n
 condicionado por su letra y su supuesto —tres bloques impares— se da con 5-5-5. El 28.4 sigue
 corriendo en los otros dos tamaños con tres bloques impares: 3 (1-1-1) y 9 (3-3-3).
 
-Con la lectura de la ley el relevo no cambia ningún resultado. En quince, el piso de ocho del
-23.1 repartido bajo el tope de tres del 26.3 deja por fuerza dos bloques con tres mujeres, que es
-justo lo que el 28.4 pedía; el reparto sugerido sigue siendo 2-3-3. Lo que cambia es el
-dictamen, que con quince ya no muestra la fila del 28.4, y el criterio de desarrollo
-`margenParidad: 'acotado'`: antes el 28.4 forzaba la octava mujer, y ahora siete en 3-2-2
-cumplen.
+Mientras el piso de quince fue ocho, el relevo no cambiaba ningún resultado: ocho mujeres bajo
+el tope de tres del 26.3 dejan por fuerza dos bloques con tres, que es lo que el 28.4 pedía. Al
+bajar el piso a siete (sección siguiente), el reparto 3-2-2 queda permitido.
 
 En el código: `evaluarMR` en [`mr.ts`](../src/domain/reglas/mr.ts) elige entre `liderazgoBloque`
 y `mayoriaBloqueImpar` por el tamaño del tablero, y `mayoriasExigidas` en
 [`holgura.ts`](../src/domain/reglas/holgura.ts) devuelve cero con quince para el cálculo de
 holgura y el reparto sugerido. La nota del criterio no aparece en la interfaz: el dictamen cita
 solo el articulado.
+
+### Con quince distritos bastan siete mujeres
+
+**Criterio del Consejo General, comunicado el 14 de diciembre de 2026.** Con un universo de quince
+se admite postular siete fórmulas encabezadas por mujeres y ocho por hombres, o al revés. Es
+consecuencia del relevo anterior: el 28.1 solo pide una cabeza de bloque —posición 1, 6 u 11—
+con fórmula encabezada por mujer, y era el 28.4 el que forzaba la octava.
+
+El piso de siete alcanza a todo universo de quince, no solo al tablero con bloques: el convenio de
+una coalición total, el registro de un partido que postula los quince por su cuenta o que suma
+quince entre lo que sigla y lo que postula fuera, y el registro de un partido sin bloques que
+postula los quince. Los demás tamaños impares conservan la mitad redondeada hacia arriba. No hay
+techo: nueve o más mujeres siguen cumpliendo.
+
+Por bloques, en quince cada bloque de cinco lleva dos o tres mujeres (26.3), y con siete el
+reparto es 3-2-2 en cualquier orden. El reparto sugerido propone 2-2-3: el mínimo, con las
+mujeres en la posición más alta de cada bloque, así que la cabeza del 28.1 queda cubierta. La
+Lista «A» de un partido con siete mujeres y ocho hombres en mayoría relativa empieza con mujer
+(53.6 y 75.2).
+
+**Choque con la letra, anotado.** Siete de quince es el 46.7%. Además del 23.1, el 20.2.1
+(coalición total) y el 20.3.2 (paridad individual) piden «al menos el 50% de mujeres», y alcanzan
+justo a los ámbitos donde se mide el piso. El criterio los desplaza a los tres. A favor de
+admitir siete están el 53.6 y el 75.2, que regulan una mayoría relativa con más del 50% de
+hombres, y el artículo 184, inciso e), fracción I de la LIPEED. Ver el punto 10 de
+[pendientes-juridicos.md](pendientes-juridicos.md).
+
+En el código: `rangoParidad` en [`holgura.ts`](../src/domain/reglas/holgura.ts) devuelve mínimo
+siete con un universo de quince bajo `pisoMujeres`. El criterio de desarrollo `acotado` queda con
+el mismo piso en quince y solo añade el techo de ocho; en los demás tamaños impares sigue bajando
+el piso. Tampoco esta nota aparece en la interfaz.
 
 ### El caso de los dos distritos huérfanos
 
@@ -705,7 +735,7 @@ pruebas que corren las dos lecturas: `src/domain/reglas/criterios.ts`.
 | Criterio | Artículo | Lectura de la ley | Lectura alterna |
 |---|---|---|---|
 | `denominadorParidad` | 20.2 | `ambito` — todos los distritos del ámbito | `registradas` — solo las candidaturas colocadas |
-| `margenParidad` | 20.2, 20.3 y 23.1 | `pisoMujeres` — al menos la mitad redondeada hacia arriba son mujeres, sin techo | `acotado` — ningún género por encima de esa mitad (retirado el 14 de diciembre de 2026) |
+| `margenParidad` | 20.2, 20.3 y 23.1 | `pisoMujeres` — al menos la mitad redondeada hacia arriba son mujeres, sin techo; con quince, 7 (criterio del Consejo) | `acotado` — ningún género por encima de esa mitad (retirado el 14 de diciembre de 2026) |
 | `aritmeticaImposible` | 27.1.V, 28.2 y 28.5 | `reportar` — se reporta el incumplimiento | `inaplicable` — no resulta exigible |
 
 **`CRITERIOS_LEY` es lo que corre en producción**, sin interruptor. La capa que permite cambiarlos

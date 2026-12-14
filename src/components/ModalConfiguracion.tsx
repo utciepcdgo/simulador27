@@ -123,7 +123,7 @@ const CRITERIOS: Criterio[] = [
       valor: 'acotado',
       titulo: 'Permitir 7 u 8 de cada género',
       detalle:
-        'Ningún género supera la mitad redondeada hacia arriba. Se apoya en el artículo 184, inciso e), fracción I de la LIPEED. Sin marcar, rige el artículo 23.1: al menos la mitad son mujeres, sin techo.',
+        'Ningún género supera la mitad redondeada hacia arriba, en cualquier tamaño de ámbito. Se apoya en el artículo 184, inciso e), fracción I de la LIPEED. Sin marcar, al menos la mitad son mujeres, sin techo; con quince distritos bastan 7.',
     },
   },
   {

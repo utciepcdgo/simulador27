@@ -36,14 +36,21 @@ export interface RangoParidad {
  * El intervalo de la paridad general (artículo 23.1) para un universo de
  * `total` fórmulas. Ver `Criterios.margenParidad`.
  *
- * En la lectura de la ley el máximo de mujeres es también el de hombres: el
- * intervalo es simétrico, y que los hombres no pasen del máximo equivale a que
- * las mujeres no bajen del mínimo.
+ * Con `acotado` el máximo de mujeres es también el de hombres: el intervalo es
+ * simétrico, y que los hombres no pasen del máximo equivale a que las mujeres no
+ * bajen del mínimo.
+ *
+ * Con la lectura de la ley el piso es la mitad redondeada hacia arriba, sin
+ * techo, **salvo con un universo de quince**: ahí basta con siete, por criterio
+ * del Consejo General del 14 de diciembre de 2026, que admite postular siete
+ * mujeres y ocho hombres o al revés. Ver `docs/decisiones.md`.
  */
 export function rangoParidad(total: number, criterios: Criterios = CRITERIOS_LEY): RangoParidad {
-  return criterios.margenParidad === 'acotado'
-    ? { minimo: Math.floor(total / 2), maximo: Math.ceil(total / 2) }
-    : { minimo: Math.ceil(total / 2), maximo: total }
+  if (criterios.margenParidad === 'acotado') {
+    return { minimo: Math.floor(total / 2), maximo: Math.ceil(total / 2) }
+  }
+  const minimo = total === TOTAL_DISTRITOS ? Math.floor(total / 2) : Math.ceil(total / 2)
+  return { minimo, maximo: total }
 }
 
 /**

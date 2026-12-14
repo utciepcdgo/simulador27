@@ -46,14 +46,14 @@ compartirlas.
 | 12 | 4-4-4 | 11, 12 | ninguna | 6 | sí | 2-2-2 | 1 |
 | 13 | 5-4-4 | 12, 13 | 28.5: Alta | 7 | sí | 3-2-2 | 1 |
 | 14 | 5-5-4 | 13, 14 | 28.5: Alta o Media | 7 | sí | 2-3-2 | 1 |
-| 15 | 5-5-5 | 14, 15 | 28.1: una cabeza de bloque | 8 | sí | 2-3-3 | 1 |
+| 15 | 5-5-5 | 14, 15 | 28.1: una cabeza de bloque | 7 | sí | 2-2-3 | 1 |
 
 El **reparto mínimo** es cuántas fórmulas encabezadas por mujeres lleva cada bloque en la
 composición más económica que cumple. Donde dice NO, ninguna composición lo hace.
 
-En la fila de quince el reparto no cambió con el relevo del 28.4 por el 28.1: el piso de ocho
-repartido bajo el tope de tres por bloque deja por fuerza dos bloques con tres mujeres. El 28.1
-queda cubierto porque el reparto coloca a las mujeres desde la posición más alta de cada bloque.
+En la fila de quince el piso es siete y no ocho, por criterio del Consejo General del 14 de
+diciembre de 2026, y sin el 28.4 basta un bloque con tres mujeres. El 28.1 queda cubierto porque
+el reparto coloca a las mujeres desde la posición más alta de cada bloque.
 
 ### Lo primero que salta
 

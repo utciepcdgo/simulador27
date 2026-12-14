@@ -27,8 +27,10 @@ function infracciones(total: number, blindaje: number, reparto: RepartoPorBloque
   const fallas: string[] = []
 
   // Artículo 23.1: por lo menos la mitad redondeada hacia arriba son mujeres.
+  // Con quince bastan siete, por criterio del Consejo General.
   const suma = BLOQUES.reduce((acc, bloque) => acc + reparto[bloque], 0)
-  if (suma < Math.ceil(total / 2)) fallas.push(`piso: ${suma} < ${Math.ceil(total / 2)}`)
+  const piso = total === 15 ? 7 : Math.ceil(total / 2)
+  if (suma < piso) fallas.push(`piso: ${suma} < ${piso}`)
 
   for (const bloque of BLOQUES) {
     const tamano = tamanos[bloque]
@@ -76,11 +78,13 @@ describe('holgura de un ámbito', () => {
   })
 
   it('la paridad general exige la mitad redondeada hacia arriba y no pone techo', () => {
-    // Artículo 23.1: «por lo menos 50% de fórmulas del género femenino».
+    // Artículo 23.1: «por lo menos 50% de fórmulas del género femenino». Con
+    // quince, siete: criterio del Consejo General del 14 de diciembre de 2026.
     expect(TAMANOS.map((n) => minimoMujeres(n))).toEqual([
-      0, 1, 1, 2, 2, 3, 3, 4, 4, 5, 5, 6, 6, 7, 7, 8,
+      0, 1, 1, 2, 2, 3, 3, 4, 4, 5, 5, 6, 6, 7, 7, 7,
     ])
-    expect(rangoParidad(15)).toEqual({ minimo: 8, maximo: 15 })
+    expect(rangoParidad(15)).toEqual({ minimo: 7, maximo: 15 })
+    expect(rangoParidad(13)).toEqual({ minimo: 7, maximo: 13 })
     expect(rangoParidad(14)).toEqual({ minimo: 7, maximo: 14 })
   })
 
@@ -94,13 +98,14 @@ describe('holgura de un ámbito', () => {
   })
 
   it('con bloques, el mínimo que exigen los bloques nunca pasa del techo', () => {
-    // El 26.3 y la mayoría del 28.4 y 28.5 piden, en todo tamaño impar, justo la
-    // mitad redondeada hacia arriba. Ni el techo del 7 u 8 deja a ningún tablero
-    // sin solución: solo cierra los repartos con más mujeres.
+    // El 26.3 y la mayoría del 28.4 y 28.5 piden, en todo tamaño impar parcial,
+    // justo la mitad redondeada hacia arriba. Ni el techo del 7 u 8 deja a ningún
+    // tablero sin solución: solo cierra los repartos con más mujeres. Con quince
+    // el 28.4 no rige y el piso es siete, así que el mínimo baja a siete.
     for (const n of TAMANOS) {
       const reparto = repartoMinimo(n, blindajeFactible(n))
       const suma = reparto ? BLOQUES.reduce((acc, b) => acc + reparto[b], 0) : null
-      expect(suma, `ámbito de ${n} distritos`).toBe(Math.ceil(n / 2))
+      expect(suma, `ámbito de ${n} distritos`).toBe(n === 15 ? 7 : Math.ceil(n / 2))
     }
   })
 
@@ -215,7 +220,7 @@ describe('holgura de un ámbito', () => {
     expect(infracciones(15, 2, { Alta: 5, Media: 3, Baja: 3 })).toContain(
       'Alta: 5 mujeres sobre un tope de 3',
     )
-    expect(infracciones(15, 2, { Alta: 0, Media: 0, Baja: 0 })).toContain('piso: 0 < 8')
+    expect(infracciones(15, 2, { Alta: 0, Media: 0, Baja: 0 })).toContain('piso: 0 < 7')
     expect(infracciones(15, 3, { Alta: 3, Media: 3, Baja: 3 })).toContain(
       'Baja: 3 mujeres en 2 posición(es) abierta(s)',
     )

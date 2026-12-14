@@ -441,6 +441,28 @@ los quince se aplica únicamente el 28.1.
 
 ---
 
+## 10 · Siete de quince frente a la letra de los artículos 20 y 23
+
+**Aplicado el 14 de diciembre de 2026** por criterio del Consejo General: con un universo de
+quince se admiten siete fórmulas encabezadas por mujeres y ocho por hombres, o al revés. Ver
+[decisiones.md](decisiones.md#con-quince-distritos-bastan-siete-mujeres).
+
+**Lo que queda abierto**
+
+Siete de quince es el 46.7%, y tres numerales piden al menos el 50% de mujeres: el 23.1, el
+20.2.1 (coalición total) y el 20.3.2 (paridad individual). Los dos del artículo 20 alcanzan
+justo a los ámbitos donde se mide el piso. A favor del criterio están el 53.6 y el 75.2, que
+regulan una mayoría relativa con más del 50% de hombres, y el artículo 184, inciso e), fracción I
+de la LIPEED.
+
+**La pregunta.** ¿El acuerdo del Consejo General que fija el criterio dice expresamente que
+desplaza la letra del 23.1, el 20.2.1 y el 20.3.2 con quince distritos? Si no lo dice, ¿conviene
+que lo diga antes del registro?
+
+**Respuesta:**
+
+---
+
 ## Fuera de alcance, anotado para que no se vuelva a preguntar
 
 **Artículo 76.1 — registro simultáneo por ambos principios.** Permite registrar hasta dos

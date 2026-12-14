@@ -144,7 +144,7 @@ Artículo 23, numeral 2 de los Lineamientos. Los bloques de competitividad no ap
 
 ### Paridad general de MR
 
-**Obligatoria.** Al menos la mitad redondeada hacia arriba de fórmulas encabezadas por mujeres, sin techo. Con quince distritos, 8 o más.
+**Obligatoria.** Al menos la mitad redondeada hacia arriba de fórmulas encabezadas por mujeres, sin techo. Con quince distritos bastan 7, por criterio del Consejo General del 14 de diciembre de 2026.
 
 **Se mide sobre:** El convenio de una alianza, y el registro consolidado de cada partido. En coalición parcial o flexible, lo que sigla más lo que postula por su cuenta; en candidatura común, todas las candidaturas comunes más lo que postula por su cuenta. En coalición total, solo el convenio: cuenta para todos los integrantes y no se mide por partido.
 
@@ -325,7 +325,7 @@ Artículos 20.2, 20.3 y 23.1 de los Lineamientos.
 
 | Lectura | Qué significa | ¿Es la de la ley? |
 |---|---|---|
-| `pisoMujeres` | Al menos la mitad redondeada hacia arriba son mujeres, sin techo. | **Sí** |
+| `pisoMujeres` | Al menos la mitad redondeada hacia arriba son mujeres, sin techo. Con quince distritos bastan 7, por criterio del Consejo General del 14 de diciembre de 2026. | **Sí** |
 | `acotado` | Ningún género supera la mitad redondeada hacia arriba: con quince distritos, 7 u 8 de cada uno. Se apoya en el artículo 184, inciso e), fracción I de la LIPEED. | No |
 
 ### aritmeticaImposible
