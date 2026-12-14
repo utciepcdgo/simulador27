@@ -1,4 +1,9 @@
-import { BLOQUES, posicionesBlindadas, tamanosDeBloque } from '../catalogo/rentabilidad'
+import {
+  BLOQUES,
+  posicionesBlindadas,
+  TOTAL_DISTRITOS,
+  tamanosDeBloque,
+} from '../catalogo/rentabilidad'
 import type { Bloque } from '../types'
 import { CRITERIOS_LEY, type Criterios } from './criterios'
 
@@ -100,9 +105,18 @@ function franjasDe(total: number, blindaje: number): Franja[] {
   })
 }
 
-/** Cuántos bloques impares deben llevar mayoría femenina (artículos 28.4 y 28.5). */
-function mayoriasExigidas(franjas: readonly Franja[]): number {
-  const impares = franjas.filter((f) => f.esImpar).length
+/**
+ * Cuántos bloques impares deben llevar mayoría femenina en un ámbito de `total`
+ * distritos (artículos 28.4 y 28.5).
+ *
+ * Con los quince distritos del Estado, ninguno: ahí rige el 28.1 en su lugar,
+ * por criterio del Consejo General del 14 de diciembre de 2026. Ver
+ * `mayoriaBloqueImpar`.
+ */
+export function mayoriasExigidas(total: number): number {
+  if (total === TOTAL_DISTRITOS) return 0
+  const tamanos = tamanosDeBloque(total)
+  const impares = BLOQUES.filter((bloque) => tamanos[bloque] % 2 === 1).length
   if (impares === 3) return 2
   return impares > 0 ? 1 : 0
 }
@@ -125,7 +139,7 @@ export type RepartoPorBloque = Record<Bloque, number>
 export function repartoMinimo(total: number, blindaje: number): RepartoPorBloque | null {
   const franjas = franjasDe(total, blindaje)
   const { minimo: piso, maximo: techo } = rangoParidad(total)
-  const exigidas = mayoriasExigidas(franjas)
+  const exigidas = mayoriasExigidas(total)
 
   let mejor: number[] | null = null
   let menorSuma = Infinity

@@ -3,6 +3,7 @@ import type { Bloque, GeneroParidad } from '../types'
 import type { Ambito } from './base'
 import { conteoGenero, rangoParidad } from './base'
 import { CRITERIOS_LEY, type Criterios } from './criterios'
+import { mayoriasExigidas } from './holgura'
 
 /**
  * Qué género debe encabezar la fórmula de cada distrito para que el ámbito
@@ -119,8 +120,7 @@ interface Acomodo {
  */
 function mujeresPorBloque(ambito: Ambito, franjas: Franja[], criterios: Criterios): Acomodo {
   const { minimo: piso, maximo: techo } = rangoParidad(ambito.distritos.length, criterios)
-  const impares = franjas.filter((f) => f.esImpar)
-  const requeridos = impares.length === 3 ? 2 : impares.length > 0 ? 1 : 0
+  const requeridos = mayoriasExigidas(ambito.distritos.length)
   const rangos = franjas.map(rango)
 
   let mejor: Acomodo | null = null

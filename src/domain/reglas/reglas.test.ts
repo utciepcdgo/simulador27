@@ -486,7 +486,6 @@ describe('ámbitos de evaluación', () => {
       'Paridad del bloque Alta',
       'Paridad del bloque Media',
       'Paridad del bloque Baja',
-      'Mayoría de fórmulas encabezadas por mujeres en bloques impares',
       'Bloque encabezado por fórmula integrada por mujeres',
       'Prohibición en distritos de menor porcentaje de votación',
       'Medida compensatoria de personas jóvenes',
@@ -1106,14 +1105,59 @@ describe('mayoría femenina en bloques impares', () => {
   const H = () => formula(perfil('Hombre'))
 
   it('exige mayoría en dos bloques cuando los tres son impares', () => {
-    // Quince distritos reparten 5-5-5: los tres impares, mayoría de 3 en cada uno.
-    const dosBloques = mayoriaBloqueImpar(ambitoDe(tablero('MMMHH MMMHH MMHHH')))
+    // Nueve distritos reparten 3-3-3: los tres impares, mayoría de 2 en cada uno.
+    const dosBloques = mayoriaBloqueImpar(
+      huerfanosPAN(9, { 1: M(), 2: M(), 3: H(), 4: M(), 5: M(), 6: H(), 7: H(), 8: H(), 9: H() }),
+    )
     expect(dosBloques.cumple).toBe(true)
     expect(dosBloques.mensaje).toContain('2 de los 3')
 
-    const unoSolo = mayoriaBloqueImpar(ambitoDe(tablero('MMMHH MMHHH MMHHH')))
+    const unoSolo = mayoriaBloqueImpar(
+      huerfanosPAN(9, { 1: M(), 2: M(), 3: H(), 4: M(), 5: H(), 6: H(), 7: H(), 8: H(), 9: H() }),
+    )
     expect(unoSolo.cumple).toBe(false)
     expect(unoSolo.mensaje).toContain('Los tres bloques son impares, así que dos deben')
+  })
+
+  it('el 28.4 sigue en los tableros de 3 y 9, que también forman tres bloques impares', () => {
+    for (const cuantos of [3, 9]) {
+      const reglas = evaluarMR(huerfanosPAN(cuantos)).map((r) => r.regla)
+      expect(reglas).toContain('Mayoría de fórmulas encabezadas por mujeres en bloques impares')
+      expect(reglas).not.toContain('Bloque encabezado por fórmula integrada por mujeres')
+    }
+  })
+
+  it('con los quince distritos rige el 28.1 y no el 28.4, por criterio del Consejo', () => {
+    // Criterio del Consejo General del 14 de diciembre de 2026: el 28.4 y el 28.5
+    // cubren los tableros parciales; el de quince lo cubre el 28.1.
+    const completo = ambitoDe(tablero('MMMHH MMHHH MMHHH'))
+    const reglas = evaluarMR(completo).map((r) => r.regla)
+    expect(reglas).toContain('Bloque encabezado por fórmula integrada por mujeres')
+    expect(reglas).not.toContain('Mayoría de fórmulas encabezadas por mujeres en bloques impares')
+  })
+
+  it('con el 7 u 8, siete mujeres en 3-2-2 bastan en el tablero de quince', () => {
+    // Antes del relevo, el 28.4 pedía dos bloques con tres y forzaba la octava.
+    const acotado = { ...CRITERIOS_LEY, margenParidad: 'acotado' } as const
+    const ambitos = ambitosDe(simulacion(tablero('MMMHH MMHHH MMHHH')))
+    const tableroPAN = ambitos.find((a) => a.tipo === 'tablero')!
+    const registroPAN = ambitos.find((a) => a.tipo === 'consolidado')!
+    const fallidas = [...evaluarMR(tableroPAN, acotado), ...evaluarMR(registroPAN, acotado)]
+      .filter((r) => !r.cumple)
+      .map((r) => r.regla)
+    expect(fallidas).toEqual(['Medida compensatoria de personas jóvenes'])
+
+    // Con la lectura de la ley el piso de ocho sigue mandando.
+    expect(paridadGeneral(registroPAN).cumple).toBe(false)
+  })
+
+  it('el reparto sugerido de quince no exige mayoría en bloques impares', () => {
+    const acotado = { ...CRITERIOS_LEY, margenParidad: 'acotado' } as const
+    const vacio = ambitoDe(tablero('...............'))
+    const propuesta = repartoNecesario(vacio, acotado)
+    expect(propuesta.irresolubles).toEqual([])
+    expect(propuesta.faltan.Mujer).toBe(7)
+    expect(repartoNecesario(vacio).faltan.Mujer).toBe(8)
   })
 
   it('exige mayoría en el único bloque impar, por la cláusula «o solo uno de ellos»', () => {
@@ -2173,7 +2217,7 @@ describe('ámbitos sin bloques de competitividad', () => {
     expect(reglas(pan)).toEqual(
       expect.arrayContaining([
         'Paridad del bloque Alta',
-        'Mayoría de fórmulas encabezadas por mujeres en bloques impares',
+        'Bloque encabezado por fórmula integrada por mujeres',
         'Prohibición en distritos de menor porcentaje de votación',
       ]),
     )

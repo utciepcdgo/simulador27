@@ -422,6 +422,25 @@ menos el 50% de fórmulas de mujeres (artículo 23.1).
 
 ---
 
+## 9 · ¿El 28.1 se suma al 28.4 con los quince distritos, o lo releva?
+
+**Resuelto el 14 de diciembre de 2026** por criterio del Consejo General: lo releva. Ver
+[decisiones.md](decisiones.md#con-los-quince-distritos-rige-el-281-no-el-284).
+
+**De dónde salía**
+
+El 28.1 está condicionado a que los tres bloques se conformen con los quince distritos del Estado.
+El 28.4 no tiene esa condición, y su supuesto —los tres bloques impares— también se da con quince,
+en 5-5-5. El motor aplicaba los dos en ese tablero.
+
+**La pregunta.** Con los quince distritos, ¿rige solo el 28.1, o el 28.1 y el 28.4 a la vez?
+
+**Respuesta:** Criterio del Consejo General, comunicado el 14 de diciembre de 2026. El 28.1
+aplica solo con los quince distritos, y el 28.4 y el 28.5 solo en los escenarios parciales. Con
+los quince se aplica únicamente el 28.1.
+
+---
+
 ## Fuera de alcance, anotado para que no se vuelva a preguntar
 
 **Artículo 76.1 — registro simultáneo por ambos principios.** Permite registrar hasta dos

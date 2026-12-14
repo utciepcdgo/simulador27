@@ -172,7 +172,7 @@ Artículo 26, numeral 3 de los Lineamientos: en cada bloque se deberán postular
 
 **Se mide sobre:** Solo cuando los tres bloques se conforman con los quince distritos del Estado.
 
-> Cruza los dos sentidos de «encabezar»: mira tres distritos concretos, no cuenta mujeres.
+> Cruza los dos sentidos de «encabezar»: mira tres distritos concretos, no cuenta mujeres. Con los quince distritos releva a la mayoría en bloques impares, por criterio del Consejo General del 14 de diciembre de 2026.
 
 <details><summary>Fundamento</summary>
 
@@ -184,7 +184,7 @@ Artículo 28, numeral 1 de los Lineamientos. En el caso de que se conformen los 
 
 **Condicionada.** Con los tres bloques impares, que al menos dos tengan mayoría de fórmulas encabezadas por mujeres. Con uno o dos bloques impares, que al menos uno de ellos la tenga.
 
-**Se mide sobre:** Los bloques de tamaño impar del ámbito.
+**Se mide sobre:** Los bloques de tamaño impar de un tablero de menos de quince distritos. Con los quince rige solo el 28.1, por criterio del Consejo General del 14 de diciembre de 2026.
 
 > En tableros de 5 y 11 distritos choca con la prohibición del 28.2 y ningún acomodo satisface las dos. Ver el criterio «aritmeticaImposible».
 

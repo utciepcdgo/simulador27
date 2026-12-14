@@ -134,8 +134,8 @@ cabeza* de al menos un bloque. Por eso no cuenta mujeres dentro del bloque —es
 Los dos sentidos son independientes en las dos direcciones, y el motor lo demuestra con un
 tablero de cada signo:
 
-- `HMMMM HMMMM HMMHH` tiene **once** fórmulas encabezadas por mujeres, satisface el 28.4 en los
-  bloques Alta y Media, y aun así **incumple** el 28.1: las tres cabezas son hombres.
+- `HMMMM HMMMM HMMHH` tiene **once** fórmulas encabezadas por mujeres, con mayoría en los bloques
+  Alta y Media, y aun así **incumple** el 28.1: las tres cabezas son hombres.
 - `HHHHH HHHHH MHHHH` tiene **una sola**, y lo **cumple**: está en la posición 11.
 
 Ese es el sentido de la advertencia que el dictamen da en el caso de infracción —«basta cambiar
@@ -225,10 +225,12 @@ Lineamientos, y se conserva como criterio de desarrollo: `margenParidad: 'acotad
 el 20.3.2 dicen «al menos el 50% de mujeres», y el 22.1 supone que se pueden postular más
 mujeres que el mínimo.
 
-**Dónde se nota la diferencia.** En un tablero con bloques, el tope del 26.3 y la mayoría del
-28.4 y el 28.5 ya exigen, en todo tamaño impar, justo la mitad redondeada hacia arriba: con
-quince, 3 + 3 + 2 = 8. Ahí las dos lecturas solo se distinguen en el techo. Donde sí cambian el
-mínimo es sin bloques —PESD, PV, PER, PAZ y SOMOS— y en los registros consolidados de una
+**Dónde se nota la diferencia.** En un tablero parcial con bloques, el tope del 26.3 y la mayoría
+del 28.4 y el 28.5 ya exigen, en todo tamaño impar, justo la mitad redondeada hacia arriba. Con
+quince el 28.4 ya no rige (ver [Con los quince distritos rige el
+28.1](#con-los-quince-distritos-rige-el-281-no-el-284)), así que el mínimo de ocho lo pone solo el
+23.1. En los parciales las dos lecturas solo se distinguen en el techo. Donde sí cambian el
+mínimo es en el de quince, donde `acotado` admite siete, sin bloques —PESD, PV, PER, PAZ y SOMOS— y en los registros consolidados de una
 coalición parcial o flexible, que suman lo siglado y lo propio.
 
 ### En candidatura común el convenio no se reparte entre los partidos
@@ -380,9 +382,9 @@ Reintegrar los bloques mueve dos reglas que estaban ancladas a números fijos:
 - **Cabezas de bloque.** Dejan de ser 1, 6 y 11 y pasan a ser la primera posición de cada bloque
   según el reparto: en un tablero de siete, 1, 4 y 6. Solo las usa el 28.1, así que en la práctica
   siguen siendo 1, 6 y 11.
-- **Mayoría femenina en bloques impares (28.4 y 28.5).** No están condicionadas al ámbito
-  completo, así que corren en **todos** los tableros. En el de quince se acumulan con el 28.1: no
-  se relevan, se suman.
+- **Mayoría femenina en bloques impares (28.4 y 28.5).** Corren en todos los tableros con
+  bloques **salvo el de quince**, donde las releva el 28.1. Es criterio del Consejo General; ver
+  [Con los quince distritos rige el 28.1](#con-los-quince-distritos-rige-el-281-no-el-284).
 - **Máximo por bloque.** El techo de tres por género era la mitad de cinco redondeada hacia
   arriba. Generalizado: `ceil(tamaño / 2)`. En un bloque de tres el máximo es 2; en uno de dos, 1.
 
@@ -582,7 +584,7 @@ Aplicado a los repartos que produce el artículo 27:
 
 | n | Bloques | Impares | Exige |
 |---|---|---|---|
-| 15 | 5-5-5 | 3 | 2 bloques con 3 mujeres · **más el 28.1** |
+| 15 | 5-5-5 | 3 | nada por el 28.4: rige el **28.1** |
 | 13 | 5-4-4 | 1 | 3 mujeres en el bloque Alto |
 | 11 | 4-4-3 | 1 | 2 mujeres en el bloque Bajo |
 | 8 | 3-3-2 | 2 | 2 mujeres en el Alto o en el Medio |
@@ -594,8 +596,34 @@ La mayoría de un bloque es más de la mitad, y coincide exactamente con el tech
 `paridadBloques`: un bloque impar con mayoría femenina está en su máximo permitido, así que las
 dos reglas nunca se contradicen.
 
-El único reparto sin exigencia transversal es el de seis distritos (2-2-2), donde no hay bloque
-impar. No es un hueco del motor sino de la aritmética: la norma solo habla de bloques impares.
+Sin bloque impar quedan los repartos de seis (2-2-2) y de doce (4-4-4), que no tienen exigencia
+transversal. No es un hueco del motor sino de la aritmética: la norma solo habla de bloques
+impares. El de quince sí tiene tres bloques impares, pero ahí la exigencia es la del 28.1.
+
+### Con los quince distritos rige el 28.1, no el 28.4
+
+**Criterio del Consejo General, comunicado el 14 de diciembre de 2026.** El 28.1 se aplica solo
+cuando los tres bloques se conforman con los quince distritos, y el 28.4 y el 28.5 solo en los
+escenarios parciales. No se suman: al recorrer los tamaños en orden ascendente, cada tablero
+parcial con bloques impares responde al 28.4 o al 28.5, y al llegar al de quince se dejan los dos
+y se aplica únicamente el 28.1.
+
+Hasta esa fecha el motor los acumulaba en el tablero de quince, porque el 28.4 no está
+condicionado por su letra y su supuesto —tres bloques impares— se da con 5-5-5. El 28.4 sigue
+corriendo en los otros dos tamaños con tres bloques impares: 3 (1-1-1) y 9 (3-3-3).
+
+Con la lectura de la ley el relevo no cambia ningún resultado. En quince, el piso de ocho del
+23.1 repartido bajo el tope de tres del 26.3 deja por fuerza dos bloques con tres mujeres, que es
+justo lo que el 28.4 pedía; el reparto sugerido sigue siendo 2-3-3. Lo que cambia es el
+dictamen, que con quince ya no muestra la fila del 28.4, y el criterio de desarrollo
+`margenParidad: 'acotado'`: antes el 28.4 forzaba la octava mujer, y ahora siete en 3-2-2
+cumplen.
+
+En el código: `evaluarMR` en [`mr.ts`](../src/domain/reglas/mr.ts) elige entre `liderazgoBloque`
+y `mayoriaBloqueImpar` por el tamaño del tablero, y `mayoriasExigidas` en
+[`holgura.ts`](../src/domain/reglas/holgura.ts) devuelve cero con quince para el cálculo de
+holgura y el reparto sugerido. La nota del criterio no aparece en la interfaz: el dictamen cita
+solo el articulado.
 
 ### El caso de los dos distritos huérfanos
 

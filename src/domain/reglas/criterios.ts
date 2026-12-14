@@ -48,9 +48,10 @@ export interface Criterios {
    *   hombres. Fue la lectura del simulador del 4 al 14 de diciembre de 2026; el
    *   área la retiró para volver a la letra de los Lineamientos.
    *
-   * Ojo con los bloques: en un tablero de quince con bloques, el 26.3 y el 28.4
-   * ya exigen ocho mujeres por su cuenta (3 + 3 + 2). Ahí `acotado` no abre el
-   * 7-8; cierra el 9-6 que los bloques permitían.
+   * En un tablero de quince con bloques, `acotado` admite siete mujeres en
+   * 3-2-2. Hasta el 14 de diciembre de 2026 el 28.4 se sumaba ahí al 28.1 y
+   * exigía dos bloques con tres, así que la octava salía de los bloques; el
+   * Consejo General resolvió que con los quince rige solo el 28.1.
    */
   margenParidad: 'acotado' | 'pisoMujeres'
 

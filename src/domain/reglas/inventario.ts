@@ -121,7 +121,7 @@ export const INVENTARIO_REGLAS: readonly ReglaInventariada[] = [
       'Que al menos uno de los tres bloques esté encabezado por una fórmula integrada por mujeres, mirando el distrito de mayor porcentaje de votación de cada bloque.',
     universo: 'Solo cuando los tres bloques se conforman con los quince distritos del Estado.',
     fundamento: FUNDAMENTOS.liderazgoBloque,
-    nota: 'Cruza los dos sentidos de «encabezar»: mira tres distritos concretos, no cuenta mujeres.',
+    nota: 'Cruza los dos sentidos de «encabezar»: mira tres distritos concretos, no cuenta mujeres. Con los quince distritos releva a la mayoría en bloques impares, por criterio del Consejo General del 14 de diciembre de 2026.',
   },
   {
     regla: 'Mayoría de fórmulas encabezadas por mujeres en bloques impares',
@@ -129,7 +129,7 @@ export const INVENTARIO_REGLAS: readonly ReglaInventariada[] = [
     exigencia: 'condicionada',
     exige:
       'Con los tres bloques impares, que al menos dos tengan mayoría de fórmulas encabezadas por mujeres. Con uno o dos bloques impares, que al menos uno de ellos la tenga.',
-    universo: 'Los bloques de tamaño impar del ámbito.',
+    universo: 'Los bloques de tamaño impar de un tablero de menos de quince distritos. Con los quince rige solo el 28.1, por criterio del Consejo General del 14 de diciembre de 2026.',
     fundamento: FUNDAMENTOS.mayoriaBloqueImpar,
     nota: 'En tableros de 5 y 11 distritos choca con la prohibición del 28.2 y ningún acomodo satisface las dos. Ver el criterio «aritmeticaImposible».',
   },

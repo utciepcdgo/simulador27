@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { BLOQUES, posicionesBlindadas, tamanosDeBloque } from '../catalogo/rentabilidad'
 import {
   blindajeFactible,
+  mayoriasExigidas,
   minimoMujeres,
   posicionesBlindadasProporcionales,
   rangoParidad,
@@ -46,9 +47,16 @@ function infracciones(total: number, blindaje: number, reparto: RepartoPorBloque
     fallas.push(`Baja: ${reparto.Baja} mujeres en ${libresEnBaja} posición(es) abierta(s)`)
   }
 
-  // Artículos 28.4 y 28.5: mayoría femenina en los bloques impares.
+  // Artículo 28.1, solo con los quince: algún bloque lleva mujer, y entonces
+  // puede ir en su cabeza.
+  if (total === 15 && BLOQUES.every((bloque) => reparto[bloque] === 0)) {
+    fallas.push('cabeza de bloque: ningún bloque lleva mujer')
+  }
+
+  // Artículos 28.4 y 28.5: mayoría femenina en los bloques impares. Con los
+  // quince no rigen: los releva el 28.1, por criterio del Consejo General.
   const impares = BLOQUES.filter((bloque) => tamanos[bloque] % 2 === 1)
-  const exigidas = impares.length === 3 ? 2 : impares.length > 0 ? 1 : 0
+  const exigidas = total === 15 ? 0 : impares.length === 3 ? 2 : impares.length > 0 ? 1 : 0
   const conMayoria = impares.filter(
     (bloque) => reparto[bloque] >= Math.floor(tamanos[bloque] / 2) + 1,
   ).length
@@ -58,6 +66,15 @@ function infracciones(total: number, blindaje: number, reparto: RepartoPorBloque
 }
 
 describe('holgura de un ámbito', () => {
+  it('exige mayoría en bloques impares en todos los tamaños menos el de quince', () => {
+    expect(mayoriasExigidas(3)).toBe(2)
+    expect(mayoriasExigidas(9)).toBe(2)
+    expect(mayoriasExigidas(13)).toBe(1)
+    expect(mayoriasExigidas(14)).toBe(1)
+    expect(mayoriasExigidas(6)).toBe(0)
+    expect(mayoriasExigidas(15)).toBe(0)
+  })
+
   it('la paridad general exige la mitad redondeada hacia arriba y no pone techo', () => {
     // Artículo 23.1: «por lo menos 50% de fórmulas del género femenino».
     expect(TAMANOS.map((n) => minimoMujeres(n))).toEqual([

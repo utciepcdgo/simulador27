@@ -8,7 +8,8 @@ recorre los quince tamaños posibles y contesta, para cada uno, una sola pregunt
 
 Esas cuatro son el piso del 50% (artículo 23.1), el tope por género de cada bloque (26.3), la
 mayoría femenina en bloques impares (28.4 y 28.5) y la prohibición en los distritos de menor
-votación (28.2).
+votación (28.2). Con los quince distritos la mayoría en bloques impares no rige: la releva el
+liderazgo de bloque del 28.1, por criterio del Consejo General del 14 de diciembre de 2026.
 
 No es un ejercicio teórico. Un partido que quiera derecho a representación proporcional y nada
 más registrará en **once** distritos, que es el mínimo del artículo 75, numeral 1, fracción I. Y
@@ -45,10 +46,14 @@ compartirlas.
 | 12 | 4-4-4 | 11, 12 | ninguna | 6 | sí | 2-2-2 | 1 |
 | 13 | 5-4-4 | 12, 13 | 28.5: Alta | 7 | sí | 3-2-2 | 1 |
 | 14 | 5-5-4 | 13, 14 | 28.5: Alta o Media | 7 | sí | 2-3-2 | 1 |
-| 15 | 5-5-5 | 14, 15 | 28.4: dos bloques | 8 | sí | 2-3-3 | 1 |
+| 15 | 5-5-5 | 14, 15 | 28.1: una cabeza de bloque | 8 | sí | 2-3-3 | 1 |
 
 El **reparto mínimo** es cuántas fórmulas encabezadas por mujeres lleva cada bloque en la
 composición más económica que cumple. Donde dice NO, ninguna composición lo hace.
+
+En la fila de quince el reparto no cambió con el relevo del 28.4 por el 28.1: el piso de ocho
+repartido bajo el tope de tres por bloque deja por fuerza dos bloques con tres mujeres. El 28.1
+queda cubierto porque el reparto coloca a las mujeres desde la posición más alta de cada bloque.
 
 ### Lo primero que salta
 
@@ -172,8 +177,8 @@ hombres pueden superarlo.
 
 **4. ¿Cómo se redondea el 50% cuando el universo es impar?** El 23.1 pide «por lo menos 50% de
 fórmulas del género femenino **y** 50% del masculino», que con universo impar es literalmente
-insatisfacible. Con quince, el 26.3 y el 28.4 resuelven la ambigüedad sin necesidad de
-interpretarla; con once, nueve o siete, no. El «entero siguiente» del 9.3 está acotado a los
+insatisfacible. Con quince, el 26.3 y el 28.4 la resolvían sin necesidad de interpretarla
+—hasta que el Consejo General retiró el 28.4 de ese tablero—; con once, nueve o siete, no. El «entero siguiente» del 9.3 está acotado a los
 porcentajes de coalición.
 
 **5. ¿La cuota joven es proporcional o es una, siempre?** El 54.1 pide «cuando menos una fórmula»,

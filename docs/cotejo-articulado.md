@@ -38,7 +38,7 @@ Verificado artículo por artículo contra el texto. Ninguna de estas citas qued�
 | 28.1 | Un bloque encabezado por fórmula de mujeres, solo con los quince | `liderazgoBloque` |
 | 28.2, 28.7 | Prohibición en los dos últimos, o en el último si los bloques son de dos | `posicionesBlindadas` |
 | 28.3 | Integración paritaria en cada bloque | `paridadBloques` |
-| 28.4, 28.5 | Mayoría femenina en bloques impares, según cuántos haya | `mayoriaBloqueImpar` |
+| 28.4, 28.5 | Mayoría femenina en bloques impares, según cuántos haya, salvo con los quince (criterio del Consejo General, 14 dic 2026) | `mayoriaBloqueImpar` |
 | 28.8, 28.9 | Convenio e individuales se evalúan por separado | `ambitosDe`, tableros que no se acumulan |
 | 29.1 | A los locales sí les aplican paridad y medidas | `evaluarMR` conserva paridad y cuotas sin bloques |
 | 53.1-53.4 | Suplencias admisibles y lugar de las personas no binarias | `homogeneidadGenero`, `esMujer` |

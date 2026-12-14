@@ -200,8 +200,11 @@ export function paridadBloques(ambito: Ambito): ResultadoRegla[] {
  * hombres.
  *
  * La norma condiciona la regla a que los tres bloques se conformen **con los
- * quince distritos del Estado**, así que solo corre en un tablero completo. En
- * los parciales la sustituye `mayoriaBloqueImpar`; ver `evaluarMR`.
+ * quince distritos del Estado**, así que solo corre en un tablero completo. Ahí
+ * es la única exigencia de género por bloque además de la paridad del 26.3: por
+ * criterio del Consejo General del 14 de diciembre de 2026, el 28.4 y el 28.5 no
+ * se le suman. En los parciales la sustituye `mayoriaBloqueImpar`; ver
+ * `evaluarMR`.
  */
 export function liderazgoBloque(ambito: Ambito): ResultadoRegla {
   const cabezas = posicionesCabezaDeBloque(ambito.distritos.length)
@@ -259,9 +262,16 @@ export function liderazgoBloque(ambito: Ambito): ResultadoRegla {
  * así que las dos reglas nunca se contradicen: un bloque impar con mayoría
  * femenina está exactamente en su máximo permitido.
  *
- * A diferencia del liderazgo de bloque (28.1), esta regla no está condicionada a
- * los quince distritos y corre en todos los tableros. En el completo se acumulan
- * las dos.
+ * Corre en todos los tableros con bloques **salvo el de quince**, donde la
+ * releva el liderazgo de bloque (28.1). Es criterio del Consejo General del 14
+ * de diciembre de 2026: los dos numerales cubren los escenarios parciales, y el
+ * 28.1 el de los quince distritos del Estado. El 28.4 sigue vivo en los
+ * tableros de 3 y de 9, que también forman tres bloques impares.
+ *
+ * Con la lectura de la ley el relevo no cambia ningún resultado: en quince, el
+ * piso de ocho del 23.1 repartido bajo el tope de tres del 26.3 deja por fuerza
+ * dos bloques con tres mujeres, que es lo que el 28.4 pedía. Solo se nota con el
+ * criterio de desarrollo `acotado`, que en quince admite siete en 3-2-2.
  */
 export function mayoriaBloqueImpar(
   ambito: Ambito,
@@ -760,9 +770,8 @@ export function evaluarMR(
       cuotaIndigena(ambito),
     ]
   }
-  // El 28.1 se condiciona a que los tres bloques se conformen con los quince
-  // distritos del Estado; el 28.4 y el 28.5 no, así que corren siempre. En el
-  // tablero completo se acumulan las dos exigencias.
+  // El 28.1 rige solo con los quince distritos del Estado, y ahí releva al 28.4
+  // y al 28.5, que rigen en los demás tamaños. Ver `mayoriaBloqueImpar`.
   const completo = ambito.distritos.length === TOTAL_DISTRITOS
   return [
     // El convenio de una alianza responde por su propio 50%; el tablero de un
@@ -770,8 +779,7 @@ export function evaluarMR(
     // quince distritos y saldría dos veces.
     ...(ambito.paridadPropia ? [paridadGeneral(ambito, criterios)] : []),
     ...paridadBloques(ambito),
-    mayoriaBloqueImpar(ambito, criterios),
-    ...(completo ? [liderazgoBloque(ambito)] : []),
+    completo ? liderazgoBloque(ambito) : mayoriaBloqueImpar(ambito, criterios),
     blindajeBaja(ambito, criterios),
     cuotaJoven(ambito),
     cuotaIndigena(ambito),
