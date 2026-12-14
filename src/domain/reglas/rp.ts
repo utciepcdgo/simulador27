@@ -24,16 +24,24 @@ export const POSICIONES_CON_ACCION_AFIRMATIVA = 3
 /**
  * Una Lista "A" con el contexto de MR que la condiciona.
  *
- * La lista se construye por partido, no por alianza: el encabezado compensatorio
- * mira el desempeño de MR de *ese* partido. En coalición son los distritos que
- * sigló; compitiendo solo, los quince.
+ * La lista se construye por partido, no por alianza. El encabezado compensatorio
+ * mira la mayoría relativa que le cuenta a ese partido para la paridad:
+ * compitiendo solo, los quince; en coalición parcial o candidatura común, su
+ * registro consolidado; en coalición total, la coalición completa, porque ahí la
+ * paridad no se mide por partido (artículo 20.2.I) y el siglado es un acuerdo
+ * interno.
  */
 export interface AmbitoRP {
   partido: IdPartido
   etiqueta: string
   posiciones: readonly (TokenFormula | null)[]
-  /** Consolidado de MR del partido: lo que registra dentro y fuera del convenio. */
+  /**
+   * La mayoría relativa que decide el encabezado: el consolidado del partido, o
+   * el convenio entero en coalición total.
+   */
   distritosMR: readonly DistritoEvaluado[]
+  /** De quién es esa mayoría relativa, como se lee en el dictamen. */
+  titularMR: string
   /**
    * Si el partido tiene derecho a esta lista. Se mide sobre su huella de
    * participación, no sobre el consolidado: ver `accesoRP`.
@@ -51,11 +59,13 @@ export function ambitosRP(
   const consolidados = new Map(
     ambitos.filter((a) => a.tipo === 'consolidado').map((a) => [a.partido, a.distritos]),
   )
+  const total = ambitos.find((a) => a.coalicionTotal)
   return estado.listasRP.map((lista) => ({
     partido: lista.partido,
-    etiqueta: `${siglasDe(lista.partido)} · Lista "A"`,
+    etiqueta: `${siglasDe(lista.partido)}: Lista "A"`,
     posiciones: lista.posiciones,
-    distritosMR: consolidados.get(lista.partido) ?? [],
+    distritosMR: total ? total.distritos : (consolidados.get(lista.partido) ?? []),
+    titularMR: total ? `la ${total.etiqueta}` : nombreDe(lista.partido),
     acceso: accesoRP(ambitos, lista.partido),
   }))
 }
@@ -210,15 +220,15 @@ export function encabezadoCompensatorioRP(ambito: AmbitoRP): ResultadoRegla {
       cumple: false,
       gravedad: 'por-completar',
       mensaje: exigido
-        ? `La posición 1 está vacía. Debe encabezarla ${exigido === 'Mujer' ? 'una mujer' : 'un hombre'}, el género subrepresentado en la mayoría relativa de ${nombreDe(ambito.partido)}.`
-        : 'La posición 1 está vacía. La mayoría relativa de este partido está en equivalencia entre géneros. Cualquier género puede encabezar la lista.',
+        ? `La posición 1 está vacía. Debe encabezarla ${exigido === 'Mujer' ? 'una mujer' : 'un hombre'}, el género subrepresentado en la mayoría relativa de ${ambito.titularMR}.`
+        : `La posición 1 está vacía. La mayoría relativa de ${ambito.titularMR} está en equivalencia entre géneros. Cualquier género puede encabezar la lista.`,
     }
   }
   if (!exigido) {
     return {
       ...base,
       cumple: true,
-      mensaje: `La mayoría relativa de ${nombreDe(ambito.partido)} está en equivalencia entre géneros. El encabezado de la lista es de libre determinación.`,
+      mensaje: `La mayoría relativa de ${ambito.titularMR} está en equivalencia entre géneros. El encabezado de la lista es de libre determinación.`,
     }
   }
   const genero = generoDe(encabeza)
@@ -228,8 +238,8 @@ export function encabezadoCompensatorioRP(ambito: AmbitoRP): ResultadoRegla {
     cumple,
     gravedad: cumple ? undefined : mrCompleto ? 'sustitucion' : 'por-completar',
     mensaje: cumple
-      ? `La lista la encabeza ${exigido === 'Mujer' ? 'una mujer' : 'un hombre'}, género subrepresentado en la mayoría relativa de ${nombreDe(ambito.partido)}.`
-      : `La lista la encabeza ${genero === 'Mujer' ? 'una mujer' : 'un hombre'}. El género subrepresentado en la mayoría relativa de ${nombreDe(ambito.partido)} es ${exigido === 'Mujer' ? 'el femenino' : 'el masculino'}.${mrCompleto ? '' : ' Quedan distritos de mayoría relativa por asignar.'}`,
+      ? `La lista la encabeza ${exigido === 'Mujer' ? 'una mujer' : 'un hombre'}, género subrepresentado en la mayoría relativa de ${ambito.titularMR}.`
+      : `La lista la encabeza ${genero === 'Mujer' ? 'una mujer' : 'un hombre'}. El género subrepresentado en la mayoría relativa de ${ambito.titularMR} es ${exigido === 'Mujer' ? 'el femenino' : 'el masculino'}.${mrCompleto ? '' : ' Quedan distritos de mayoría relativa por asignar.'}`,
   }
 }
 

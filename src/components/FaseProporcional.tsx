@@ -61,7 +61,7 @@ function Casilla({
               onQuitar={() => devolverABandeja(asignada.id)}
             />
           ) : (
-            <p className="text-muted-foreground py-1 text-center text-sm">Suelta una fórmula</p>
+            <p className="text-muted-foreground py-1 text-center text-sm">Suelte una fórmula aquí</p>
           )}
         </div>
       ) : (
@@ -108,8 +108,8 @@ export function FaseProporcional({ arrastre }: { arrastre: boolean }) {
   const listasRP = useSimulador((s) => s.listasRP)
   const distritos = useSimulador((s) => s.distritos)
 
-  // El encabezado compensatorio mira el consolidado de MR del partido —dentro y
-  // fuera del convenio—, que es el mismo que evalúa el motor.
+  // El encabezado compensatorio mira la misma mayoría relativa que evalúa el
+  // motor: el consolidado del partido, o la coalición entera si es total.
   const estado = estadoDe({ postulante, distritos, listasRP })
   const ambitos = estado ? ambitosRP(estado) : []
 
@@ -132,7 +132,7 @@ export function FaseProporcional({ arrastre }: { arrastre: boolean }) {
             <CardHeader>
               <CardTitle className="text-base">
                 <EmblemasDe partidos={[lista.partido]} tamano="sm" />
-                {siglasDe(lista.partido)} · Lista &ldquo;A&rdquo;
+                {siglasDe(lista.partido)}: Lista &ldquo;A&rdquo;
               </CardTitle>
               <CardDescription>
                 {sinDerecho ? (

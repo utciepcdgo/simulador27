@@ -30,7 +30,7 @@ function Umbral() {
 }
 
 /**
- * Una celda por candidatura del registro, ordenadas mujeres · hombres · vacías,
+ * Una celda por candidatura del registro, ordenadas mujeres, hombres y vacías,
  * con el mínimo marcado.
  *
  * Celdas discretas y no una barra de proporción porque los distritos se cuentan,
@@ -48,9 +48,8 @@ function TiraParidad({ fila }: { fila: ParidadDeAmbito }) {
   // Una marca en el mínimo y otra en el máximo: las mujeres van primero, así que
   // el margen se cumple cuando la última celda fucsia cae entre las dos. Sin
   // techo —o con techo igual al mínimo— basta una.
-  const cortes = new Set<number>()
-  if (fila.minimo !== null) cortes.add(fila.minimo)
-  if (fila.maximo !== null && fila.maximo < celdas.length) cortes.add(fila.maximo)
+  const cortes = new Set<number>([fila.minimo])
+  if (fila.maximo < celdas.length) cortes.add(fila.maximo)
 
   return (
     <div className="space-y-1.5">
@@ -61,10 +60,7 @@ function TiraParidad({ fila }: { fila: ParidadDeAmbito }) {
           <span className="font-medium">{fila.siglas}</span>
         )}
         <span className="text-muted-foreground tabular-nums">
-          Encabezadas por mujeres: {fila.mujeres} de {fila.total}
-          {/* En coalición total el integrante no tiene margen propio: el
-              artículo 20.2 lo verifica sobre el conjunto. */}
-          {fila.rotulo === null ? ' · sin margen propio' : ` · ${fila.rotulo}`}
+          Encabezadas por mujeres: {fila.mujeres} de {fila.total}. Margen: {fila.rotulo}
         </span>
       </div>
       {celdas.length === 0 ? (
@@ -75,7 +71,7 @@ function TiraParidad({ fila }: { fila: ParidadDeAmbito }) {
         <div
           className="flex h-3 items-stretch gap-0.5"
           role="img"
-          aria-label={`${fila.siglas}: ${fila.mujeres} fórmulas encabezadas por mujeres, ${fila.hombres} por hombres, ${fila.sinAsignar} sin asignar.${fila.rotulo === null ? ' Sin margen propio.' : ` Margen: ${fila.rotulo}.`}`}
+          aria-label={`${fila.siglas}: ${fila.mujeres} fórmulas encabezadas por mujeres, ${fila.hombres} por hombres, ${fila.sinAsignar} sin asignar. Margen: ${fila.rotulo}.`}
         >
           {celdas.map((celda, i) => (
             <Fragment key={i}>
@@ -83,7 +79,7 @@ function TiraParidad({ fila }: { fila: ParidadDeAmbito }) {
               <div className={cn('flex-1 rounded-[2px]', COLOR_CELDA[celda])} />
             </Fragment>
           ))}
-          {fila.minimo !== null && fila.minimo >= celdas.length && <Umbral />}
+          {fila.minimo >= celdas.length && <Umbral />}
         </div>
       )}
     </div>
@@ -139,7 +135,7 @@ function TablaGrupos({
       <h4 className="text-muted-foreground flex items-baseline justify-between gap-2 text-xs font-medium tracking-wide uppercase">
         {rotulo}
         <span className="tabular-nums normal-case">
-          {plural(recuento.formulas, 'fórmula', 'fórmulas')} ·{' '}
+          {plural(recuento.formulas, 'fórmula', 'fórmulas')},{' '}
           {plural(recuento.candidaturas, 'candidatura', 'candidaturas')}
         </span>
       </h4>
@@ -203,9 +199,9 @@ function PorGenero({ recuento, principio }: { recuento: Recuento; principio: str
     <span className="block">
       Candidaturas de {principio}:{' '}
       <span className="text-foreground tabular-nums">{recuento.personas.Mujer}</span>{' '}
-      {concuerda(recuento.personas.Mujer, 'mujer', 'mujeres')} ·{' '}
+      {concuerda(recuento.personas.Mujer, 'mujer', 'mujeres')},{' '}
       <span className="text-foreground tabular-nums">{recuento.personas.Hombre}</span>{' '}
-      {concuerda(recuento.personas.Hombre, 'hombre', 'hombres')} ·{' '}
+      {concuerda(recuento.personas.Hombre, 'hombre', 'hombres')} y{' '}
       <span className="text-foreground tabular-nums">{recuento.personas['No Binario']}</span>{' '}
       {concuerda(recuento.personas['No Binario'], 'persona no binaria', 'personas no binarias')}
     </span>

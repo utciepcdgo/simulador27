@@ -98,20 +98,10 @@ export const INVENTARIO_REGLAS: readonly ReglaInventariada[] = [
     ambito: 'MR',
     exigencia: 'obligatoria',
     exige:
-      'Ningún género por encima de la mitad redondeada hacia arriba. Con quince distritos, 7 u 8 fórmulas encabezadas por mujeres.',
+      'Al menos la mitad redondeada hacia arriba de fórmulas encabezadas por mujeres, sin techo. Con quince distritos, 8 o más.',
     universo:
-      'El convenio de una alianza, y el registro consolidado de cada partido. En coalición, lo que sigla más lo que postula por su cuenta; en candidatura común, todas las candidaturas comunes más lo que postula por su cuenta.',
+      'El convenio de una alianza, y el registro consolidado de cada partido. En coalición parcial o flexible, lo que sigla más lo que postula por su cuenta; en candidatura común, todas las candidaturas comunes más lo que postula por su cuenta. En coalición total, solo el convenio: cuenta para todos los integrantes y no se mide por partido.',
     fundamento: FUNDAMENTOS.paridadGeneral,
-  },
-  {
-    regla: 'Paridad global del partido',
-    ambito: 'MR',
-    exigencia: 'condicionada',
-    exige:
-      'Nada: es la exención. En coalición total la paridad se verifica exclusivamente sobre el conjunto, y los integrantes distribuyen los géneros libremente en lo que siglan.',
-    universo: 'Cada integrante de una coalición total.',
-    fundamento: FUNDAMENTOS.paridadGeneral,
-    nota: 'Aparece en el dictamen para explicar por qué a ese partido no se le mide, en vez de que su sección desaparezca sin más.',
   },
   {
     regla: 'Paridad del bloque',
@@ -163,7 +153,7 @@ export const INVENTARIO_REGLAS: readonly ReglaInventariada[] = [
     exige:
       'Al menos una fórmula en la que tanto la persona propietaria como la suplente cuenten hasta con treinta años cumplidos al día de la elección.',
     universo:
-      'Toda la alianza dentro del convenio. En los distritos que cada partido postula en lo individual, en proporción y «en lo que resulte aplicable».',
+      'Una fórmula dentro del convenio cumple por todos los integrantes. Si el convenio no la lleva, cada integrante debe postular una en sus distritos fuera del convenio.',
     fundamento: FUNDAMENTOS.cuotaJoven,
   },
   {

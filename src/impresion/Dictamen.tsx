@@ -35,9 +35,8 @@ function genero(perfil: TokenFormula['propietario']): string {
   return ABREVIATURA[perfil.genero]
 }
 
-/** El margen de paridad en una celda angosta: «7 a 8», «7», «8 o más» o «—». */
+/** El margen de paridad en una celda angosta: «7 a 8», «7» u «8 o más». */
 function margenCorto({ minimo, maximo, total }: ParidadDeAmbito): string {
-  if (minimo === null || maximo === null) return '—'
   if (minimo === maximo) return `${minimo}`
   if (maximo >= total) return `${minimo} o más`
   return `${minimo} a ${maximo}`
@@ -206,10 +205,10 @@ function Tablero({
 
   // Tres casos, no dos: quien compite solo no suma con nadie.
   const procedencia = tablero.fuera
-    ? 'orden de rentabilidad propio del partido, con su porcentaje individual de la elección 2023-2024'
+    ? 'Orden de rentabilidad propio del partido, con su porcentaje individual de la elección 2023-2024'
     : enAlianza
-      ? 'orden de rentabilidad de la postulación conjunta, con la suma de los porcentajes de sus integrantes'
-      : 'orden de rentabilidad del Partido Político, con su porcentaje de la elección 2023-2024'
+      ? 'Orden de rentabilidad de la postulación conjunta, con la suma de los porcentajes de sus integrantes'
+      : 'Orden de rentabilidad del Partido Político, con su porcentaje de la elección 2023-2024'
 
   return (
     <View style={estilos.seccion} break={false}>
@@ -218,13 +217,13 @@ function Tablero({
         <Text>{tablero.partido}</Text>
       </View>
       <Text style={estilos.nota}>
-        {total === 1 ? '1 distrito' : `${total} distritos`} · {procedencia}
+        {total === 1 ? '1 distrito' : `${total} distritos`}. {procedencia}
       </Text>
 
       {tablero.bloques.map(({ bloque, distritos }) => (
         <View key={bloque ?? 'sin-bloques'} wrap={false}>
           <Text style={estilos.subrubro}>
-            {bloque === null ? 'Sin bloques de competitividad' : `Bloque ${bloque}`} ·{' '}
+            {bloque === null ? 'Sin bloques de competitividad' : `Bloque ${bloque}`}:{' '}
             {distritos.length === 1 ? '1 distrito' : `${distritos.length} distritos`}
           </Text>
           {distritos.length === 0 ? (
@@ -279,7 +278,7 @@ function Tablero({
                       {formula ? genero(formula.suplente) : '—'}
                     </Text>
                     <Text style={[COL.acredita, cuotas.length ? {} : estilos.tenue]}>
-                      {cuotas.length ? cuotas.join(' · ') : 'Sin medida compensatoria'}
+                      {cuotas.length ? cuotas.join(', ') : 'Sin medida compensatoria'}
                     </Text>
                   </View>
                 )
@@ -301,7 +300,7 @@ function Tablero({
         <>
           <Text style={estilos.subrubro}>No se postula en {tablero.retirados.length} distrito(s)</Text>
           <Text style={estilos.nota}>
-            {tablero.retirados.map((d) => `${d.numero_romano} ${d.cabecera}`).join(' · ')}. Los
+            {tablero.retirados.map((d) => `${d.numero_romano} ${d.cabecera}`).join(', ')}. Los
             bloques de competitividad se integran con los distritos en los que sí se postula
             (artículo 27, numeral 1 de los Lineamientos).
           </Text>
@@ -346,7 +345,7 @@ function Lista({
               {formula ? genero(formula.suplente) : '—'}
             </Text>
             <Text style={[{ flex: 1 }, cuotas.length ? {} : estilos.tenue]}>
-              {cuotas.length ? cuotas.join(' · ') : 'Sin medida compensatoria'}
+              {cuotas.length ? cuotas.join(', ') : 'Sin medida compensatoria'}
             </Text>
           </View>
         )
@@ -501,9 +500,9 @@ export function Dictamen({ dossier, recursos }: { dossier: Dossier; recursos: Re
           ))}
           <Text style={estilos.nota}>
             Margen: fórmulas encabezadas por mujeres que admite el artículo 23, numeral 1.
-            Ningún género supera la mitad redondeada hacia arriba. Un «—» señala el ámbito que
-            no responde por su paridad propia: la verifica el conjunto de la coalición (artículo
-            20, numeral 2).
+            Ningún género supera la mitad redondeada hacia arriba. En coalición total la paridad
+            se mide solo sobre el convenio y cuenta para todos los integrantes (artículo 20,
+            numeral 2).
           </Text>
 
           <Text style={estilos.subrubro}>Quién encabeza las fórmulas</Text>

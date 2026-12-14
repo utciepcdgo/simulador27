@@ -60,7 +60,7 @@ export function CreadorFormulas() {
       <p className="text-muted-foreground text-sm">
         {cuotas.length > 0 ? (
           <>
-            Acreditará: <span className="text-foreground font-medium">{cuotas.join(' · ')}</span>
+            Acreditará: <span className="text-foreground font-medium">{cuotas.join(', ')}</span>
           </>
         ) : esViaOrdinaria(previa) ? (
           <>

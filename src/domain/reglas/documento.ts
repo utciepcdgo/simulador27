@@ -36,11 +36,11 @@ const LECTURAS: Record<keyof Criterios, { articulo: string; opciones: Record<str
     },
   },
   margenParidad: {
-    articulo: 'Artículos 20.2, 20.3 y 23.1; 184, inciso e), fracción I de la LIPEED',
+    articulo: 'Artículos 20.2, 20.3 y 23.1',
     opciones: {
-      acotado:
-        'Ningún género supera la mitad redondeada hacia arriba: con quince distritos, 7 u 8 de cada uno. Criterio del Consejo General.',
       pisoMujeres: 'Al menos la mitad redondeada hacia arriba son mujeres, sin techo.',
+      acotado:
+        'Ningún género supera la mitad redondeada hacia arriba: con quince distritos, 7 u 8 de cada uno. Se apoya en el artículo 184, inciso e), fracción I de la LIPEED.',
     },
   },
   aritmeticaImposible: {
@@ -123,7 +123,8 @@ medir por separado y que **no se acumulan entre sí** (artículo 28.8):
   individual de cada partido que postula fuera de él. Cada uno renumera sus distritos desde 1 y
   los reparte de nuevo en tres bloques.
 - **Registro consolidado** — todo lo que un partido postula, dentro y fuera del convenio. Es
-  donde se mide su cincuenta por ciento.
+  donde se mide su cincuenta por ciento. En coalición total no existe: la paridad se mide solo
+  sobre el convenio y cuenta para todos los integrantes (artículo 20.2.I).
 - **Lista «A»** — las cinco posiciones de representación proporcional de cada partido.
 
 ## Medidas compensatorias: qué obliga y qué no

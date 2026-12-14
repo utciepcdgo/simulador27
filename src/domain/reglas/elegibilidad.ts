@@ -88,7 +88,7 @@ export function admiteEnConvenio(
   return {
     regla: `Suscripción del convenio de ${figura}`,
     ambito: 'MR',
-    alcance: `${modalidad} · ${siglasDe(partido)}`,
+    alcance: `${modalidad}: ${siglasDe(partido)}`,
     cumple: false,
     gravedad: 'sustitucion',
     mensaje: `${nombreDe(partido)} es un partido político nacional de nuevo registro, así que no puede suscribir convenio de ${figura}.`,

@@ -43,9 +43,9 @@ import { formulasEnDistrito } from './domain/reglas'
 import type { Postulante } from './domain/types'
 
 const FASES = [
-  { valor: 'convenio', etiqueta: '1 · Convenio', corto: 'Convenio' },
-  { valor: 'mayoria', etiqueta: '2 · Mayoría relativa', corto: 'Mayoría relativa' },
-  { valor: 'proporcional', etiqueta: '3 · Lista "A"', corto: 'Lista "A"' },
+  { valor: 'convenio', etiqueta: '1. Convenio', corto: 'Convenio' },
+  { valor: 'mayoria', etiqueta: '2. Mayoría relativa', corto: 'Mayoría relativa' },
+  { valor: 'proporcional', etiqueta: '3. Lista "A"', corto: 'Lista "A"' },
 ] as const
 
 /**
@@ -59,9 +59,6 @@ function InsigniaPostulante({ postulante }: { postulante: Postulante }) {
   return (
     <Badge variant="outline" className="h-auto gap-1.5 py-1 pl-1.5">
       {postulante.modalidad}
-      <span aria-hidden className="text-muted-foreground">
-        ·
-      </span>
       {postulante.integrantes.map((partido) => (
         <EtiquetaPartido key={partido} partido={partido} tamano="lg" />
       ))}

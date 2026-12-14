@@ -6,7 +6,7 @@ import {
   TOTAL_DISTRITOS,
 } from '../catalogo/rentabilidad'
 import { esMujer } from '../genero'
-import { plural } from '../texto'
+import { concuerda, plural } from '../texto'
 import type { IdPartido, ResultadoRegla } from '../types'
 import { alcanzaProhibicion, type Ambito } from './base'
 import { CRITERIOS_LEY, type Criterios } from './criterios'
@@ -49,16 +49,16 @@ function ubicacionProhibida(cuantas: number): string {
 }
 
 /**
- * Paridad general: ningún género por encima de la mitad redondeada hacia arriba.
- * Con quince distritos, 7 u 8 fórmulas encabezadas por mujeres. Ver
- * `Criterios.margenParidad`, que guarda también la lectura anterior: al menos la
- * mitad de mujeres, sin techo.
+ * Paridad general: al menos la mitad redondeada hacia arriba de fórmulas
+ * encabezadas por mujeres, sin techo (artículo 23.1). Con quince distritos, 8 o
+ * más. Ver `Criterios.margenParidad`, que guarda también la lectura del 7 u 8.
  *
  * Se mide sobre el ámbito consolidado —lo que el partido registra dentro y fuera
  * del convenio, unificado—, que es lo que exige el artículo 20 de los
- * Lineamientos. En coalición, un partido que sigló 8 distritos y compite solo en
- * 7 responde por los 15 juntos. En candidatura común carga el convenio entero, no
- * solo lo que sigla; ver `Ambito.candidaturaComun`.
+ * Lineamientos. En coalición parcial, un partido que sigló 8 distritos y compite
+ * solo en 7 responde por los 15 juntos. En candidatura común carga el convenio
+ * entero, no solo lo que sigla; ver `Ambito.candidaturaComun`. En coalición
+ * total se mide solo sobre el convenio; ver `Ambito.coalicionTotal`.
  */
 export function paridadGeneral(
   ambito: Ambito,
@@ -117,6 +117,11 @@ export function paridadGeneral(
         : `Cuenta las candidaturas comunes y ${plural(comun.propias, 'distrito', 'distritos')} que ${siglas} postula por su cuenta.`
     mensaje = `${composicion} ${mensaje}`
   }
+  // En coalición total este es el único 50% que se mide. Se dice aquí una vez,
+  // porque no hay sección por partido que lo repita.
+  if (ambito.coalicionTotal) {
+    mensaje = `${mensaje} En coalición total esta paridad cuenta para todos los integrantes.`
+  }
   return {
     regla: 'Paridad general de MR',
     ambito: 'MR',
@@ -129,28 +134,6 @@ export function paridadGeneral(
     // bastar con asignar y hay que reemplazar.
     gravedad: cumple ? undefined : reparableLlenando ? 'por-completar' : 'sustitucion',
     mensaje,
-    fundamento_legal: FUNDAMENTOS.paridadGeneral,
-  }
-}
-
-/**
- * Por qué un integrante de coalición total no responde por su propia paridad.
- *
- * Se emite en lugar de `paridadGeneral` y nunca incumple. Podría no emitirse
- * nada, pero entonces la sección del partido desaparecería del dictamen sin
- * explicación, y la regla del artículo 20.2 es lo bastante contraintuitiva como
- * para que valga la pena decirla en voz alta: el mismo partido, compitiendo
- * solo, sí tendría que llevar siete u ocho de quince.
- */
-function exencionParidadPropia(ambito: Ambito): ResultadoRegla {
-  const { mujeres, hombres, total } = conteoGenero(ambito.distritos)
-  const siglas = ambito.partido !== null ? siglasDe(ambito.partido) : 'El partido'
-  return {
-    regla: 'Paridad global del partido',
-    ambito: 'MR',
-    alcance: ambito.etiqueta,
-    cumple: true,
-    mensaje: `En coalición total la paridad se verifica exclusivamente sobre el conjunto de la coalición, así que ${siglas} distribuye libremente los géneros en los ${total} distritos que sigla: hoy lleva ${mujeres} ${mujeres === 1 ? 'encabezada' : 'encabezadas'} por mujeres y ${hombres} por ${hombres === 1 ? 'hombre' : 'hombres'}.`,
     fundamento_legal: FUNDAMENTOS.paridadGeneral,
   }
 }
@@ -245,7 +228,7 @@ export function liderazgoBloque(ambito: Ambito): ResultadoRegla {
   } else if (vacias.length > 0) {
     mensaje = `Ninguna cabeza de bloque lleva todavía fórmula encabezada por mujer; quedan ${vacias.length} por asignar.`
   } else {
-    mensaje = `Las tres cabezas de bloque —${nombrar(cabezas)}— llevan fórmulas encabezadas por hombres. Basta cambiar una: no importa cuántas mujeres haya en el resto del bloque.`
+    mensaje = `Las tres cabezas de bloque (${nombrar(cabezas)}) llevan fórmulas encabezadas por hombres. Basta cambiar una. Las mujeres del resto del bloque no cuentan para esta regla.`
   }
   return {
     regla: REGLA_CABEZA_DE_BLOQUE,
@@ -390,30 +373,42 @@ export function blindajeBaja(
 }
 
 /**
- * Cuántas fórmulas de personas jóvenes exige un tablero.
+ * Cuántas fórmulas de personas jóvenes exige un tablero: una o ninguna.
  *
- * **En el convenio, una.** El artículo 53.1 enlista a las coaliciones y
- * candidaturas comunes como sujetos obligados, no solo a los partidos, así que
- * la alianza cumple *como entidad*: una sola fórmula joven libera a todos sus
- * integrantes en ese tablero. Es el contraste deliberado con el artículo 54, que
- * para la Lista "A" exige a los partidos «de manera individual».
+ * **Partido solo: una**, en su tablero (artículo 54.1).
  *
- * **Fuera del convenio, la proporción.** El artículo 27.1.V pide cumplir la medida
- * «en proporción al número de distritos que integre cada bloque, y en lo que
- * resulte aplicable». Una fórmula por cada quince distritos, redondeada: el
- * umbral cae en ocho, más de la mitad. Por debajo de eso la cuota es
- * matemáticamente inaplicable, que es a lo que apunta la última frase.
+ * **Alianza.** El artículo 54.2 tiene la medida por cumplida para **todos** los
+ * integrantes si la fórmula va dentro del convenio. Si no va, cada integrante
+ * debe postularla en sus registros fuera del convenio. De ahí:
  *
- * Sin esta segunda mitad, un partido metería cuatro distritos en un convenio
- * flexible con una fórmula joven y quedaría liberado de los once que postula
- * solo. Con ella, esos once le exigen la suya.
+ * - El **convenio** exige una solo si algún integrante no tiene registros fuera,
+ *   porque ese integrante no tiene otro sitio donde cumplir. En coalición total
+ *   ninguno los tiene, así que siempre la exige.
+ * - Cada **tablero individual** exige una solo si el convenio no la lleva.
+ *
+ * Fuera del convenio es una fórmula, sin la proporción del artículo 27.1.V: el
+ * 54.2 manda a cada integrante cumplir «dicha postulación», que es la del 54.1.
+ * Ver el punto 4 de `docs/pendientes-juridicos.md`.
  */
 export function minimoJovenes(ambito: Ambito): number {
-  if (!ambito.fuera) return 1
-  return Math.round(ambito.distritos.length / TOTAL_DISTRITOS)
+  const joven = ambito.joven
+  if (!joven) return 1
+  if (joven.lugar === 'fuera') return joven.cubiertaPorConvenio ? 0 : 1
+  return joven.sinRegistrosFuera.length > 0 ? 1 : 0
 }
 
-/** Cuota joven: fórmulas con ambos integrantes de hasta 30 años. */
+/** `PAN`, `PAN y PRI`, `PAN, PRI y PVEM`. */
+function enumerar(partidos: readonly IdPartido[]): string {
+  const siglas = partidos.map(siglasDe)
+  return siglas.length === 1
+    ? siglas[0]
+    : `${siglas.slice(0, -1).join(', ')} y ${siglas[siglas.length - 1]}`
+}
+
+/**
+ * Cuota joven: fórmulas con ambos integrantes de hasta 30 años. Ver
+ * `minimoJovenes` para quién la debe y dónde.
+ */
 export function cuotaJoven(ambito: Ambito): ResultadoRegla {
   const minimo = minimoJovenes(ambito)
   const jovenes = ambito.distritos.filter(
@@ -428,11 +423,29 @@ export function cuotaJoven(ambito: Ambito): ResultadoRegla {
     implicados: jovenes.map((d) => d.id_distrito),
   }
 
+  const joven = ambito.joven
+
+  if (joven?.lugar === 'fuera' && joven.cubiertaPorConvenio) {
+    return {
+      ...base,
+      cumple: true,
+      mensaje:
+        'Cumplida por la fórmula integrada por personas jóvenes del convenio, que cuenta para todos los integrantes.',
+    }
+  }
+  if (joven?.lugar === 'convenio' && jovenes.length > 0) {
+    return {
+      ...base,
+      cumple: true,
+      mensaje: `${plural(jovenes.length, 'fórmula integrada', 'fórmulas integradas')} por personas jóvenes en el convenio. Cuenta para todos los integrantes.`,
+    }
+  }
   if (minimo === 0) {
     return {
       ...base,
       cumple: true,
-      mensaje: `No aplicable: ${ambito.distritos.length} de 15 distritos no alcanzan la proporción de una fórmula, conforme al artículo 27, numeral 1, punto V.`,
+      mensaje:
+        'El convenio no lleva fórmula integrada por personas jóvenes. Cada integrante debe postularla en sus distritos fuera del convenio.',
     }
   }
 
@@ -441,7 +454,7 @@ export function cuotaJoven(ambito: Ambito): ResultadoRegla {
   const faltan = minimo - jovenes.length
   let mensaje: string
   if (cumple) {
-    mensaje = `${jovenes.length} fórmula(s) integrada(s) por personas jóvenes (mínimo ${minimo}).`
+    mensaje = `${plural(jovenes.length, 'fórmula integrada', 'fórmulas integradas')} por personas jóvenes (mínimo ${minimo}).`
   } else if (alcanzable) {
     mensaje =
       faltan === 1
@@ -450,8 +463,16 @@ export function cuotaJoven(ambito: Ambito): ResultadoRegla {
   } else {
     mensaje =
       sinAsignar === 0
-        ? `Hay ${jovenes.length} de ${minimo} fórmula(s) integrada(s) por personas jóvenes y ningún distrito sin asignar: es necesario sustituir candidaturas.`
-        : `Faltan ${faltan} y los ${sinAsignar} distrito(s) sin asignar no bastan: habrá que sustituir alguna de las fórmulas ya colocadas.`
+        ? `Hay ${jovenes.length} de ${minimo} ${concuerda(minimo, 'fórmula integrada', 'fórmulas integradas')} por personas jóvenes y ningún distrito sin asignar: es necesario sustituir candidaturas.`
+        : `Faltan ${faltan} y ${sinAsignar === 1 ? 'el distrito sin asignar no basta' : `los ${sinAsignar} distritos sin asignar no bastan`}: habrá que sustituir alguna de las fórmulas ya colocadas.`
+  }
+  // Dónde se puede cumplir, cuando el 54.2 abre o cierra una ruta.
+  if (!cumple && joven?.lugar === 'fuera' && ambito.partido !== null) {
+    mensaje = `${mensaje} El convenio no lleva ninguna, así que ${siglasDe(ambito.partido)} debe postularla en sus distritos fuera del convenio, o la alianza dentro del convenio.`
+  }
+  if (!cumple && joven?.lugar === 'convenio' && joven.hayRegistrosFuera) {
+    const n = joven.sinRegistrosFuera.length
+    mensaje = `${mensaje} ${enumerar(joven.sinRegistrosFuera)} no ${n === 1 ? 'postula' : 'postulan'} fuera del convenio y solo ${n === 1 ? 'puede' : 'pueden'} cumplirla aquí.`
   }
   return {
     ...base,
@@ -503,7 +524,7 @@ export function cuotaIndigena(ambito: Ambito): ResultadoRegla {
     mensaje:
       acreditadas.length > 0
         ? `Distrito ${romanos}: fórmula integrada por personas indígenas acreditada.${aviso}`
-        : `Distrito ${romanos}: es el de mayor población indígena y postular ahí una fórmula integrada por personas indígenas es optativo, no un requisito.${aviso}`,
+        : `Distrito ${romanos}: el de mayor población indígena. Postular ahí una fórmula integrada por personas indígenas es optativo.${aviso}`,
     implicados: conMedida.map((d) => d.id_distrito),
   }
 }
@@ -630,7 +651,7 @@ export function umbralRegistroRP(
   const base = {
     regla: 'Derecho a la asignación de RP',
     ambito: 'RP' as const,
-    alcance: `${siglas} · Lista "A"`,
+    alcance: `${siglas}: Lista "A"`,
     fundamento_legal: FUNDAMENTOS.umbralRegistroRP,
   }
 
@@ -647,7 +668,7 @@ export function umbralRegistroRP(
       cumple,
       gravedad: cumple ? undefined : 'sustitucion',
       mensaje: cumple
-        ? `${nombrePartido} ${alcance}: su postulación de mayoría relativa es válida, pero no tiene derecho a Lista "A". Postular en once o más distritos no es un requisito de registro, sino la condición de ese acceso.`
+        ? `${nombrePartido} ${alcance}. Su postulación de mayoría relativa es válida. No tiene derecho a Lista "A".`
         : `${nombrePartido} tiene ${plural(formulasEnLista, 'fórmula', 'fórmulas')} en su Lista "A", pero ${alcance}. Se corrige ampliando la postulación de mayoría relativa o retirando esas fórmulas de la lista.`,
     }
   }
@@ -679,8 +700,9 @@ export function umbralRegistroRP(
  * partido con el suyo. La paridad general corre sobre el **consolidado** de cada
  * partido, que unifica lo que sigló y lo que postula por su cuenta.
  *
- * La cuota joven está en el tablero y no en el consolidado porque su sujeto
- * obligado es la coalición, no el partido: ver `minimoJovenes`.
+ * La cuota joven está en el tablero y no en el consolidado porque el artículo
+ * 54.2 la reparte por tableros: dentro del convenio cuenta para todos, y solo si
+ * ahí no va cada integrante la debe en lo suyo. Ver `minimoJovenes`.
  *
  * El umbral de RP no está aquí: no se mide sobre lo siglado sino sobre la huella
  * de participación del partido. Ver `umbralRegistroRP`.
@@ -713,11 +735,7 @@ export function evaluarMR(
   ambito: Ambito,
   criterios: Criterios = CRITERIOS_LEY,
 ): ResultadoRegla[] {
-  if (ambito.tipo === 'consolidado') {
-    return [
-      ambito.paridadPropia ? paridadGeneral(ambito, criterios) : exencionParidadPropia(ambito),
-    ]
-  }
+  if (ambito.tipo === 'consolidado') return [paridadGeneral(ambito, criterios)]
   if (ambito.distritos.length === 0) {
     return [
       {
@@ -733,8 +751,7 @@ export function evaluarMR(
   }
   // Sin bloques caen las cuatro reglas que cuelgan de la geometría del tablero.
   // No desaparecen en silencio: `exencionDeBloques` ocupa su sitio y explica por
-  // qué, que es la misma decisión que se tomó con la paridad de los integrantes
-  // de una coalición total.
+  // qué.
   if (!ambito.conBloques) {
     return [
       ...(ambito.paridadPropia ? [paridadGeneral(ambito, criterios)] : []),

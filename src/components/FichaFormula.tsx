@@ -71,7 +71,7 @@ export function FichaFormula({
       <InsigniaGenero perfil={formula.suplente} />
       {cuotas.length > 0 && (
         <span className="text-muted-foreground truncate text-xs leading-none">
-          {cuotas.join(' · ')}
+          {cuotas.join(', ')}
         </span>
       )}
       {ordinaria && (

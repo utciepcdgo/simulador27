@@ -109,7 +109,7 @@ function formulasColocadas(estado: EstadoSimulacion): { alcance: string; formula
         const formula = decision === 'sin-postular' ? null : decision
         if (formula) {
           colocadas.push({
-            alcance: `Distrito ${distrito.numero_romano} · ${siglasDe(Number(clave) as IdPartido)}`,
+            alcance: `Distrito ${distrito.numero_romano} (${siglasDe(Number(clave) as IdPartido)})`,
             formula,
           })
         }
@@ -121,7 +121,7 @@ function formulasColocadas(estado: EstadoSimulacion): { alcance: string; formula
     lista.posiciones.forEach((formula, i) => {
       if (formula) {
         colocadas.push({
-          alcance: `${siglasDe(lista.partido)} · Lista "A" posición ${i + 1}`,
+          alcance: `${siglasDe(lista.partido)}: Lista "A", posición ${i + 1}`,
           formula,
         })
       }

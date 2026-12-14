@@ -79,7 +79,7 @@ function resumen(sustituciones: number, porCompletar: number): string {
     partes.push(`${sustituciones} ${sustituciones === 1 ? 'requiere' : 'requieren'} sustitución`)
   }
   if (porCompletar > 0) partes.push(`${porCompletar} por completar`)
-  return partes.join(' · ')
+  return partes.join(', ')
 }
 
 function agrupar(resultados: readonly ResultadoRegla[]): [string, ResultadoRegla[]][] {
@@ -128,7 +128,7 @@ function Cabecera({
   return (
     <CollapsibleTrigger
       className="group hover:text-foreground focus-visible:ring-ring text-muted-foreground -mx-1 flex w-full items-center gap-1.5 rounded px-1 py-0.5 text-xs font-medium tracking-wide uppercase transition-colors outline-none focus-visible:ring-[3px]"
-      aria-label={`${alcance}: ${cumple ? 'cumple todo' : `${pendientes} sin cumplir`}`}
+      aria-label={`${alcance}, ${cumple ? 'cumple todo' : `${pendientes} sin cumplir`}`}
     >
       <EmblemasDe partidos={reglas[0]?.partidos ?? []} tamano="sm" />
       <span className="min-w-0 truncate">{alcance}</span>

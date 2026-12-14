@@ -150,7 +150,7 @@ supuesto **releva expresamente** al partido:
 | Figura | Convenio | Cada integrante |
 |---|---|---|
 | Partido solo | — | Sí, sobre sus quince (art. 23.1) |
-| **Coalición total** | Sí | **No** (art. 20.2) |
+| **Coalición total** | Sí, y cuenta para todos | **No existe** (art. 20.2.I) |
 | Coalición parcial o flexible | Sí | Sí, sobre lo que sigla más lo que postula por su cuenta (art. 20.2) |
 | Candidatura común | Sí | Sí, sobre **todo el convenio** más lo que postula por su cuenta (art. 20.3) |
 
@@ -164,21 +164,53 @@ solo corría `paridadGeneral` sobre ámbitos consolidados, así que al eximir a 
 una coalición total nadie habría verificado el conjunto. Ahora el convenio de toda alianza lo
 mide, que es lo que el 20.2 y el 20.3 exigen en las cuatro figuras.
 
-### El margen de la paridad general: siete u ocho de quince
+### En coalición total no hay paridad por partido, ni a la vista
 
-**Criterio del Consejo General, diciembre de 2026.** Ningún género supera la mitad redondeada
-hacia arriba. Con quince distritos, 7 u 8 fórmulas encabezadas por mujeres, en los dos sentidos.
-Con un universo par, la mitad exacta. Hasta entonces el motor exigía al menos 8 mujeres y no
-ponía techo: 9 y 6, o 15 y 0, cumplían.
+**Corregido, diciembre de 2026.** Al relevar a los integrantes, el motor conservó un registro por
+partido con lo que cada uno siglaba. No se le exigía nada, pero se mostraba: una sección «PAN:
+paridad global» con el desglose del siglado en la revisión preliminar, una tira por partido en el
+Balance y una fila por partido en el PDF.
 
-| Universo | Antes | Ahora |
+Ese registro tenía además un efecto real. El encabezado de la Lista «A» (artículos 53.6 y 53.7)
+se calculaba con él. Con una coalición de 8 mujeres y 7 hombres en la que PAN siglaba 2 mujeres
+y 6 hombres y PRI 6 mujeres y 1 hombre, PAN debía encabezar con mujer y PRI con hombre.
+
+El 20.2.I verifica la paridad «exclusivamente» sobre el conjunto y deja el siglado a la libre
+distribución de los partidos. Cómo se repartan los géneros es un acuerdo interno de la coalición,
+ajeno al Instituto. Así que:
+
+- **No se proyecta registro por partido.** El convenio es el único ámbito con paridad, y su
+  mensaje dice que cuenta para todos los integrantes.
+- **El Balance y el PDF** muestran una sola tira y una sola fila, las del convenio.
+- **El encabezado de la Lista «A» de cada integrante** mira la mayoría relativa de la coalición
+  completa. En el ejemplo, los dos parten del 8 y 7 y encabezan con hombre.
+- **El umbral de once distritos para RP** no cambia: ya se medía sobre todo el convenio.
+
+**La coalición parcial o flexible no cambia.** El 20.2.II dice «las candidaturas de la Coalición
+que le correspondan», y el 20.2.I usa el mismo verbo para el siglado: cada integrante sigue
+sumando lo que sigla más lo que postula por su cuenta. Sumarle el convenio entero, como en
+candidatura común, es justo la lectura que el 20.2.II descarta.
+
+### El margen de la paridad general: al menos la mitad de mujeres
+
+**Revertido el 14 de diciembre de 2026, por indicación del área.** La paridad general se evalúa
+como dice el artículo 23.1: «por lo menos 50% de fórmulas del género femenino». Es la mitad
+redondeada hacia arriba, sin techo. Con quince distritos, 8 o más fórmulas encabezadas por
+mujeres; con nueve, 5 o más.
+
+Del 4 al 14 de diciembre el motor aplicó otra lectura, el «7 u 8»: ningún género por encima de la
+mitad redondeada hacia arriba, en los dos sentidos. Se retiró por apartarse de la letra de los
+Lineamientos, y se conserva como criterio de desarrollo: `margenParidad: 'acotado'`.
+
+| Universo | Ley (vigente) | Criterio del 7 u 8 (retirado) |
 |---|---|---|
 | 15 | 8 o más | 7 u 8 |
 | 14 | 7 o más | exactamente 7 |
 | 13 | 7 o más | 6 o 7 |
 | 11 | 6 o más | 5 o 6 |
+| 9 | 5 o más | 4 o 5 |
 
-**Fundamento.**
+**Lo que sostenía el criterio retirado**, conservado como registro:
 
 - **Artículo 23.1.** Pide «por lo menos 50% de fórmulas del género femenino y 50% del género
   masculino». Con un número impar los dos pisos no caben a la vez (8 + 8 = 16), así que la
@@ -189,17 +221,15 @@ ponía techo: 9 y 6, o 15 y 0, cumplían.
   operaba nunca: en el censo de composiciones válidas de diciembre de 2026, ninguna tenía
   mayoría de hombres.
 
-**Lo que choca con la letra** está en el [pendiente 8](pendientes-juridicos.md): el 20.2.1 y el
-20.3.2 dicen «al menos el 50% de mujeres».
+**Lo que chocaba con la letra** está en el [pendiente 8](pendientes-juridicos.md): el 20.2.1 y
+el 20.3.2 dicen «al menos el 50% de mujeres», y el 22.1 supone que se pueden postular más
+mujeres que el mínimo.
 
-**Con bloques el margen casi no se nota.** En un tablero con bloques, el tope del 26.3 y la
-mayoría del 28.4 y el 28.5 ya exigen, en todo tamaño impar, justo la mitad redondeada hacia
-arriba: con quince, 3 + 3 + 2 = 8. El techo no deja a ningún tablero sin solución, pero sí cierra
-los repartos con más mujeres —el 9 y 6 que los bloques admitían—. El 7 y 8 solo aparece donde
-no hay bloques —PESD, PV, PER, PAZ y SOMOS— y en los registros consolidados que suman un
-convenio y postulaciones propias. `holgura.test.ts` lo comprueba tamaño por tamaño.
-
-La lectura anterior se conserva como criterio de desarrollo: `margenParidad: 'pisoMujeres'`.
+**Dónde se nota la diferencia.** En un tablero con bloques, el tope del 26.3 y la mayoría del
+28.4 y el 28.5 ya exigen, en todo tamaño impar, justo la mitad redondeada hacia arriba: con
+quince, 3 + 3 + 2 = 8. Ahí las dos lecturas solo se distinguen en el techo. Donde sí cambian el
+mínimo es sin bloques —PESD, PV, PER, PAZ y SOMOS— y en los registros consolidados de una
+coalición parcial o flexible, que suman lo siglado y lo propio.
 
 ### En candidatura común el convenio no se reparte entre los partidos
 
@@ -373,7 +403,7 @@ cosas distintas:
 
 | | Qué contiene | Para qué sirve |
 |---|---|---|
-| **Candidaturas propias** | Lo que el partido **sigló** + lo que postula por su cuenta | Paridad general y cuota joven (art. 20.2) |
+| **Candidaturas propias** | Lo que el partido **sigló** + lo que postula por su cuenta | Paridad general en coalición parcial o flexible (art. 20.2.II) |
 | **Huella de participación** | **Todo** el convenio + lo que postula por su cuenta | Umbral de once distritos para RP (art. 75, numeral 1, fracción I) |
 
 Firmar un convenio es postular en **todos** los distritos que abarca, con independencia de a
@@ -455,19 +485,48 @@ El contraste entre dos artículos decide dónde vive cada cuota:
 
 | | Sujeto obligado | Ámbito donde se evalúa |
 |---|---|---|
-| **Joven en MR** (art. 53.1) | «partidos políticos, **coaliciones** o candidaturas comunes» | El tablero |
-| **Grupos en desventaja en Lista "A"** (art. 54) | «partidos políticos **de manera individual**» | La lista de cada partido |
+| **Joven en MR** (art. 54.1) | «partidos políticos, **coaliciones** o candidaturas comunes» | El tablero |
+| **Grupos en desventaja en Lista "A"** (art. 55.1) | «partidos políticos **de manera individual**» | La lista de cada partido |
 
-Al enlistar a las coaliciones como sujetos capaces de cumplir, el 53.1 permite que **una sola
-fórmula joven libere a todos los integrantes** dentro del convenio. Medirla sobre el consolidado
-de cada partido —como hacía el motor— exigía dos fórmulas a una coalición de dos, que es obligar
-a algo que la ley no pide.
+Al enlistar a las coaliciones como sujetos capaces de cumplir, el 54.1 permite que **una sola
+fórmula joven libere a todos los integrantes** dentro del convenio, y el 54.2 lo dice con todas
+sus letras. Medirla sobre el consolidado de cada partido —como hacía el motor— exigía dos
+fórmulas a una coalición de dos, que es obligar a algo que la ley no pide.
 
-El 54 dice lo contrario con todas sus letras, y por eso la cuota de inclusión de RP sigue
-evaluándose lista por lista. Los dos artículos se leen juntos: si el legislador hubiera querido
-lo mismo en ambos, no habría cambiado la enumeración del sujeto.
+El 55.1 dice lo contrario, y por eso la cuota de inclusión de RP sigue evaluándose lista por
+lista. Los dos artículos se leen juntos: si el legislador hubiera querido lo mismo en ambos, no
+habría cambiado la enumeración del sujeto.
+
+### El artículo 54.2 decide dónde se cumple la medida joven
+
+**Corregido, diciembre de 2026.** El motor evaluaba cada tablero por separado. El convenio
+siempre exigía una fórmula joven, y cada tablero individual exigía la suya por la proporción del
+27.1.V, aunque el convenio ya la llevara. Fallaba en los dos sentidos frente al 54.2:
+
+> **Artículo 54.2.** …la obligación prevista en el numeral anterior se tendrá por cumplida para
+> la totalidad de los partidos políticos integrantes si la fórmula de personas jóvenes es
+> postulada dentro de los distritos que comprenda el convenio respectivo. De no ser así, cada uno
+> de los partidos políticos coaligados o en Candidatura Común, deberá cumplir con dicha
+> postulación de manera individual en sus registros fuera del convenio.
+
+Ahora:
+
+| Situación | Convenio | Tablero individual de cada integrante |
+|---|---|---|
+| El convenio lleva fórmula joven | Cumple por todos | No debe nada |
+| No la lleva, y todos postulan fuera | No incumple: la obligación pasa a cada integrante | Debe una |
+| No la lleva, y algún integrante no postula fuera | Debe una: es el único sitio donde ese integrante puede cumplir | Debe una |
+| Coalición total | Debe una | — |
+
+**Sin proporción fuera del convenio.** El 54.2 manda cumplir «dicha postulación», que es la del
+54.1: cuando menos una fórmula, tenga el tablero los distritos que tenga. La graduación del
+27.1.V que el motor aplicaba antes ya no corre. Es la pregunta del
+[pendiente 4](pendientes-juridicos.md), resuelta en el sentido del 54.2 por indicación del área.
 
 ### La proporción del artículo 27, numeral 1, punto V
+
+**Superado** por la sección anterior: se conserva como registro de la lectura que el motor
+aplicó hasta diciembre de 2026.
 
 El convenio no cubre lo que cada partido postula por su cuenta. Ahí la medida vuelve, pero «en
 proporción al número de distritos que integre cada bloque, y **en lo que resulte aplicable**».
@@ -493,8 +552,8 @@ en lo que resulte aplicable» del 27.1.V es lo que sostiene el redondeo natural 
 si el Consejo optara por el `ceil()`, el cambio es una línea en `minimoJovenes`.
 
 **Asimetría deliberada.** El convenio exige una fórmula joven aunque abarque solo cuatro
-distritos: el 53.1 no habla de proporción, y la proporcionalidad del 27.1.V está escrita para los
-distritos que se postulan individualmente. **Conviene confirmarlo.**
+distritos: el 54.1 no habla de proporción, y la proporcionalidad del 27.1.V está escrita para los
+distritos que se postulan individualmente.
 
 ### Registro unificado
 
@@ -502,8 +561,10 @@ distritos que se postulan individualmente. **Conviene confirmarlo.**
 registra**, dentro y fuera del convenio. Un partido que sigló 8 distritos y compite solo en 7
 tiene un universo de 15 y debe llevar cuando menos 8 fórmulas encabezadas por mujeres.
 
-Ese ámbito consolidado es también el que mira el encabezado compensatorio de la Lista "A" y la
-cuota joven. El umbral de once distritos **no**: ese se mide sobre la huella de participación.
+Ese ámbito consolidado es también el que mira el encabezado compensatorio de la Lista "A",
+salvo en coalición total, donde no existe y el encabezado mira la coalición completa. La cuota
+joven no: se reparte por tableros conforme al 54.2. El umbral de once distritos tampoco: ese se
+mide sobre la huella de participación.
 
 ### Matriz de la paridad transversal
 
@@ -616,7 +677,7 @@ pruebas que corren las dos lecturas: `src/domain/reglas/criterios.ts`.
 | Criterio | Artículo | Lectura de la ley | Lectura alterna |
 |---|---|---|---|
 | `denominadorParidad` | 20.2 | `ambito` — todos los distritos del ámbito | `registradas` — solo las candidaturas colocadas |
-| `margenParidad` | 20.2, 20.3 y 23.1 | `acotado` — ningún género por encima de la mitad redondeada hacia arriba | `pisoMujeres` — al menos esa mitad son mujeres, sin techo |
+| `margenParidad` | 20.2, 20.3 y 23.1 | `pisoMujeres` — al menos la mitad redondeada hacia arriba son mujeres, sin techo | `acotado` — ningún género por encima de esa mitad (retirado el 14 de diciembre de 2026) |
 | `aritmeticaImposible` | 27.1.V, 28.2 y 28.5 | `reportar` — se reporta el incumplimiento | `inaplicable` — no resulta exigible |
 
 **`CRITERIOS_LEY` es lo que corre en producción**, sin interruptor. La capa que permite cambiarlos
@@ -637,8 +698,8 @@ dictamen circula como captura de pantalla, sin la configuración que lo produjo 
 ### Qué revela cada uno
 
 **El denominador.** El artículo 20.2 dice «sumando las candidaturas… más sus registros». Leído al
-pie de la letra, el universo son las candidaturas efectivamente colocadas, y el margen equivale a
-que ningún género supere al otro por más de una fórmula. El motor mide hoy sobre todos los distritos
+pie de la letra, el universo son las candidaturas efectivamente colocadas: la mitad de lo
+colocado, redondeada hacia arriba, deben ser mujeres. El motor mide hoy sobre todos los distritos
 del ámbito, que da un objetivo estable desde el primer movimiento pero infla el denominador de
 quien decide no contender en algunos distritos fuera del convenio — nada le obliga a postular en
 todos. **Creo que la lectura literal es la mejor y que el valor de origen debería cambiar**, pero

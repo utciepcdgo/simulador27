@@ -197,15 +197,17 @@ Frente a la regla de postulación parcial:
 
 **Lo que hace el motor hoy**
 
-En el tablero individual de cada partido aplica la proporción del 27.1.V, y tiene la medida por
-inaplicable cuando el ámbito es tan pequeño que no alcanza para una fórmula.
+Desde diciembre de 2026 sigue el 54.2, por indicación del área. Si el convenio lleva fórmula
+joven, ningún tablero individual debe nada. Si no la lleva, cada integrante debe una en sus
+distritos fuera del convenio, tenga los distritos que tenga: un partido con tres distritos fuera
+está obligado a colocar una de tres. La proporción del 27.1.V ya no corre. Ver
+[decisiones](decisiones.md#el-artículo-542-decide-dónde-se-cumple-la-medida-joven).
 
-**Qué cambiaría**
+**Lo que hacía antes**
 
-El 54.2 no admite esa graduación: si la fórmula joven no va dentro del convenio, **cada**
-integrante debe postular una en lo suyo, tenga los distritos que tenga. Un partido con tres
-distritos fuera del convenio pasaría de «no aplicable por proporción» a «obligado a colocar una
-de tres».
+En el tablero individual de cada partido aplicaba la proporción del 27.1.V, y tenía la medida
+por inaplicable cuando el ámbito era tan pequeño que no alcanzaba para una fórmula. Además la
+exigía aunque el convenio ya llevara una.
 
 **La pregunta.** ¿El 54.2 desplaza a la proporción del 27.1.V para esta medida en concreto, o el
 «en lo que resulte aplicable» sigue graduándolo en tableros pequeños?
@@ -379,15 +381,16 @@ ordenarlos?
 
 ## 8 · El margen de siete u ocho frente a la letra de los artículos 20 y 22
 
-**Riesgo: medio.** El simulador ya aplica el criterio del Consejo General; lo que queda abierto es
-cómo se concilia con el texto de sus propios Lineamientos.
+**Resuelto el 14 de diciembre de 2026.** El simulador vuelve a la letra del artículo 23.1: al
+menos la mitad redondeada hacia arriba de fórmulas encabezadas por mujeres, sin techo. El 7 u 8
+queda como criterio de desarrollo. Ver
+[decisiones.md](decisiones.md#el-margen-de-la-paridad-general-al-menos-la-mitad-de-mujeres).
 
-**De dónde sale**
+**De dónde salía**
 
-El Consejo General fijó que, con quince distritos, la paridad general admite 7 u 8 fórmulas de
-cada género, en los dos sentidos. Está en
-[decisiones.md](decisiones.md#el-margen-de-la-paridad-general-siete-u-ocho-de-quince) y en
-`margenParidad` de `criterios.ts`.
+El simulador aplicó del 4 al 14 de diciembre un margen de 7 u 8 fórmulas de cada género con
+quince distritos, en los dos sentidos. Está en `margenParidad` de `criterios.ts`, con el valor
+`acotado`.
 
 **Lo que dice el documento**
 
@@ -414,7 +417,8 @@ cada género, en los dos sentidos. Está en
 desplaza la letra del 20.2.1, el 20.3.2 y el 22.1? Si no lo dice, ¿conviene que lo diga antes del
 registro?
 
-**Respuesta:**
+**Respuesta:** El área indicó evaluar la paridad literalmente como dicen los Lineamientos: al
+menos el 50% de fórmulas de mujeres (artículo 23.1).
 
 ---
 

@@ -111,22 +111,21 @@ export interface ParidadDeAmbito {
   hombres: number
   sinAsignar: number
   total: number
-  /** `null` cuando el ámbito no responde por su propia paridad. */
-  minimo: number | null
-  /** Máximo de fórmulas encabezadas por mujeres; `null` igual que `minimo`. */
-  maximo: number | null
-  /** El margen como se lee en pantalla, el mismo del dictamen; `null` igual que `minimo`. */
-  rotulo: string | null
+  /** Mínimo de fórmulas encabezadas por mujeres. */
+  minimo: number
+  /** Máximo de fórmulas encabezadas por mujeres. */
+  maximo: number
+  /** El margen como se lee en pantalla, el mismo del dictamen. */
+  rotulo: string
 }
 
 export interface RecuentoPostulacion {
   mayoria: Recuento
   proporcional: Recuento
   /**
-   * Un renglón por ámbito que cuenta para la paridad: el convenio de la alianza
-   * y el registro consolidado de cada integrante. El mínimo va en `null` donde
-   * la norma no impone uno —el integrante de una coalición total—, para que la
-   * tira no dibuje un umbral que no existe.
+   * Un renglón por ámbito que responde por su propio 50%: el convenio de la
+   * alianza y el registro consolidado de cada integrante. En coalición total
+   * solo el convenio: ahí no hay registro por partido (artículo 20.2.I).
    */
   paridad: ParidadDeAmbito[]
 }
@@ -146,16 +145,13 @@ export function recuentoDe(
   criterios: Criterios = CRITERIOS_LEY,
 ): RecuentoPostulacion {
   const paridad = ambitosDe(estado, criterios)
-    .filter(
-      (ambito) =>
-        ambito.tipo === 'consolidado' || (ambito.tipo === 'tablero' && ambito.paridadPropia),
-    )
+    .filter((ambito) => ambito.paridadPropia)
     .map((ambito) => {
       const { mujeres, hombres, asignadas, sinAsignar, total } = conteoGenero(ambito.distritos)
       // El mismo universo que usa el dictamen: la tira no puede marcar un umbral
       // distinto del que la regla exige.
       const universo = criterios.denominadorParidad === 'registradas' ? asignadas : total
-      const margen = ambito.paridadPropia ? rangoParidad(universo, criterios) : null
+      const margen = rangoParidad(universo, criterios)
       return {
         ambito: ambito.etiqueta,
         partido: ambito.partido,
@@ -164,9 +160,9 @@ export function recuentoDe(
         hombres,
         sinAsignar,
         total,
-        minimo: margen?.minimo ?? null,
-        maximo: margen?.maximo ?? null,
-        rotulo: margen ? rotuloMargen(margen, universo) : null,
+        minimo: margen.minimo,
+        maximo: margen.maximo,
+        rotulo: rotuloMargen(margen, universo),
       }
     })
 

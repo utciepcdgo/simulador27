@@ -3,6 +3,7 @@ import { integrarBloques, porcentajesDe } from '../catalogo/rentabilidad'
 import { accionAfirmativaEfectiva, esMujer } from '../genero'
 import { CRITERIOS_LEY, type Criterios } from './criterios'
 import { aplicanBloques } from './elegibilidad'
+import { repartirConvenio } from './convenio'
 import { posicionesBlindadasSegun } from './holgura'
 import type {
   AccionAfirmativa,
@@ -58,13 +59,17 @@ export function formulasEnDistrito(postulacion: Postulacion): TokenFormula[] {
  *   Hay uno para el convenio y uno por cada partido que postula fuera de él, y
  *   **no se acumulan entre sí**: es el artículo 28.8 de los Lineamientos.
  * - `consolidado`: las candidaturas de un partido, dentro y fuera del convenio.
- *   En coalición son las que sigló más las que postula por su cuenta (artículo
- *   20.2); en candidatura común, **todas** las candidaturas comunes más las que
- *   postula por su cuenta (artículo 20.3). Le tocan las reglas de conteo
- *   —paridad general y cuota joven—, que el artículo 20 exige medir sobre ese
- *   universo unificado. No tiene bloques propios: sus distritos
- *   conservan los del tablero del que vienen, porque acumularlos sería justo lo
- *   que el 28.8 prohíbe.
+ *   En coalición parcial o flexible son las que sigló más las que postula por su
+ *   cuenta (artículo 20.2.II); en candidatura común, **todas** las candidaturas
+ *   comunes más las que postula por su cuenta (artículo 20.3). Le toca la
+ *   paridad general, que el artículo 20 exige medir sobre ese universo
+ *   unificado. No tiene bloques propios: sus distritos conservan los del tablero
+ *   del que vienen, porque acumularlos sería justo lo que el 28.8 prohíbe.
+ *
+ *   En coalición total **no existe**: el 20.2.I verifica la paridad
+ *   «exclusivamente» sobre el conjunto, así que no hay registro por partido que
+ *   medir ni que mostrar. Cómo se repartan los géneros en el siglado es un
+ *   acuerdo interno de la coalición, ajeno al Instituto.
  *
  * Ojo con la diferencia entre este ámbito y la *huella de participación* que
  * mide el umbral de RP: el consolidado cuenta lo siglado, la huella cuenta todo
@@ -92,9 +97,10 @@ export interface Ambito {
    *   convenio deberá ser paritario en el total de los distritos que abarque»;
    *   en candidatura común se exige «sobre el total de las candidaturas
    *   postuladas de forma conjunta».
-   * - **Integrante de una coalición total:** **no.** El 20.2 dice que ahí la
-   *   paridad se verifica «exclusivamente» sobre el conjunto y que los partidos
-   *   «podrán distribuir los géneros libremente» en los distritos que siglen.
+   * - **Integrante de una coalición total:** no tiene ámbito propio. El 20.2 dice
+   *   que ahí la paridad se verifica «exclusivamente» sobre el conjunto y que los
+   *   partidos «podrán distribuir los géneros libremente» en los distritos que
+   *   siglen. Ver `Ambito.coalicionTotal`.
    * - **Integrante de una coalición parcial o flexible:** sí, sobre su registro
    *   consolidado: lo que sigla más lo que postula por su cuenta.
    * - **Integrante de una candidatura común:** sí, sin importar el alcance del
@@ -135,8 +141,45 @@ export interface Ambito {
    * distrito y no corren las cuatro reglas que cuelgan de la geometría.
    */
   conBloques: boolean
+  /**
+   * Solo en el tablero del convenio de una coalición total.
+   *
+   * Su paridad es la única que se mide, y cuenta para todos los integrantes: no
+   * hay registro por partido (artículo 20.2.I). De aquí sale también el
+   * encabezado de la Lista "A" de cada integrante, que mira la mayoría relativa
+   * de la coalición completa y no lo que cada uno sigló.
+   */
+  coalicionTotal?: true
+  /**
+   * Cómo se reparte la medida de personas jóvenes en una alianza (artículo
+   * 54.2). Ausente en un partido que compite solo, que la cumple en su tablero.
+   */
+  joven?: JovenEnAlianza
   distritos: readonly DistritoEvaluado[]
 }
+
+/**
+ * La medida joven de una alianza, vista desde cada tablero.
+ *
+ * El artículo 54.2 la tiene por cumplida para **todos** los integrantes si la
+ * fórmula va dentro del convenio. Si no va, cada integrante debe postularla en
+ * sus registros fuera del convenio. Las dos mitades obligan a mirar un tablero
+ * desde el otro, y por eso el dato viaja en el ámbito:
+ *
+ * - En el **convenio**, qué integrantes no tienen registros fuera. Para ellos el
+ *   convenio es el único sitio donde cumplir, y lo obligan a llevar la fórmula.
+ *   En coalición total son todos.
+ * - En cada **tablero individual**, si el convenio ya la lleva. Si la lleva, el
+ *   tablero no debe nada; si no, debe una.
+ */
+export type JovenEnAlianza =
+  | {
+      lugar: 'convenio'
+      sinRegistrosFuera: readonly IdPartido[]
+      /** Si algún integrante tiene distritos fuera del convenio. */
+      hayRegistrosFuera: boolean
+    }
+  | { lugar: 'fuera'; cubiertaPorConvenio: boolean }
 
 /**
  * Arma un tablero: aísla los distritos indicados, los ordena por el porcentaje
@@ -255,14 +298,16 @@ export function ambitosDe(
   const { postulante, distritos } = estado
   const solo = postulante.integrantes.length === 1
   const alianza = etiquetaAlianza(estado)
-  const huerfanos = fueraDelConvenio(distritos)
 
-  // Coalición total: el convenio abarca todo y ningún integrante compite por su
-  // cuenta. Es el único supuesto en que el artículo 20.2 releva a los partidos
-  // de su paridad individual. La candidatura común no entra: el 20.3 exige las
-  // dos, la del convenio y la de cada partido, sin importar el alcance.
+  // Coalición total: el convenio abarca los quince distritos. Es el único
+  // supuesto en que el artículo 20.2 mide la paridad solo sobre el conjunto, así
+  // que no se proyecta registro por partido. La clase sale de `repartirConvenio`,
+  // la misma que ve la Fase 1: contar solo los distritos fuera del convenio daba
+  // por total una coalición con distritos aún sin decidir. La candidatura común
+  // no entra: el 20.3 exige las dos, la del convenio y la de cada partido, sin
+  // importar el alcance.
   const coalicionTotal =
-    !solo && postulante.modalidad === 'Coalición' && huerfanos.length === 0
+    !solo && postulante.modalidad === 'Coalición' && repartirConvenio(estado).clase === 'Total'
   const candidaturaComun = postulante.modalidad === 'Candidatura Común'
 
   const tableroDelConvenio = proyectarTablero(
@@ -272,37 +317,65 @@ export function ambitosDe(
     criterios,
   )
 
+  // Los tableros individuales se proyectan antes que el convenio porque la
+  // medida joven del convenio depende de quién tiene registros fuera de él.
+  // Los suyos, no los de la coalición: los distritos que este integrante no
+  // declinó. Sin ninguno no hay tablero individual que evaluar.
+  const propios = new Map(
+    postulante.integrantes.map((partido) => {
+      const suyos = fueraDelConvenio(distritos, partido)
+      const propio = suyos.length
+        ? proyectarTablero(suyos, [partido], formulaIndividual(partido), criterios)
+        : []
+      return [partido, propio] as const
+    }),
+  )
+  const jovenEnConvenio = tableroDelConvenio.some(
+    (d) => d.formula_asignada !== null && esFormulaJoven(d.formula_asignada),
+  )
+
   const ambitos: Ambito[] = [
     {
-      etiqueta: solo ? `${alianza} · tablero` : `${alianza} · convenio`,
+      etiqueta: alianza,
       tipo: 'tablero',
       partido: solo ? postulante.integrantes[0] : null,
       fuera: false,
       paridadPropia: !solo,
       conBloques: conBloques(tableroDelConvenio),
+      ...(coalicionTotal ? { coalicionTotal: true as const } : {}),
+      ...(solo
+        ? {}
+        : {
+            joven: {
+              lugar: 'convenio' as const,
+              sinRegistrosFuera: postulante.integrantes.filter(
+                (partido) => propios.get(partido)!.length === 0,
+              ),
+              hayRegistrosFuera: [...propios.values()].some((p) => p.length > 0),
+            },
+          }),
       distritos: tableroDelConvenio,
     },
   ]
 
   for (const partido of postulante.integrantes) {
-    // Sin distritos fuera del convenio no hay tablero individual que evaluar: la
-    // coalición es total y el partido no compite solo en ningún lado.
-    // Los suyos, no los de la coalición: los que este integrante no declinó.
-    const suyos = fueraDelConvenio(distritos, partido)
-    const propio = suyos.length
-      ? proyectarTablero(suyos, [partido], formulaIndividual(partido), criterios)
-      : []
+    const propio = propios.get(partido)!
     if (propio.length > 0) {
       ambitos.push({
-        etiqueta: `${siglasDe(partido)} · postulaciones en lo individual`,
+        etiqueta: `${siglasDe(partido)}: postulaciones en lo individual`,
         tipo: 'tablero',
         partido,
         fuera: true,
         paridadPropia: false,
         conBloques: conBloques(propio),
+        joven: { lugar: 'fuera', cubiertaPorConvenio: jovenEnConvenio },
         distritos: propio,
       })
     }
+
+    // En coalición total la paridad vive solo en el convenio: ver
+    // `Ambito.coalicionTotal`.
+    if (coalicionTotal) continue
 
     // Lo que el partido carga del convenio. En coalición, lo que sigla; en
     // candidatura común, el convenio entero. Ver `Ambito.candidaturaComun`.
@@ -315,11 +388,11 @@ export function ambitosDe(
           criterios,
         )
     ambitos.push({
-      etiqueta: `${siglasDe(partido)} · paridad global`,
+      etiqueta: `${siglasDe(partido)}: paridad global`,
       tipo: 'consolidado',
       partido,
       fuera: false,
-      paridadPropia: !coalicionTotal,
+      paridadPropia: true,
       ...(candidaturaComun ? { candidaturaComun: { propias: propio.length } } : {}),
       conBloques: false,
       distritos: [...delConvenio, ...propio],

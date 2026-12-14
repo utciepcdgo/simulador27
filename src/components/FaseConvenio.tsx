@@ -42,8 +42,8 @@ export function CajaDistrito({ distrito }: { distrito: DistritoActivo }) {
       )}
       title={
         noPostula
-          ? `Distrito ${distrito.numero_romano} · ${distrito.cabecera} · en el convenio, sin postulación`
-          : `Distrito ${distrito.numero_romano} · ${distrito.cabecera} · posición de rentabilidad ${distrito.posicion_rentabilidad} para la alianza`
+          ? `Distrito ${distrito.numero_romano}, ${distrito.cabecera}. En el convenio, sin postulación.`
+          : `Distrito ${distrito.numero_romano}, ${distrito.cabecera}. Posición de rentabilidad de la alianza: ${distrito.posicion_rentabilidad}.`
       }
     >
       <span
@@ -135,7 +135,7 @@ function ListaConSelects({ distritos }: { distritos: DistritoActivo[] }) {
     ...integrantes.map((p) => ({
       label: (
         <span className="flex items-center gap-1.5">
-          Convenio · <EtiquetaPartido partido={p} tamano="sm" />
+          Convenio: <EtiquetaPartido partido={p} tamano="sm" />
         </span>
       ),
       value: codigoDestino(p),
@@ -148,10 +148,11 @@ function ListaConSelects({ distritos }: { distritos: DistritoActivo[] }) {
         <li key={distrito.id_distrito} className="flex items-center gap-2">
           <span className="w-10 shrink-0 font-semibold">{distrito.numero_romano}</span>
           <span className="text-muted-foreground min-w-0 flex-1 truncate text-xs">
-            {distrito.cabecera} ·{' '}
+            {distrito.cabecera} (
             {distrito.postulacion.modo === 'convenio-sin-postular'
-              ? 'No postula'
+              ? 'no postula'
               : `#${distrito.posicion_rentabilidad}`}
+            )
           </span>
           <Select
             items={opciones}
@@ -264,7 +265,7 @@ export function FaseConvenio({ arrastre }: { arrastre: boolean }) {
                   key={partido}
                   titulo={
                     <>
-                      Convenio · <EtiquetaPartido partido={partido} tamano="sm" />
+                      Convenio: <EtiquetaPartido partido={partido} tamano="sm" />
                     </>
                   }
                   destino={partido}
@@ -323,10 +324,12 @@ function AvisoAccesoRP({ estado, mostrar }: { estado: EstadoSimulacion; mostrar:
         ))}
       </span>{' '}
       {sinDerecho.length === 1 ? 'postula' : 'postulan'} en menos de{' '}
-      {MINIMO_DISTRITOS_PARA_RP} distritos, así que con este reparto{' '}
+      {MINIMO_DISTRITOS_PARA_RP} distritos. Con este reparto{' '}
       {sinDerecho.length === 1 ? 'no tendría' : 'no tendrían'} derecho a la asignación de
-      representación proporcional. La postulación de mayoría relativa sigue siendo válida: once
-      no es un mínimo de registro, sino la condición de ese acceso.
+      representación proporcional.{' '}
+      {sinDerecho.length === 1
+        ? 'Su postulación de mayoría relativa sigue siendo válida.'
+        : 'Sus postulaciones de mayoría relativa siguen siendo válidas.'}
     </p>
   )
 }

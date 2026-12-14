@@ -53,7 +53,7 @@ parcialmente, `convenio` (24.1). **Siguen en `PENDIENTE` seis:** `homogeneidadGe
   la misma medida compensatoria` ya no dice *cuál*. El nombre de la regla, justo encima en la
   pantalla, sí lo dice. Se aplicó literal; decir si se prefiere nombrarlo también en el mensaje.
 - **D-15** quedó como `Paridad general de MR` dentro de una sección que ahora se llama
-  `{SIGLAS} · paridad global`. No se contradicen, pero conviene decidir si se unifican.
+  `{SIGLAS}: paridad global`. No se contradicen, pero conviene decidir si se unifican.
 - **Art. 28.5.** La revisión cita el 186.6.b.ii de la LIPEED para D-40, y en una sesión anterior
   se aportó el texto literal del 28.5 de los Lineamientos para el mismo supuesto. El fundamento
   quedó citando los dos.
@@ -198,11 +198,11 @@ Salen del campo `alcance` de cada regla. `src/domain/reglas/base.ts` y `convenio
 
 | Id | Texto actual | Observación | Redacción propuesta |
 |---|---|---|---|
-| D-07 | `{SIGLAS} · tablero` | T-06 | {SIGLAS} · ámbito de competitividad |
-| D-08 | `{Modalidad} {SIGLAS-SIGLAS} · convenio` | — | — |
+| D-07 | `{SIGLAS}` | T-06 | {SIGLAS} · ámbito de competitividad |
+| D-08 | `{Modalidad} {SIGLAS-SIGLAS}` | — | — |
 | D-09 | `{SIGLAS} · fuera del convenio` | Coincide con el glosario del proyecto; verificar que la norma nombre así a estos distritos | ⚠ |
 | D-10 | `{SIGLAS} · candidaturas propias` | Ambiguo: son las candidaturas *atribuidas* al partido, dentro y fuera del convenio | {SIGLAS} · registro consolidado ⚠ |
-| D-11 | `{SIGLAS} · Lista "A"` | — | — |
+| D-11 | `{SIGLAS}: Lista "A"` | — | — |
 | D-12 | `{Modalidad} {SIGLAS-SIGLAS}` | — | — |
 
 ### 1.3 Nombres de regla
@@ -238,7 +238,8 @@ Salen del campo `alcance` de cada regla. `src/domain/reglas/base.ts` y `convenio
 
 | Id | Texto actual | Observación | Redacción propuesta |
 |---|---|---|---|
-| D-30 | `{n} de {n} fórmulas encabezadas por mujeres ({entre n y n\|exactamente n}).` | Margen del Consejo General: ningún género por encima de la mitad redondeada hacia arriba (diciembre de 2026) | — |
+| D-30 | `{n} de {n} fórmulas encabezadas por mujeres (mínimo {n}).` | Artículo 23.1: al menos la mitad redondeada hacia arriba, sin techo. Las variantes `entre n y n` y `exactamente n` solo aparecen con el criterio de desarrollo del 7 u 8 | — |
+| D-30a | ` En coalición total esta paridad cuenta para todos los integrantes.` | Nuevo. Se concatena al mensaje del convenio de una coalición total, que ya no tiene sección por partido (artículo 20.2.I) | — |
 | D-31 | `{Falta 1 fórmula encabezada\|Faltan {n} fórmulas encabezadas} por mujeres para alcanzar el mínimo de {n}.` | Concordancia resuelta ✓ | — |
 | D-31a | `El máximo de {n} fórmulas encabezadas por mujeres se ha superado: hay {n} fórmulas de mujeres y {n} de {hombre\|hombres}. Es necesario sustituir candidaturas para garantizar la paridad global.` | Nuevo, por el techo del margen. Calcado de la forma revisada del mínimo incumplido | — |
 | D-32 | `Ya es imposible alcanzar el mínimo de {n}: hay {n} fórmulas encabezadas por mujeres y solo {n} distritos sin asignar.` | «Ya es imposible» es correcto pero seco para un dictamen | El mínimo de {n} ya no es alcanzable: hay {n} fórmulas encabezadas por mujeres y {n} distritos sin asignar. |
@@ -268,7 +269,7 @@ Salen del campo `alcance` de cada regla. `src/domain/reglas/base.ts` y `convenio
 | D-41 | `Este ámbito no postula en ninguna cabeza de bloque.` | «Cabeza de bloque» es vocabulario del proyecto | ⚠ Ver T-06 |
 | D-42 | `La cabeza del bloque {Bloque} (distrito {N}) lleva fórmula encabezada por mujer.` | Igual | ⚠ |
 | D-43 | `Ninguna cabeza de bloque lleva todavía fórmula encabezada por mujer; quedan {n} por asignar.` | Igual | ⚠ |
-| D-44 | `Las tres cabezas de bloque —{…}— llevan fórmulas encabezadas por hombres. Basta cambiar una: no importa cuántas mujeres haya en el resto del bloque.` | La segunda oración es didáctica, no dictaminal. Es deliberada: evita que se confunda el 28.1 con el 28.4. Decidir si un dictamen puede orientar | Conservar como orientación, o mover a un pie |
+| D-44 | `Las tres cabezas de bloque ({…}) llevan fórmulas encabezadas por hombres. Basta cambiar una. Las mujeres del resto del bloque no cuentan para esta regla.` | La segunda oración es didáctica, no dictaminal. Es deliberada: evita que se confunda el 28.1 con el 28.4. Decidir si un dictamen puede orientar | Conservar como orientación, o mover a un pie |
 
 #### Prohibición en distritos de menor rentabilidad — `mr.ts`
 
@@ -282,8 +283,13 @@ Salen del campo `alcance` de cada regla. `src/domain/reglas/base.ts` y `convenio
 
 | Id | Texto actual | Observación | Redacción propuesta |
 |---|---|---|---|
-| D-48 | `Cumplido por inaplicabilidad matemática: {n} de 15 distritos no alcanzan la proporción de una fórmula joven.` | «Inaplicabilidad matemática» no es de la norma, pero describe con precisión el «en lo que resulte aplicable» del 27.1.V. Conviene citarlo | No aplicable: {n} de 15 distritos no alcanzan la proporción de una fórmula, conforme al artículo 27, numeral 1, punto V. ⚠ |
-| D-49 | `{n} fórmula(s) integrada(s) por personas jóvenes (mínimo {n}).` | T-05 | — |
+| D-48 | *Retirado.* La medida ya no se gradúa por proporción: el artículo 54.2 exige una fórmula a cada integrante fuera del convenio si el convenio no la lleva | — | — |
+| D-48a | `{n} {fórmula integrada\|fórmulas integradas} por personas jóvenes en el convenio. Cuenta para todos los integrantes.` | Nuevo. Artículo 54.2, primera parte | — |
+| D-48b | `El convenio no lleva fórmula integrada por personas jóvenes. Cada integrante debe postularla en sus distritos fuera del convenio.` | Nuevo. Lo ve el convenio de una alianza parcial en la que todos postulan fuera. Artículo 54.2, segunda parte | — |
+| D-48c | `Cumplida por la fórmula integrada por personas jóvenes del convenio, que cuenta para todos los integrantes.` | Nuevo. Tablero individual de un integrante | — |
+| D-48d | ` El convenio no lleva ninguna, así que {SIGLAS} debe postularla en sus distritos fuera del convenio, o la alianza dentro del convenio.` | Nuevo. Se concatena a D-50 a D-52 en el tablero individual | — |
+| D-48e | ` {SIGLAS} no {postula\|postulan} fuera del convenio y solo {puede\|pueden} cumplirla aquí.` | Nuevo. Se concatena a D-50 a D-52 en el convenio | — |
+| D-49 | `{n} {fórmula integrada\|fórmulas integradas} por personas jóvenes (mínimo {n}).` | Concordancia resuelta ✓ | — |
 | D-50 | `Falta 1 fórmula integrada por personas jóvenes.` | Único lugar con rama singular escrita. Modelo para T-05 | — |
 | D-51 | `Faltan {n} fórmulas integradas por personas jóvenes.` | — | — |
 | D-52 | `Ya no se alcanza el mínimo de {n}: quedan {n} distrito(s) por asignar.` | T-05 | — |
@@ -306,7 +312,7 @@ Salen del campo `alcance` de cada regla. `src/domain/reglas/base.ts` y `convenio
 | D-59 | `{PARTIDO} postula en {n} distritos ({n} por convenio); faltan {n} para el mínimo de 11.` + la misma frase | Igual | ✓ |
 | D-58a | `{PARTIDO} postula en {n} distritos; el mínimo para RP es 11.` | **Rama de postulación individual.** Sin desglose y sin la frase del siglado: quien compite solo no tiene convenio ni sigla nada, y hablarle de ambos describía una figura que no es la suya | — |
 | D-59a | `{PARTIDO} postula en {n} distritos; faltan {n} para el mínimo de 11.` | Igual | — |
-| D-58b | `{PARTIDO} postula en {n} distritos, por debajo de los 11 que exige el acceso a representación proporcional: su postulación de mayoría relativa es válida, pero no tiene derecho a Lista "A". Postular en once o más distritos no es un requisito de registro, sino la condición de ese acceso.` | Es un resultado que **cumple**. La segunda frase existe para que no se lea como un reproche | — |
+| D-58b | `{PARTIDO} postula en {n} distritos, por debajo de los 11 que exige el acceso a representación proporcional. Su postulación de mayoría relativa es válida. No tiene derecho a Lista "A".` | Es un resultado que **cumple**. «Es válida» evita que se lea como un reproche | — |
 | D-59b | `{PARTIDO} tiene {1 fórmula\|n fórmulas} en su Lista "A", pero {no postula en ningún distrito de mayoría relativa\|postula en {n} distritos de mayoría relativa, por debajo de los 11 que exige el acceso a representación proporcional}. Se corrige ampliando la postulación de mayoría relativa o retirando esas fórmulas de la lista.` | Concordancia resuelta con `plural()` ✓ | — |
 
 #### Lista "A" sin derecho a la asignación — `rp.ts`, `FaseConvenio.tsx`, `FaseProporcional.tsx`
@@ -354,8 +360,8 @@ Salen del campo `alcance` de cada regla. `src/domain/reglas/base.ts` y `convenio
 | B-01 | `Balance de la postulación` | — | — |
 | B-02 | `Una fórmula acredita una cuota solo cuando sus dos integrantes comparten el grupo. Las candidaturas se cuentan una por persona, acredite su fórmula o no.` | T-03 y T-04 | Una fórmula acredita una acción afirmativa solo cuando sus dos integrantes pertenecen al mismo grupo. Las candidaturas se cuentan una por persona, acredite su fórmula o no. ⚠ |
 | B-03 | `Quién encabeza la fórmula` | — | — |
-| B-04 | `{n} fórmulas · {n} candidaturas` | Falla con 1 | — |
-| B-05 | `Encabezadas por mujeres: {n} de {n} · {entre n y n\|exactamente n}` (o `· sin margen propio`) | Elide el sustantivo | {n} de {n} fórmulas encabezadas por mujeres · mínimo {n} |
+| B-04 | `{n} fórmulas, {n} candidaturas` | Falla con 1 | — |
+| B-05 | `Encabezadas por mujeres: {n} de {n}. Margen: mínimo {n}` | Elide el sustantivo. La variante «Sin margen propio» se retiró: en coalición total ya no hay tira por partido. `entre n y n` y `exactamente n`, solo con el criterio de desarrollo del 7 u 8 | {n} de {n} fórmulas encabezadas por mujeres · mínimo {n} |
 | B-06 | `Sin distritos registrados` | «Registrados» sugiere un registro formal ante el Instituto; aquí solo significa que el partido no tiene distritos en su ámbito | Sin distritos en este ámbito |
 | B-07 | `{SIGLAS}: {n} fórmulas encabezadas por mujeres, {n} por hombres, {n} sin asignar. Margen: {entre n y n\|exactamente n}.` | Etiqueta accesible de la tira. No se ve, sí se escucha | — |
 | B-08 | `Entre las {n} candidaturas de mayoría relativa hay {n} mujeres, {n} hombres y {n} personas no binarias. Para la paridad, las candidaturas no binarias ocupan espacios del género masculino, así que solo aparecen en este renglón.` | La segunda oración enuncia una regla jurídica de fondo. Es la que más conviene alinear literalmente | ⚠ Confirmar contra el criterio aplicable del Consejo General |
@@ -371,11 +377,11 @@ Salen del campo `alcance` de cada regla. `src/domain/reglas/base.ts` y `convenio
 | D-00a | `Ver también {representación proporcional\|mayoría relativa}: {1 regla sin cumplir\|n reglas sin cumplir}` | Aparece cuando el filtro por principio deja algo fuera **y** ese algo tiene pendientes. Concordancia con `plural()` | — |
 | D-00b | `Ver también {principio}, que cumple` | La misma rama cuando lo oculto está en verde: se dice igual, para que nadie tenga que abrirlo para saberlo | — |
 | D-00c | `Ver solo {principio}` | Vuelve al filtro de la fase | — |
-| M-00 | `· orden de rentabilidad de la postulación conjunta, sumando el porcentaje de cada integrante` / `· orden de rentabilidad con su porcentaje del PEL 2023-2024` / `· orden de rentabilidad propio de {SIGLAS}, con su porcentaje individual` | Las tres ramas del subtítulo del tablero, en pantalla y en el PDF. «Ranking» era la única palabra inglesa que quedaba a la vista; el glosario ya hablaba de «posición de rentabilidad». La segunda es nueva: un partido que compite solo veía «postulación conjunta» sin que hubiera nada conjunto. La primera dice además de dónde sale el orden, que era lo que el rótulo daba por sabido (artículo 26.2) | — |
+| M-00 | `\| orden de rentabilidad con la suma del porcentaje de cada integrante` / `\| orden de rentabilidad con su porcentaje del PEL 2023-2024` / `\| orden de rentabilidad con el porcentaje individual de {SIGLAS}` | Las tres ramas del subtítulo del tablero. El PDF lleva su propia redacción. «Ranking» era la única palabra inglesa que quedaba a la vista; el glosario ya hablaba de «posición de rentabilidad». La segunda es nueva: un partido que compite solo veía «postulación conjunta» sin que hubiera nada conjunto. La primera dice además de dónde sale el orden, que era lo que el rótulo daba por sabido (artículo 26.2) | — |
 | M-01 | `Apilar bloques` / `En columnas` | Botón del tablero. Nombra la acción, no el estado, así que no lleva `aria-pressed` | — |
 | M-02 | `Apilar los bloques uno debajo de otro, con los distritos más anchos.` / `Ver los bloques en columnas. En pantallas estrechas se apilan de todos modos.` | Título emergente del botón. La segunda rama advierte de que la elección no manda por debajo de `lg` | — |
 | B-17 | `Mayoría relativa` · `Representación proporcional` | Rótulos de las dos columnas del panel, una por principio electivo | — |
-| B-18 | `Candidaturas de {mayoría relativa\|representación proporcional}: {n} {mujer\|mujeres} · {n} {hombre\|hombres} · {n} {persona no binaria\|personas no binarias}` | Concordancia resuelta con `concuerda()` ✓ | — |
+| B-18 | `Candidaturas de {mayoría relativa\|representación proporcional}: {n} {mujer\|mujeres}, {n} {hombre\|hombres} y {n} {persona no binaria\|personas no binarias}` | Concordancia resuelta con `concuerda()` ✓ | — |
 | B-19 | `Lista "A": {n} de 5 {posición encabezada\|posiciones encabezadas} por {mujer\|mujeres}` | — | — |
 | B-20 | `La Lista "A" no se mide por porcentaje: alterna los géneros y la encabeza el subrepresentado en mayoría relativa.` | Evita que la ausencia de una tira de paridad en RP se lea como omisión. Artículos 53.5 a 53.7 | — |
 | B-21 | `Aún no hay fórmulas en la Lista «A». El artículo 55.1 pide cuando menos una acción afirmativa entre los tres primeros lugares.` | Estado vacío de la tabla de RP. Dice qué se espera, no solo que falta | — |

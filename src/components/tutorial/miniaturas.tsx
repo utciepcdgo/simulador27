@@ -80,7 +80,7 @@ export function LaFormula() {
         >
           {cuotas.length > 0 ? (
             <>
-              Acredita <span className="text-foreground font-medium">{cuotas.join(' · ')}</span>
+              Acredita <span className="text-foreground font-medium">{cuotas.join(', ')}</span>
             </>
           ) : (
             'No acredita ninguna medida compensatoria'
@@ -108,9 +108,9 @@ export function LaFormula() {
 // ─── 3 · Las tres fases ──────────────────────────────────────────────────────
 
 const FASES = [
-  { valor: 'convenio', rotulo: '1 · Convenio', dice: 'Con quién se postula y qué distrito es de quién.' },
-  { valor: 'mayoria', rotulo: '2 · Mayoría relativa', dice: 'Los quince distritos, repartidos en tres bloques.' },
-  { valor: 'proporcional', rotulo: '3 · Lista "A"', dice: 'Las cinco posiciones de representación proporcional.' },
+  { valor: 'convenio', rotulo: '1. Convenio', dice: 'Con quién se postula y qué distrito es de quién.' },
+  { valor: 'mayoria', rotulo: '2. Mayoría relativa', dice: 'Los quince distritos, repartidos en tres bloques.' },
+  { valor: 'proporcional', rotulo: '3. Lista "A"', dice: 'Las cinco posiciones de representación proporcional.' },
 ]
 
 export function Fases() {
@@ -367,7 +367,7 @@ export function Balance() {
         <div className="flex items-baseline justify-between gap-2 text-xs">
           <span className="font-medium">PAN</span>
           <span className="text-muted-foreground tabular-nums">
-            {mujeres} de {TOTAL_DEMO} encabezadas por mujeres · mínimo {MINIMO_DEMO}
+            {mujeres} de {TOTAL_DEMO} encabezadas por mujeres. Mínimo: {MINIMO_DEMO}
           </span>
         </div>
         <div className="flex h-3 items-stretch gap-0.5">

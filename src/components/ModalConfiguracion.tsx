@@ -43,7 +43,7 @@ const CATALOGO: Opcion[] = [
       'Marca cada distrito del convenio con las siglas del partido al que se atribuyó en la Fase 1. Solo aplica a Coalición y Candidatura Común.',
     inaplicable: (postulante) =>
       postulante && postulante.integrantes.length === 1
-        ? `Sin efecto en esta postulación · ${siglasDe(postulante.integrantes[0])} compite de forma individual con los quince distritos.`
+        ? `Sin efecto en esta postulación. ${siglasDe(postulante.integrantes[0])} compite de forma individual con los quince distritos.`
         : null,
   },
   {
@@ -110,16 +110,16 @@ const CRITERIOS: Criterio[] = [
     articulo: 'Artículos 20.2, 20.3 y 23.1 de los Lineamientos',
     lecturas: [
       {
-        valor: 'acotado',
-        titulo: 'Admite 7 u 8 de cada género',
-        detalle:
-          'Ningún género supera la mitad redondeada hacia arriba. Criterio del Consejo General. Se apoya en el artículo 184, inciso e), fracción I de la LIPEED, que prevé más del 50% de hombres en mayoría relativa.',
-      },
-      {
         valor: 'pisoMujeres',
         titulo: 'Exige al menos 8 mujeres, sin techo',
         detalle:
-          'Recoge las palabras de los artículos 20.2.1 y 20.3.2: «al menos el 50% de mujeres». Admite más mujeres que hombres en cualquier proporción.',
+          'Recoge las palabras del artículo 23.1, «por lo menos 50% de fórmulas del género femenino», y de los artículos 20.2.1 y 20.3.2. Admite más mujeres que hombres en cualquier proporción.',
+      },
+      {
+        valor: 'acotado',
+        titulo: 'Admite 7 u 8 de cada género',
+        detalle:
+          'Ningún género supera la mitad redondeada hacia arriba. Se apoya en el artículo 184, inciso e), fracción I de la LIPEED, que prevé más del 50% de hombres en mayoría relativa.',
       },
     ],
   },

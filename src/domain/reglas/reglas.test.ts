@@ -48,6 +48,7 @@ import {
   homogeneidadGenero,
   porCompletar,
   integracionDelConvenio,
+  repartirConvenio,
   liderazgoBloque,
   mayoriaBloqueImpar,
   minimoJovenes,
@@ -279,7 +280,7 @@ describe('admisión en un distrito', () => {
       p <= 13 ? PARTIDO.PRI : 'fuera',
     )
     const huerfanos = ambitosDe(simulacion(distritos, [], alianza)).find(
-      (a) => a.etiqueta === 'PAN · postulaciones en lo individual',
+      (a) => a.etiqueta === 'PAN: postulaciones en lo individual',
     )!
     expect(huerfanos.distritos.map((d) => d.bloque)).toEqual(['Alta', 'Media'])
     expect(huerfanos.distritos.some((d) => d.esBlindada)).toBe(false)
@@ -352,8 +353,8 @@ describe('ámbitos de evaluación', () => {
   it('separa el tablero del registro para un partido que compite solo', () => {
     const ambitos = ambitosDe(simulacion(tablero('...............')))
     expect(ambitos.map((a) => `${a.etiqueta}|${a.tipo}`)).toEqual([
-      'PAN · tablero|tablero',
-      'PAN · paridad global|consolidado',
+      'PAN|tablero',
+      'PAN: paridad global|consolidado',
     ])
     expect(ambitos[0].distritos).toHaveLength(15)
   })
@@ -367,33 +368,48 @@ describe('ámbitos de evaluación', () => {
     const alianza = coalicion(PARTIDO.PRI, PARTIDO.SOMOS, PARTIDO.PAN)
     expect(alianza.integrantes).toEqual([PARTIDO.PAN, PARTIDO.PRI, PARTIDO.SOMOS])
 
-    const ambitos = ambitosDe(
-      simulacion(tablero('...............', {}, alianza), [], alianza),
+    // Con un distrito fuera del convenio la coalición es parcial y cada
+    // integrante lleva su tablero y su registro.
+    const distritos = repartir(tablero('...............', {}, alianza), (p) =>
+      p === 15 ? 'fuera' : PARTIDO.PRI,
     )
-    expect(ambitos[0].etiqueta).toBe('Coalición PAN-PRI-SOMOS · convenio')
+    const ambitos = ambitosDe(simulacion(distritos, [], alianza))
+    expect(ambitos[0].etiqueta).toBe('Coalición PAN-PRI-SOMOS')
     expect(ambitos.filter((a) => a.tipo === 'consolidado').map((a) => a.etiqueta)).toEqual([
-      'PAN · paridad global',
-      'PRI · paridad global',
-      'SOMOS · paridad global',
+      'PAN: paridad global',
+      'PRI: paridad global',
+      'SOMOS: paridad global',
     ])
   })
 
-  it('en coalición total produce el tablero del convenio y un registro por partido', () => {
+  it('en coalición total produce solo el tablero del convenio', () => {
+    // Artículo 20.2.I: la paridad se verifica «exclusivamente» sobre el conjunto.
+    // No hay registro por partido que medir, y el siglado de cada uno es un
+    // acuerdo interno de la coalición.
     const alianza = coalicion(PARTIDO.PRI, PARTIDO.PAN)
     const distritos = repartir(tablero('...............', {}, alianza), (p) =>
       p % 2 === 1 ? PARTIDO.PRI : PARTIDO.PAN,
     )
     const ambitos = ambitosDe(simulacion(distritos, [], alianza))
-    // Los integrantes salen en orden de registro —PAN es 1, PRI es 2— sin
-    // importar en qué orden se hayan elegido al armar la coalición.
-    expect(ambitos.map((a) => a.etiqueta)).toEqual([
-      'Coalición PAN-PRI · convenio',
-      'PAN · paridad global',
-      'PRI · paridad global',
-    ])
+    expect(ambitos.map((a) => a.etiqueta)).toEqual(['Coalición PAN-PRI'])
     expect(ambitos[0].distritos).toHaveLength(15)
-    expect(ambitos[1].distritos).toHaveLength(7)
-    expect(ambitos[2].distritos).toHaveLength(8)
+    expect(ambitos[0].coalicionTotal).toBe(true)
+  })
+
+  it('no trata como total una coalición con distritos sin decidir', () => {
+    // Diez siglados y cinco pendientes es una coalición parcial a medio armar,
+    // como dice la Fase 1. Que ninguno esté fuera del convenio no la hace total.
+    const alianza = coalicion(PARTIDO.PRI, PARTIDO.PAN)
+    const distritos = repartir(tablero('...............', {}, alianza), (p) =>
+      p % 2 === 1 ? PARTIDO.PRI : PARTIDO.PAN,
+    ).map((d) =>
+      d.posicion_rentabilidad > 10 ? { ...d, postulacion: { modo: 'sin-decidir' as const } } : d,
+    )
+    const estado = simulacion(distritos, [], alianza)
+    expect(repartirConvenio(estado).clase).toBe('Parcial')
+    const ambitos = ambitosDe(estado)
+    expect(ambitos[0].coalicionTotal).toBeUndefined()
+    expect(ambitos.map((a) => a.etiqueta)).toContain('PAN: paridad global')
   })
 
   it('en coalición parcial añade un tablero propio a cada integrante', () => {
@@ -404,11 +420,11 @@ describe('ámbitos de evaluación', () => {
     )
     const ambitos = ambitosDe(simulacion(distritos, [], alianza))
     expect(ambitos.map((a) => a.etiqueta)).toEqual([
-      'Coalición PAN-PRI · convenio',
-      'PAN · postulaciones en lo individual',
-      'PAN · paridad global',
-      'PRI · postulaciones en lo individual',
-      'PRI · paridad global',
+      'Coalición PAN-PRI',
+      'PAN: postulaciones en lo individual',
+      'PAN: paridad global',
+      'PRI: postulaciones en lo individual',
+      'PRI: paridad global',
     ])
     // Los cuatro distritos fuera del convenio aparecen una vez por integrante.
     expect(ambitos[1].distritos).toHaveLength(4)
@@ -425,7 +441,7 @@ describe('ámbitos de evaluación', () => {
       p <= 8 ? PARTIDO.PRI : 'fuera',
     )
     const ambitos = ambitosDe(simulacion(distritos, [], alianza))
-    const huerfanos = ambitos.find((a) => a.etiqueta === 'PRI · postulaciones en lo individual')!
+    const huerfanos = ambitos.find((a) => a.etiqueta === 'PRI: postulaciones en lo individual')!
 
     expect(huerfanos.distritos).toHaveLength(7)
     // Renumerados del 1 al 7, no en las posiciones 9 a 15 del ranking de quince.
@@ -453,8 +469,8 @@ describe('ámbitos de evaluación', () => {
     const alianza = coalicion(PARTIDO.PRI, PARTIDO.PAN)
     const distritos = repartir(tablero('...............', {}, alianza), () => 'fuera')
     const ambitos = ambitosDe(simulacion(distritos, [], alianza))
-    const pri = ambitos.find((a) => a.etiqueta === 'PRI · postulaciones en lo individual')!
-    const pan = ambitos.find((a) => a.etiqueta === 'PAN · postulaciones en lo individual')!
+    const pri = ambitos.find((a) => a.etiqueta === 'PRI: postulaciones en lo individual')!
+    const pan = ambitos.find((a) => a.etiqueta === 'PAN: postulaciones en lo individual')!
     const posicionDe = (ambito: Ambito, id: number) =>
       ambito.distritos.find((d) => d.id_distrito === id)!.posicion_rentabilidad
     // El Distrito XV es el más rentable para el PRI y de los peores para el PAN.
@@ -488,7 +504,7 @@ describe('ámbitos de evaluación', () => {
     )
     const ambitos = ambitosDe(simulacion(distritos, [], alianza))
     const convenio = ambitos[0]
-    const huerfanos = ambitos.find((a) => a.etiqueta === 'PAN · postulaciones en lo individual')!
+    const huerfanos = ambitos.find((a) => a.etiqueta === 'PAN: postulaciones en lo individual')!
 
     // El artículo 28.1 solo corre con los quince distritos del Estado; el 28.4 y
     // el 28.5 no están condicionados y corren en todos los tableros.
@@ -526,7 +542,7 @@ describe('ámbitos de evaluación', () => {
 
     // Fuera del convenio no hay nada que siglar: cada integrante postula por su
     // cuenta, y el tablero individual lo dice por sí mismo.
-    const propio = ambitos.find((a) => a.etiqueta === 'PRI · postulaciones en lo individual')!
+    const propio = ambitos.find((a) => a.etiqueta === 'PRI: postulaciones en lo individual')!
     expect(propio.distritos.every((d) => d.siglado === null)).toBe(true)
   })
 })
@@ -610,15 +626,16 @@ describe('distritos del convenio sin postulación', () => {
     )
   }
 
-  it('una coalición acordada como total lo sigue siendo, con su exención', () => {
+  it('una coalición acordada como total lo sigue siendo, sin registro por partido', () => {
     const estado = simulacion(retirar(todoEnConvenio(alianza), [14, 15]), [], alianza)
     const integracion = integracionDelConvenio(estado)
     expect(integracion?.cumple).toBe(true)
     expect(integracion?.mensaje).toContain('Coalición Total')
     expect(integracion?.mensaje).toContain('En 2 distritos del convenio no se postula')
-    // El artículo 20.2 sigue relevando a los integrantes.
-    const resultados = ambitosDe(estado).flatMap((a) => evaluarMR(a))
-    expect(resultados.filter((r) => r.regla === 'Paridad global del partido')).toHaveLength(2)
+    // El artículo 20.2 sigue midiendo la paridad solo sobre el conjunto.
+    const ambitos = ambitosDe(estado)
+    expect(ambitos.some((a) => a.tipo === 'consolidado')).toBe(false)
+    expect(ambitos[0].coalicionTotal).toBe(true)
   })
 
   it('una candidatura común acordada como total lo sigue siendo', () => {
@@ -660,7 +677,7 @@ describe('distritos del convenio sin postulación', () => {
     const estado = simulacion(retirar(todoEnConvenio(alianza), [11, 12, 13, 14, 15]), [], alianza)
     const sinDerecho = umbralRegistroRP(ambitosDe(estado), PARTIDO.PAN)
     expect(sinDerecho.mensaje).toContain('postula en 10 distritos')
-    expect(sinDerecho.mensaje).toContain('no tiene derecho a Lista "A"')
+    expect(sinDerecho.mensaje).toContain('No tiene derecho a Lista "A"')
     // Y con los quince postulados, sí lo tiene.
     const completo = simulacion(todoEnConvenio(alianza), [], alianza)
     expect(umbralRegistroRP(ambitosDe(completo), PARTIDO.PAN).mensaje).not.toContain(
@@ -684,40 +701,43 @@ describe('paridad general', () => {
     expect(resultado.gravedad).toBe('por-completar')
   })
 
-  it('admite la fórmula sobrante para cualquier género: siete mujeres y ocho hombres', () => {
-    // Criterio del Consejo General: con quince distritos, 7 u 8 de cada género.
-    const resultado = paridadGeneral(ambitoDe(tablero('MMMHH MMMHH MHHHH')))
-    expect(resultado.cumple).toBe(true)
-    expect(resultado.mensaje).toContain('7 de 15')
-    expect(resultado.mensaje).toContain('entre 7 y 8')
-  })
-
-  it('pone techo a las mujeres: nueve de quince exceden', () => {
-    const resultado = paridadGeneral(ambitoDe(tablero('MMMMM MMMMH HHHHH')))
-    expect(resultado.cumple).toBe(false)
-    expect(resultado.gravedad).toBe('sustitucion')
-    expect(resultado.mensaje).toContain('El máximo de 8')
-    expect(resultado.mensaje).toContain('hay 9 fórmulas de mujeres y 6 de hombres')
-  })
-
-  it('el techo de mujeres no se repara llenando huecos', () => {
-    // Nueve mujeres con distritos vacíos: el máximo es de ocho sobre los quince,
-    // y ningún hombre que se agregue lo baja.
-    expect(paridadGeneral(ambitoDe(tablero('MMMMM MMMM. .....'))).gravedad).toBe('sustitucion')
-  })
-
-  it('con la lectura anterior siete mujeres no alcanzan y no hay techo', () => {
-    const pisoMujeres = { ...CRITERIOS_LEY, margenParidad: 'pisoMujeres' } as const
-    const siete = paridadGeneral(ambitoDe(tablero('MMMHH MMMHH MHHHH')), pisoMujeres)
+  it('exige al menos ocho de quince y no pone techo (artículo 23.1)', () => {
+    const siete = paridadGeneral(ambitoDe(tablero('MMMHH MMMHH MHHHH')))
     expect(siete.cumple).toBe(false)
     expect(siete.mensaje).toContain('El mínimo de 8')
-    const nueve = paridadGeneral(ambitoDe(tablero('MMMMM MMMMH HHHHH')), pisoMujeres)
+    const nueve = paridadGeneral(ambitoDe(tablero('MMMMM MMMMH HHHHH')))
     expect(nueve.cumple).toBe(true)
     expect(nueve.mensaje).toContain('mínimo 8')
   })
 
+  describe('con el criterio del 7 u 8', () => {
+    const acotado = { ...CRITERIOS_LEY, margenParidad: 'acotado' } as const
+
+    it('admite la fórmula sobrante para cualquier género: siete mujeres y ocho hombres', () => {
+      const resultado = paridadGeneral(ambitoDe(tablero('MMMHH MMMHH MHHHH')), acotado)
+      expect(resultado.cumple).toBe(true)
+      expect(resultado.mensaje).toContain('7 de 15')
+      expect(resultado.mensaje).toContain('entre 7 y 8')
+    })
+
+    it('pone techo a las mujeres: nueve de quince exceden', () => {
+      const resultado = paridadGeneral(ambitoDe(tablero('MMMMM MMMMH HHHHH')), acotado)
+      expect(resultado.cumple).toBe(false)
+      expect(resultado.gravedad).toBe('sustitucion')
+      expect(resultado.mensaje).toContain('El máximo de 8')
+      expect(resultado.mensaje).toContain('hay 9 fórmulas de mujeres y 6 de hombres')
+    })
+
+    it('el techo de mujeres no se repara llenando huecos', () => {
+      // Nueve mujeres con distritos vacíos: el máximo es de ocho sobre los
+      // quince, y ningún hombre que se agregue lo baja.
+      const resultado = paridadGeneral(ambitoDe(tablero('MMMMM MMMM. .....')), acotado)
+      expect(resultado.gravedad).toBe('sustitucion')
+    })
+  })
+
   it('sigue siendo subsanable con el tablero lleno: la vía es sustituir', () => {
-    // Seis mujeres y nueve hombres en los quince distritos. El mínimo de siete no
+    // Seis mujeres y nueve hombres en los quince distritos. El mínimo de ocho no
     // está cumplido, pero la ley no lo tiene por irreparable: obliga al Instituto
     // a fijar plazo para sustituir antes de cancelar nada.
     const resultado = paridadGeneral(ambitoDe(tablero('MMMHH MMHHH MHHHH')))
@@ -729,7 +749,7 @@ describe('paridad general', () => {
 
   it('avisa de que llenar los huecos no bastará, antes de que se acaben', () => {
     // Diez distritos ocupados por hombres y cinco vacíos: aunque los cinco se
-    // llenen con mujeres, cinco no llega a siete.
+    // llenen con mujeres, cinco no llega a ocho.
     const resultado = paridadGeneral(ambitoDe(tablero('HHHHH HHHHH .....')))
     expect(resultado.gravedad).toBe('sustitucion')
     expect(resultado.mensaje).toContain('no bastan')
@@ -743,7 +763,6 @@ describe('paridad general', () => {
       'HHHHH HHHHH HHHHH',
       'MMMHH MMHHH MHHHH',
       'HHHHH HHHHH .....',
-      'MMMMM MMMMH HHHHH',
     ]
     for (const patron of conHueco) {
       expect(paridadGeneral(ambitoDe(tablero(patron))).gravedad).toBe('por-completar')
@@ -759,26 +778,28 @@ describe('paridad general', () => {
   })
 
   it('mide el mínimo sobre el registro del partido, no sobre los quince', () => {
+    // Coalición parcial: PAN sigla cuatro y postula por su cuenta el quince.
+    // Tres mujeres de cinco cumplen su mínimo; sobre los quince no alcanzarían.
     const alianza = coalicion(PARTIDO.PRI, PARTIDO.PAN)
-    const distritos = repartir(tablero('MMHHH HHHHH HHHHH', {}, alianza), (p) =>
-      p <= 4 ? PARTIDO.PRI : PARTIDO.PAN,
+    const distritos = repartir(tablero('MMMHH HHHHH HHHHH', {}, alianza), (p) =>
+      p <= 4 ? PARTIDO.PAN : p === 15 ? 'fuera' : PARTIDO.PRI,
     )
-    const pri = ambitosDe(simulacion(distritos, [], alianza)).find(
-      (a) => a.tipo === 'consolidado' && a.partido === PARTIDO.PRI,
+    const pan = ambitosDe(simulacion(distritos, [], alianza)).find(
+      (a) => a.tipo === 'consolidado' && a.partido === PARTIDO.PAN,
     )!
-    expect(paridadGeneral(pri).mensaje).toContain('2 de 4')
-    expect(paridadGeneral(pri).cumple).toBe(true)
+    expect(paridadGeneral(pan).mensaje).toContain('3 de 5')
+    expect(paridadGeneral(pan).cumple).toBe(true)
   })
 
-  it('con un universo impar deja libre la fórmula sobrante', () => {
+  it('con un universo impar exige la mitad redondeada hacia arriba', () => {
     const alianza = coalicion(PARTIDO.PRI, PARTIDO.PAN)
-    // Trece distritos en convenio: 6 o 7 de cada género, así que el mínimo es 6.
+    // Trece distritos en convenio: 6.5 se redondea a 7.
     const distritos = repartir(tablero('...............', {}, alianza), (p) =>
       p <= 13 ? PARTIDO.PRI : 'fuera',
     )
     const convenio = ambitosDe(simulacion(distritos, [], alianza))[0]
     expect(convenio.distritos).toHaveLength(13)
-    expect(paridadGeneral(convenio).mensaje).toContain('mínimo de 6')
+    expect(paridadGeneral(convenio).mensaje).toContain('mínimo de 7')
   })
 
   it('en coalición total la paridad se verifica solo sobre el convenio', () => {
@@ -792,14 +813,12 @@ describe('paridad general', () => {
     const resultados = ambitosDe(simulacion(distritos, [], alianza)).flatMap((a) => evaluarMR(a))
     const generales = resultados.filter((r) => r.regla.startsWith('Paridad general'))
     expect(generales).toHaveLength(1)
-    expect(generales[0].alcance).toBe('Coalición PAN-PRI · convenio')
+    expect(generales[0].alcance).toBe('Coalición PAN-PRI')
     expect(generales[0].cumple).toBe(true)
-
-    // Y cada integrante recibe la explicación de por qué no se le mide.
-    const exenciones = resultados.filter((r) => r.regla === 'Paridad global del partido')
-    expect(exenciones).toHaveLength(2)
-    expect(exenciones.every((r) => r.cumple)).toBe(true)
-    expect(exenciones[0].mensaje).toContain('distribuye libremente')
+    // Se dice una vez, en el convenio, que esa paridad es la de todos.
+    expect(generales[0].mensaje).toContain('cuenta para todos los integrantes')
+    // Ningún desglose por partido: ni regla ni sección.
+    expect(resultados.every((r) => r.alcance === 'Coalición PAN-PRI')).toBe(true)
   })
 
   it('en coalición parcial cada integrante vuelve a responder por su paridad', () => {
@@ -812,11 +831,12 @@ describe('paridad general', () => {
       .filter((r) => r.regla.startsWith('Paridad general'))
       .map((r) => r.alcance)
     expect(alcances).toEqual([
-      'Coalición PAN-PRI · convenio',
-      'PAN · paridad global',
-      'PRI · paridad global',
+      'Coalición PAN-PRI',
+      'PAN: paridad global',
+      'PRI: paridad global',
     ])
-    expect(resultados.some((r) => r.regla === 'Paridad global del partido')).toBe(false)
+    const convenio = resultados.find((r) => r.alcance === 'Coalición PAN-PRI')!
+    expect(convenio.mensaje).not.toContain('cuenta para todos los integrantes')
   })
 
   it('la candidatura común no exime a sus integrantes aunque abarque todo', () => {
@@ -828,7 +848,6 @@ describe('paridad general', () => {
     )
     const resultados = ambitosDe(simulacion(distritos, [], comun)).flatMap((a) => evaluarMR(a))
     expect(resultados.filter((r) => r.regla.startsWith('Paridad general'))).toHaveLength(3)
-    expect(resultados.some((r) => r.regla === 'Paridad global del partido')).toBe(false)
   })
 
   describe('candidatura común: el convenio no se reparte entre los partidos (artículo 20.3)', () => {
@@ -881,8 +900,8 @@ describe('paridad general', () => {
       )
       const { paridad, registro } = evaluar(distritos)
       expect(registro(PARTIDO.PRI).distritos).toHaveLength(15)
-      expect(paridad('Candidatura Común PAN-PRI · convenio').cumple).toBe(true)
-      const pri = paridad('PRI · paridad global')
+      expect(paridad('Candidatura Común PAN-PRI').cumple).toBe(true)
+      const pri = paridad('PRI: paridad global')
       expect(pri.cumple).toBe(true)
       expect(pri.mensaje).toContain('PRI no postula distritos por su cuenta')
       expect(pri.mensaje).toContain('8 de 15')
@@ -895,9 +914,9 @@ describe('paridad general', () => {
         p <= 8 ? PARTIDO.PRI : PARTIDO.PAN,
       )
       const { paridad } = evaluar(distritos)
-      expect(paridad('Candidatura Común PAN-PRI · convenio').cumple).toBe(false)
-      expect(paridad('PRI · paridad global').cumple).toBe(false)
-      expect(paridad('PAN · paridad global').cumple).toBe(false)
+      expect(paridad('Candidatura Común PAN-PRI').cumple).toBe(false)
+      expect(paridad('PRI: paridad global').cumple).toBe(false)
+      expect(paridad('PAN: paridad global').cumple).toBe(false)
     })
 
     it('en candidatura común parcial suma el convenio y lo que postula por su cuenta', () => {
@@ -910,15 +929,15 @@ describe('paridad general', () => {
         ),
       )
       const { paridad, registro } = evaluar(distritos)
-      expect(paridad('Candidatura Común PAN-PRI · convenio').cumple).toBe(true)
+      expect(paridad('Candidatura Común PAN-PRI').cumple).toBe(true)
 
       expect(registro(PARTIDO.PAN).distritos).toHaveLength(15)
-      const pan = paridad('PAN · paridad global')
+      const pan = paridad('PAN: paridad global')
       expect(pan.cumple).toBe(false)
       expect(pan.mensaje).toContain('Cuenta las candidaturas comunes y 3 distritos que PAN')
 
       expect(registro(PARTIDO.PRI).distritos).toHaveLength(12)
-      const pri = paridad('PRI · paridad global')
+      const pri = paridad('PRI: paridad global')
       expect(pri.cumple).toBe(true)
       expect(pri.mensaje).toContain('PRI no postula distritos por su cuenta')
     })
@@ -934,7 +953,7 @@ describe('paridad general', () => {
       const { paridad, registro } = evaluar(distritos, alianza)
       expect(registro(PARTIDO.PAN).distritos).toHaveLength(9)
       expect(registro(PARTIDO.PAN).candidaturaComun).toBeUndefined()
-      expect(paridad('PAN · paridad global').mensaje).not.toContain('candidaturas comunes')
+      expect(paridad('PAN: paridad global').mensaje).not.toContain('candidaturas comunes')
     })
 
     it('el encabezado de la Lista «A» mira el mismo universo', () => {
@@ -947,6 +966,25 @@ describe('paridad general', () => {
       const pri = ambitosRP(estado).find((a) => a.partido === PARTIDO.PRI)!
       expect(pri.distritosMR).toHaveLength(15)
     })
+  })
+
+  it('en coalición total el encabezado de cada Lista «A» mira la coalición, no el siglado', () => {
+    // Coalición con 8 mujeres y 7 hombres. PAN sigla 8 distritos con 2 mujeres;
+    // PRI, 7 con 6 mujeres. Por siglado, PAN encabezaría con mujer y PRI con
+    // hombre. Pero en coalición total el siglado es un acuerdo interno: los dos
+    // parten del 8-7 de la coalición y encabezan con hombre.
+    const alianza = coalicion(PARTIDO.PRI, PARTIDO.PAN)
+    const distritos = repartir(tablero('MMHHHHHH MMMMMMH', {}, alianza), (p) =>
+      p <= 8 ? PARTIDO.PAN : PARTIDO.PRI,
+    )
+    const estado = simulacion(distritos, [lista(PARTIDO.PAN, 'MHMHM'), lista(PARTIDO.PRI, 'MHMHM')], alianza)
+    for (const ambito of ambitosRP(estado)) {
+      expect(ambito.distritosMR).toHaveLength(15)
+      expect(generoSubrepresentado(ambito.distritosMR)).toBe('Hombre')
+      const encabezado = encabezadoCompensatorioRP(ambito)
+      expect(encabezado.cumple).toBe(false)
+      expect(encabezado.mensaje).toContain('la Coalición PAN-PRI')
+    }
   })
 
   it('el partido que compite solo la mide una vez, no dos', () => {
@@ -965,7 +1003,7 @@ describe('paridad general', () => {
       (a) => a.tipo === 'consolidado' && a.partido === PARTIDO.PRI,
     )!
     expect(pri.distritos).toHaveLength(15)
-    expect(paridadGeneral(pri).mensaje).toContain('mínimo de 7')
+    expect(paridadGeneral(pri).mensaje).toContain('mínimo de 8')
   })
 })
 
@@ -977,7 +1015,7 @@ describe('paridad de bloques', () => {
       p <= 8 ? PARTIDO.PRI : 'fuera',
     )
     const huerfanos = ambitosDe(simulacion(conMujeres, [], alianza)).find(
-      (a) => a.etiqueta === 'PAN · postulaciones en lo individual',
+      (a) => a.etiqueta === 'PAN: postulaciones en lo individual',
     )!
     const alta = regla(paridadBloques(huerfanos), 'Paridad del bloque Alta')
     expect(alta.gravedad).toBe('sustitucion')
@@ -1046,7 +1084,7 @@ describe('mayoría femenina en bloques impares', () => {
       p >= primero ? 'fuera' : PARTIDO.PRI,
     )
     const orden = ambitosDe(simulacion(base, [], alianza)).find(
-      (a) => a.etiqueta === 'PAN · postulaciones en lo individual',
+      (a) => a.etiqueta === 'PAN: postulaciones en lo individual',
     )!
     const idPorPosicion = new Map(
       orden.distritos.map((d) => [d.posicion_rentabilidad, d.id_distrito]),
@@ -1060,7 +1098,7 @@ describe('mayoría femenina en bloques impares', () => {
         : d
     })
     return ambitosDe(simulacion(distritos, [], alianza)).find(
-      (a) => a.etiqueta === 'PAN · postulaciones en lo individual',
+      (a) => a.etiqueta === 'PAN: postulaciones en lo individual',
     )!
   }
 
@@ -1163,44 +1201,98 @@ describe('cuotas', () => {
     const resultados = evaluarSimulacion(simulacion(distritos, [], alianza))
     const joven = resultados.filter((r) => r.regla === 'Medida compensatoria de personas jóvenes')
     // Una sola evaluación, la del convenio, y cumplida. Ningún partido responde
-    // por su cuenta: es el artículo 53.1 frente al 54.
+    // por su cuenta: es el artículo 54.2.
     expect(joven).toHaveLength(1)
-    expect(joven[0].alcance).toBe('Coalición PAN-PRI · convenio')
+    expect(joven[0].alcance).toBe('Coalición PAN-PRI')
     expect(joven[0].cumple).toBe(true)
+    expect(joven[0].mensaje).toContain('Cuenta para todos los integrantes')
   })
 
-  it('mide la proporción del artículo 27.1.V en el tablero individual', () => {
-    // El convenio siempre exige una; los huérfanos, una por cada quince
-    // distritos redondeada. El umbral cae en ocho.
-    const conFuera = (cuantos: number) => {
-      const alianza = coalicion(PARTIDO.PRI, PARTIDO.PAN)
+  describe('artículo 54.2 en coalición parcial', () => {
+    const alianza = coalicion(PARTIDO.PRI, PARTIDO.PAN)
+    /** PRI sigla lo de dentro; los `cuantos` últimos quedan fuera del convenio. */
+    function conFuera(cuantos: number, ajustes: Record<number, TokenFormula> = {}) {
       const primero = 15 - cuantos + 1
-      const distritos = repartir(tablero('...............', {}, alianza), (p) =>
+      return repartir(tablero('...............', ajustes, alianza), (p) =>
         p >= primero ? 'fuera' : PARTIDO.PRI,
       )
-      return ambitosDe(simulacion(distritos, [], alianza)).find(
-        (a) => a.etiqueta === 'PAN · postulaciones en lo individual',
-      )!
     }
-    expect(minimoJovenes(conFuera(11))).toBe(1)
-    expect(minimoJovenes(conFuera(8))).toBe(1)
-    expect(minimoJovenes(conFuera(7))).toBe(0)
-    expect(minimoJovenes(conFuera(2))).toBe(0)
-  })
+    function joven(distritos: DistritoActivo[], alcance: string) {
+      return ambitosDe(simulacion(distritos, [], alianza))
+        .filter((a) => a.etiqueta === alcance)
+        .map(cuotaJoven)[0]
+    }
+    function declina(distritos: DistritoActivo[], partido: IdPartido): DistritoActivo[] {
+      return distritos.map((d) =>
+        d.postulacion.modo === 'fuera'
+          ? {
+              ...d,
+              postulacion: {
+                modo: 'fuera' as const,
+                formulas: { ...d.postulacion.formulas, [partido]: 'sin-postular' as const },
+              },
+            }
+          : d,
+      )
+    }
 
-  it('da por cumplida la cuota joven cuando es matemáticamente inaplicable', () => {
-    const alianza = coalicion(PARTIDO.PRI, PARTIDO.PAN)
-    const distritos = repartir(tablero('...............', {}, alianza), (p) =>
-      p > 8 ? 'fuera' : PARTIDO.PRI,
-    )
-    const huerfanos = ambitosDe(simulacion(distritos, [], alianza)).find(
-      (a) => a.etiqueta === 'PAN · postulaciones en lo individual',
-    )!
-    // Siete distritos: 7/15 redondea a cero.
-    expect(huerfanos.distritos).toHaveLength(7)
-    const resultado = cuotaJoven(huerfanos)
-    expect(resultado.cumple).toBe(true)
-    expect(resultado.mensaje).toContain('No aplicable')
+    it('sin fórmula joven en el convenio, cada tablero individual debe una, sin proporción', () => {
+      // El 54.2 manda cumplir «dicha postulación» en los registros fuera del
+      // convenio: la del 54.1, cuando menos una, tenga el tablero los distritos
+      // que tenga.
+      const tableroPan = (cuantos: number) =>
+        ambitosDe(simulacion(conFuera(cuantos), [], alianza)).find(
+          (a) => a.etiqueta === 'PAN: postulaciones en lo individual',
+        )!
+      expect(minimoJovenes(tableroPan(11))).toBe(1)
+      expect(minimoJovenes(tableroPan(7))).toBe(1)
+      expect(minimoJovenes(tableroPan(2))).toBe(1)
+      const pan = joven(conFuera(7), 'PAN: postulaciones en lo individual')
+      expect(pan.cumple).toBe(false)
+      expect(pan.mensaje).toContain('PAN debe postularla en sus distritos fuera del convenio')
+    })
+
+    it('con fórmula joven en el convenio, los tableros individuales no deben nada', () => {
+      const distritos = conFuera(7, { 3: formula(JOVEN) })
+      for (const alcance of [
+        'Coalición PAN-PRI',
+        'PAN: postulaciones en lo individual',
+        'PRI: postulaciones en lo individual',
+      ]) {
+        expect(joven(distritos, alcance).cumple).toBe(true)
+      }
+      expect(joven(distritos, 'PAN: postulaciones en lo individual').mensaje).toContain(
+        'Cumplida por la fórmula integrada por personas jóvenes del convenio',
+      )
+    })
+
+    it('el convenio sin fórmula joven no incumple si todos postulan fuera', () => {
+      // La obligación pasa a cada integrante, no se queda en el convenio.
+      const convenio = joven(conFuera(7), 'Coalición PAN-PRI')
+      expect(convenio.cumple).toBe(true)
+      expect(convenio.mensaje).toContain('Cada integrante debe postularla')
+    })
+
+    it('si un integrante no postula fuera, la fórmula debe ir en el convenio', () => {
+      // PRI declina los siete de fuera: no tiene registros donde cumplir.
+      const distritos = declina(conFuera(7), PARTIDO.PRI)
+      const convenio = joven(distritos, 'Coalición PAN-PRI')
+      expect(convenio.cumple).toBe(false)
+      expect(convenio.mensaje).toContain('PRI no postula fuera del convenio')
+      // Una fórmula joven en el convenio resuelve a los dos.
+      const resuelto = declina(conFuera(7, { 3: formula(JOVEN) }), PARTIDO.PRI)
+      expect(joven(resuelto, 'Coalición PAN-PRI').cumple).toBe(true)
+      expect(joven(resuelto, 'PAN: postulaciones en lo individual').cumple).toBe(true)
+    })
+
+    it('en coalición total el convenio siempre la exige', () => {
+      const distritos = repartir(tablero('...............', {}, alianza), (p) =>
+        p <= 8 ? PARTIDO.PRI : PARTIDO.PAN,
+      )
+      const convenio = joven(distritos, 'Coalición PAN-PRI')
+      expect(convenio.cumple).toBe(false)
+      expect(convenio.mensaje).not.toContain('no postula fuera')
+    })
   })
 
   it('exige fórmula joven propia cuando el partido postula solo en once distritos', () => {
@@ -1210,7 +1302,7 @@ describe('cuotas', () => {
       p > 4 ? 'fuera' : PARTIDO.PRI,
     )
     const huerfanos = ambitosDe(simulacion(distritos, [], alianza)).find(
-      (a) => a.etiqueta === 'PAN · postulaciones en lo individual',
+      (a) => a.etiqueta === 'PAN: postulaciones en lo individual',
     )!
     expect(huerfanos.distritos).toHaveLength(11)
     const resultado = cuotaJoven(huerfanos)
@@ -1302,7 +1394,7 @@ describe('umbral de registro para RP', () => {
 
   it('se agrupa con la Lista "A", que es lo que habilita', () => {
     const resultado = umbralRegistroRP(conHuella(12, { convenio: true }), PARTIDO.PAN)
-    expect(resultado.alcance).toBe('PAN · Lista "A"')
+    expect(resultado.alcance).toBe('PAN: Lista "A"')
     expect(resultado.ambito).toBe('RP')
   })
 
@@ -1378,8 +1470,8 @@ describe('umbral de registro para RP', () => {
     const resultado = umbralRegistroRP(ambitosDe(postulaEn(10)), PARTIDO.PAN, 0)
     expect(resultado.cumple).toBe(true)
     expect(resultado.gravedad).toBeUndefined()
-    expect(resultado.mensaje).toContain('no tiene derecho a Lista')
-    expect(resultado.mensaje).toContain('no es un requisito de registro')
+    expect(resultado.mensaje).toContain('No tiene derecho a Lista')
+    expect(resultado.mensaje).toContain('Su postulación de mayoría relativa es válida')
   })
 
   it('no deja cerrar una Lista "A" a la que no se tiene derecho', () => {
@@ -1640,7 +1732,7 @@ describe('dictamen', () => {
         .filter((r) => r.ambito === 'RP')
         .map((r) => r.alcance),
     )
-    expect([...alcances]).toEqual(['PAN · Lista "A"', 'PRI · Lista "A"'])
+    expect([...alcances]).toEqual(['PAN: Lista "A"', 'PRI: Lista "A"'])
   })
 })
 
@@ -1706,20 +1798,19 @@ describe('recuento de fórmulas y candidaturas', () => {
     expect(grupo).toMatchObject({ formulas: 1, candidaturas: 3, sinAcreditar: 1 })
   })
 
-  it('en coalición total solo el convenio lleva mínimo propio', () => {
+  it('en coalición total solo cuenta el convenio', () => {
     const alianza = coalicion(PARTIDO.PRI, PARTIDO.PAN)
     // PRI sigla ocho distritos; PAN, siete. Nada queda fuera del convenio.
     const distritos = repartir(tablero('MMMMHHHH HHHHHHH', {}, alianza), (p) =>
       p <= 8 ? PARTIDO.PRI : PARTIDO.PAN,
     )
     const { paridad } = recuentoDe(simulacion(distritos, [], alianza))
-    // El artículo 20.2 verifica la paridad exclusivamente sobre el conjunto.
+    // El artículo 20.2 verifica la paridad exclusivamente sobre el conjunto: una
+    // sola tira, sin desglose por partido.
     expect(paridad.map((f) => [f.siglas, f.total, f.minimo, f.maximo])).toEqual([
-      ['Convenio', 15, 7, 8],
-      ['PAN', 7, null, null],
-      ['PRI', 8, null, null],
+      ['Convenio', 15, 8, 15],
     ])
-    expect(paridad[2].mujeres).toBe(4)
+    expect(paridad[0].mujeres).toBe(4)
   })
 
   it('en coalición parcial cada integrante recupera su mínimo propio', () => {
@@ -1816,7 +1907,7 @@ describe('criterios de interpretación', () => {
       p >= primero ? 'fuera' : PARTIDO.PRI,
     )
     const orden = ambitosDe(simulacion(base, [], alianza)).find(
-      (a) => a.etiqueta === 'PAN · postulaciones en lo individual',
+      (a) => a.etiqueta === 'PAN: postulaciones en lo individual',
     )!
     const idPorPosicion = new Map(
       orden.distritos.map((d) => [d.posicion_rentabilidad, d.id_distrito]),
@@ -1830,7 +1921,7 @@ describe('criterios de interpretación', () => {
         : d
     })
     return ambitosDe(simulacion(distritos, [], alianza), criterios).find(
-      (a) => a.etiqueta === 'PAN · postulaciones en lo individual',
+      (a) => a.etiqueta === 'PAN: postulaciones en lo individual',
     )!
   }
 
@@ -1847,7 +1938,7 @@ describe('criterios de interpretación', () => {
     it('sobre el ámbito completo mide contra los quince', () => {
       const r = paridadGeneral(aMedias, { ...CRITERIOS_LEY, denominadorParidad: 'ambito' })
       expect(r.cumple).toBe(false)
-      expect(r.mensaje).toContain('mínimo de 7')
+      expect(r.mensaje).toContain('mínimo de 8')
     })
 
     it('sobre lo registrado mide contra las ocho colocadas', () => {
@@ -1857,8 +1948,12 @@ describe('criterios de interpretación', () => {
       expect(r.mensaje).toContain('no sobre los 15 distritos')
     })
 
-    it('sobre lo registrado ningún género supera al otro por más de una', () => {
-      const criterios = { ...CRITERIOS_LEY, denominadorParidad: 'registradas' as const }
+    it('sobre lo registrado y con el 7 u 8, ningún género supera al otro por más de una', () => {
+      const criterios = {
+        ...CRITERIOS_LEY,
+        denominadorParidad: 'registradas',
+        margenParidad: 'acotado',
+      } as const
       // Tres y cuatro, en cualquier sentido: el universo impar deja libre la sobrante.
       expect(paridadGeneral(ambitoDe(tablero('MMMHHHH ........')), criterios).cumple).toBe(true)
       expect(paridadGeneral(ambitoDe(tablero('MMMMHHH ........')), criterios).cumple).toBe(true)
@@ -1866,21 +1961,21 @@ describe('criterios de interpretación', () => {
       expect(paridadGeneral(ambitoDe(tablero('MMHHHHH ........')), criterios).cumple).toBe(false)
     })
 
-    it('sobre lo registrado, más hombres reparan un exceso de mujeres', () => {
+    it('sobre lo registrado y con el 7 u 8, más hombres reparan un exceso de mujeres', () => {
       // Cinco mujeres y dos hombres exceden el máximo de cuatro sobre siete, pero
       // caben hombres en los huecos: es por completar, no por sustituir.
-      const criterios = { ...CRITERIOS_LEY, denominadorParidad: 'registradas' as const }
+      const criterios = {
+        ...CRITERIOS_LEY,
+        denominadorParidad: 'registradas',
+        margenParidad: 'acotado',
+      } as const
       const r = paridadGeneral(ambitoDe(tablero('MMMMMHH ........')), criterios)
       expect(r.cumple).toBe(false)
       expect(r.gravedad).toBe('por-completar')
     })
 
-    it('sobre lo registrado y con la lectura anterior, las mujeres no pueden ser menos', () => {
-      const criterios = {
-        ...CRITERIOS_LEY,
-        denominadorParidad: 'registradas',
-        margenParidad: 'pisoMujeres',
-      } as const
+    it('sobre lo registrado, las mujeres no pueden ser menos', () => {
+      const criterios = { ...CRITERIOS_LEY, denominadorParidad: 'registradas' } as const
       expect(paridadGeneral(ambitoDe(tablero('MMMHHHH ........')), criterios).cumple).toBe(false)
       expect(paridadGeneral(ambitoDe(tablero('MMMMHHH ........')), criterios).cumple).toBe(true)
     })
@@ -1892,7 +1987,7 @@ describe('criterios de interpretación', () => {
         ...CRITERIOS_LEY,
         denominadorParidad: 'registradas',
       }).paridad[0]
-      expect(porAmbito.minimo).toBe(7)
+      expect(porAmbito.minimo).toBe(8)
       expect(porRegistro.minimo).toBe(4)
     })
   })
@@ -2035,7 +2130,7 @@ describe('criterios de interpretación', () => {
     expect(
       criteriosFueraDeLey({
         denominadorParidad: 'registradas',
-        margenParidad: 'pisoMujeres',
+        margenParidad: 'acotado',
         aritmeticaImposible: 'blindajeProporcional',
         alcanceMenorVotacion: 'propietaria',
       }),
@@ -2094,19 +2189,20 @@ describe('ámbitos sin bloques de competitividad', () => {
   })
 
   it('el reparto sugerido llega al piso sin declarar nada irresoluble', () => {
-    // Propone el mínimo que exige la norma, no el que permite: siete y ocho.
+    // Propone el mínimo que exige la norma, no el que permite: ocho y siete.
     const propuesta = repartoNecesario(pesd)
     expect(propuesta.irresolubles).toEqual([])
-    expect(propuesta.faltan.Mujer).toBe(7)
-    expect(propuesta.faltan.Hombre).toBe(8)
+    expect(propuesta.faltan.Mujer).toBe(8)
+    expect(propuesta.faltan.Hombre).toBe(7)
   })
 
-  it('sin bloques, el reparto anuncia el exceso de mujeres ya colocado', () => {
+  it('sin bloques y con el 7 u 8, el reparto anuncia el exceso de mujeres ya colocado', () => {
     // Nueve mujeres en un tablero sin bloques: ningún hombre que se agregue las
     // devuelve al margen, y el reparto lo dice en lugar de callarlo.
     const solo = individual(PARTIDO.PESD)
     const conExceso = ambitoDe(tablero('MMMMM MMMM. .....', {}, solo), solo)
-    expect(repartoNecesario(conExceso).irresolubles).toEqual(['Paridad general de MR'])
+    const acotado = { ...CRITERIOS_LEY, margenParidad: 'acotado' } as const
+    expect(repartoNecesario(conExceso, acotado).irresolubles).toEqual(['Paridad general de MR'])
   })
 
   it('una alianza conserva los bloques aunque incluya a un partido local', () => {
@@ -2180,13 +2276,13 @@ describe('postulación parcial', () => {
   })
 
   it('mide las demás reglas sobre el ámbito reducido', () => {
-    // El margen de la paridad general baja de 7-8 a 5-6, y la medida de
-    // personas jóvenes sigue la proporción del 27.1.V.
+    // El mínimo de la paridad general baja de 8 a 6, y la medida de personas
+    // jóvenes sigue exigiendo una.
     const registro = ambitosDe(
       simulacion(sinPostularEn(tablero('...............'), RETIRADOS)),
     ).find((a) => a.tipo === 'consolidado')!
     expect(registro.distritos).toHaveLength(11)
-    expect(paridadGeneral(registro).mensaje).toContain('mínimo de 5')
+    expect(paridadGeneral(registro).mensaje).toContain('mínimo de 6')
     expect(minimoJovenes({ ...parcial(), fuera: true })).toBe(1)
   })
 
@@ -2412,13 +2508,11 @@ describe('repartoNecesario', () => {
   })
 
   it('no sacrifica la paridad de un bloque que sí tenía acomodo para llegar al piso', () => {
-    // En cinco el techo material del ámbito son dos mujeres, y con la lectura
-    // anterior el piso pedía tres. Llegar a tres obligaría a meter dos en un
-    // bloque de dos, cuyo tope es una: sería cambiar un incumplimiento por otro,
-    // y en el bloque más rentable. Con el criterio del Consejo General dos ya
-    // alcanzan, así que la prueba corre la lectura donde el choque existe.
-    const pisoMujeres = { ...CRITERIOS_LEY, margenParidad: 'pisoMujeres' } as const
-    const reparto = repartoNecesario(ambitoDe(tableroParcial(5)), pisoMujeres)
+    // En cinco el techo material del ámbito son dos mujeres, y el piso pide
+    // tres. Llegar a tres obligaría a meter dos en un bloque de dos, cuyo tope
+    // es una: sería cambiar un incumplimiento por otro, y en el bloque más
+    // rentable.
+    const reparto = repartoNecesario(ambitoDe(tableroParcial(5)))
 
     expect(reparto.faltan.Mujer).toBe(2)
     expect(reparto.irresolubles).toContain('Paridad general de MR')

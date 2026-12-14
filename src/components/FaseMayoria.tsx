@@ -183,7 +183,7 @@ function TarjetaDistrito({
               ? `No postular en el Distrito ${distrito.numero_romano}`
               : `${siglasDe(partido)} no postula en el Distrito ${distrito.numero_romano}`
           }
-          title="No postular en este distrito. Los bloques se rehacen con los distritos restantes."
+          title="No postular en este distrito. Los bloques se recalculan con los distritos restantes."
           className="text-muted-foreground hover:bg-muted hover:text-foreground focus-visible:ring-ring -mr-0.5 shrink-0 rounded p-1 transition-colors outline-none focus-visible:ring-[3px]"
         >
           <IconMapPinOff className="size-3.5" />
@@ -204,7 +204,7 @@ function TarjetaDistrito({
           {distrito.mayoria_indigena && (
             <span
               className="flex items-center gap-0.5"
-              title="Distrito de mayor población indígena. Postular ahí una fórmula integrada por personas indígenas es optativo (artículo 55.1), no un requisito."
+              title="Distrito de mayor población indígena. Postular una fórmula integrada por personas indígenas es optativo (artículo 55.1)."
             >
               <IconFeather className="size-3" aria-hidden />
               Personas indígenas
@@ -228,7 +228,7 @@ function TarjetaDistrito({
               onQuitar={() => devolverABandeja(asignada.id)}
             />
           ) : (
-            <p className="text-muted-foreground py-1 text-center text-sm">Suelta una fórmula</p>
+            <p className="text-muted-foreground py-1 text-center text-sm">Suelte una fórmula aquí</p>
           )}
         </div>
       ) : (
@@ -326,7 +326,7 @@ function SinPostular({
                     : alternarPostulacionIndividual(distrito.id_distrito, partido)
                 }
                 aria-label={`Volver a postular en el Distrito ${distrito.numero_romano}`}
-                title={`${distrito.cabecera} · Devolver este distrito a la postulación`}
+                title={`${distrito.cabecera}: devolver este distrito a la postulación`}
                 className="text-muted-foreground hover:border-foreground/30 hover:text-foreground focus-visible:ring-ring flex items-center gap-1 rounded-md border border-dashed px-2 py-1 text-xs transition-colors outline-none focus-visible:ring-[3px]"
               >
                 <IconArrowBackUp className="size-3.5" aria-hidden />
@@ -427,16 +427,16 @@ function Tablero({
             alianza, que es lo que ordena el artículo 26.2.
           */}
           {ambito.fuera
-            ? ` · orden de rentabilidad propio de ${siglasDe(ambito.partido!)}, con su porcentaje individual`
+            ? ` | orden de rentabilidad con el porcentaje individual de ${siglasDe(ambito.partido!)}`
             : integrantes.length > 1
-              ? ' · orden de rentabilidad de la postulación conjunta, sumando el porcentaje de cada integrante'
-              : ' · orden de rentabilidad con su porcentaje del PEL 2023-2024'}
+              ? ' | orden de rentabilidad con la suma del porcentaje de cada integrante'
+              : ' | orden de rentabilidad con su porcentaje del PEL 2023-2024'}
         </CardDescription>
       </CardHeader>
       <CardContent className="relative">
         {ambito.distritos.length === 0 ? (
           <p className="text-muted-foreground py-6 text-center text-sm">
-            Todavía no hay distritos en este ámbito. Se reparten en la Fase 1.
+            Todavía no hay distritos en este ámbito. Repártalos en la primera etapa.
           </p>
         ) : !ambito.conBloques ? (
           /*
@@ -549,13 +549,13 @@ function Tablero({
 /**
  * Rótulo de la pestaña, con la cuenta de distritos que la ley separa.
  *
- * Una pestaña es un nombre, no una oración: el ámbito completo —«PAN ·
- * postulaciones en lo individual»— lo dice el encabezado del tablero que se abre
- * debajo, así que aquí basta con distinguirlo del convenio.
+ * Una pestaña es un nombre, no una oración: el ámbito completo lo dice el
+ * encabezado del tablero que se abre debajo, así que aquí basta con distinguirlo
+ * del convenio.
  *
  * De qué partido es la pestaña es lo único que no puede encogerse. Todo lo que
  * identifica lleva `shrink-0` y el calificativo es lo que cede: en el peor de los
- * anchos se lee «PAN · indiv… 3», nunca «PA 3». Antes era al revés, porque el
+ * anchos se lee «PAN indiv… 3», nunca «PA 3». Antes era al revés, porque el
  * `truncate` de las siglas era lo único elástico de la fila.
  */
 function Rotulo({ ambito, enAlianza }: { ambito: Ambito; enAlianza: boolean }) {
@@ -576,7 +576,7 @@ function Rotulo({ ambito, enAlianza }: { ambito: Ambito; enAlianza: boolean }) {
     <>
       <EtiquetaPartido partido={ambito.partido!} tamano="sm" className="shrink-0" />
       {ambito.fuera && (
-        <span className="text-muted-foreground min-w-0 truncate">· individual</span>
+        <span className="text-muted-foreground min-w-0 truncate">individual</span>
       )}
       {cuenta}
     </>

@@ -150,7 +150,7 @@ export function EditorFormula({
       <p className="text-muted-foreground border-t pt-3 text-sm leading-snug">
         {cuotas.length > 0 ? (
           <>
-            Acreditará: <span className="text-foreground font-medium">{cuotas.join(' · ')}</span>
+            Acreditará: <span className="text-foreground font-medium">{cuotas.join(', ')}</span>
           </>
         ) : esViaOrdinaria(previa) ? (
           <>

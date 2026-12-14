@@ -12,7 +12,7 @@
 > Lo que el motor todavía **no** resuelve, porque depende de una lectura que
 > nadie ha fijado, está en [pendientes-juridicos.md](pendientes-juridicos.md).
 
-El motor evalúa **17 reglas**: 8 obligatorias, 1 optativa y 8 condicionadas a un supuesto. Cada una devuelve si se cumple, un mensaje y el artículo que la sostiene. El dictamen de la interfaz y el documento en PDF imprimen exactamente eso.
+El motor evalúa **16 reglas**: 8 obligatorias, 1 optativa y 7 condicionadas a un supuesto. Cada una devuelve si se cumple, un mensaje y el artículo que la sostiene. El dictamen de la interfaz y el documento en PDF imprimen exactamente eso.
 
 ## Cómo se lee un incumplimiento
 
@@ -36,7 +36,8 @@ medir por separado y que **no se acumulan entre sí** (artículo 28.8):
   individual de cada partido que postula fuera de él. Cada uno renumera sus distritos desde 1 y
   los reparte de nuevo en tres bloques.
 - **Registro consolidado** — todo lo que un partido postula, dentro y fuera del convenio. Es
-  donde se mide su cincuenta por ciento.
+  donde se mide su cincuenta por ciento. En coalición total no existe: la paridad se mide solo
+  sobre el convenio y cuenta para todos los integrantes (artículo 20.2.I).
 - **Lista «A»** — las cinco posiciones de representación proporcional de cada partido.
 
 ## Medidas compensatorias: qué obliga y qué no
@@ -143,23 +144,9 @@ Artículo 23, numeral 2 de los Lineamientos. Los bloques de competitividad no ap
 
 ### Paridad general de MR
 
-**Obligatoria.** Ningún género por encima de la mitad redondeada hacia arriba. Con quince distritos, 7 u 8 fórmulas encabezadas por mujeres.
+**Obligatoria.** Al menos la mitad redondeada hacia arriba de fórmulas encabezadas por mujeres, sin techo. Con quince distritos, 8 o más.
 
-**Se mide sobre:** El convenio de una alianza, y el registro consolidado de cada partido. En coalición, lo que sigla más lo que postula por su cuenta; en candidatura común, todas las candidaturas comunes más lo que postula por su cuenta.
-
-<details><summary>Fundamento</summary>
-
-Artículo 23, numeral 1 de los Lineamientos: se deberán postular candidaturas considerando por lo menos 50% de fórmulas del género femenino. Artículo 20, numeral 2, fracción I y II: en coalición total la paridad se verifica exclusivamente sobre el conjunto de la coalición y los partidos distribuyen los géneros libremente en los distritos que siglan; en coalición parcial o flexible el convenio debe ser paritario y, además, cada integrante garantiza su propia paridad global sumando lo que sigla más sus registros individuales. Artículo 20, numeral 3, fracciones I y II: en candidatura común la paridad se exige sobre el total de las candidaturas postuladas de forma conjunta en el convenio, y cada partido asegura su paridad global sumando esos espacios a sus postulaciones individuales fuera de él.
-
-</details>
-
-### Paridad global del partido
-
-**Condicionada.** Nada: es la exención. En coalición total la paridad se verifica exclusivamente sobre el conjunto, y los integrantes distribuyen los géneros libremente en lo que siglan.
-
-**Se mide sobre:** Cada integrante de una coalición total.
-
-> Aparece en el dictamen para explicar por qué a ese partido no se le mide, en vez de que su sección desaparezca sin más.
+**Se mide sobre:** El convenio de una alianza, y el registro consolidado de cada partido. En coalición parcial o flexible, lo que sigla más lo que postula por su cuenta; en candidatura común, todas las candidaturas comunes más lo que postula por su cuenta. En coalición total, solo el convenio: cuenta para todos los integrantes y no se mide por partido.
 
 <details><summary>Fundamento</summary>
 
@@ -225,11 +212,11 @@ Artículo 28, numeral 2 de los Lineamientos. En el tercer bloque de competitivid
 
 **Obligatoria.** Al menos una fórmula en la que tanto la persona propietaria como la suplente cuenten hasta con treinta años cumplidos al día de la elección.
 
-**Se mide sobre:** Toda la alianza dentro del convenio. En los distritos que cada partido postula en lo individual, en proporción y «en lo que resulte aplicable».
+**Se mide sobre:** Una fórmula dentro del convenio cumple por todos los integrantes. Si el convenio no la lleva, cada integrante debe postular una en sus distritos fuera del convenio.
 
 <details><summary>Fundamento</summary>
 
-Artículo 54, numeral 1 de los Lineamientos. Los partidos políticos, coaliciones o candidaturas comunes deberán presentar cuando menos una fórmula de mayoría relativa en la que tanto la persona propietaria como la suplente cuenten hasta con treinta años cumplidos al día de la elección. Artículo 54, numeral 2: establece cuándo una fórmula postulada dentro del convenio satisface la obligación de todos sus integrantes, y qué ocurre si la alianza no la postula. Artículo 27, numeral 1, punto V: en los distritos que cada partido postula en lo individual, la medida se cumple en proporción al número de distritos que integre cada bloque, y en lo que resulte aplicable.
+Artículo 54, numeral 1 de los Lineamientos. Los partidos políticos, coaliciones o candidaturas comunes deberán presentar cuando menos una fórmula de mayoría relativa en la que tanto la persona propietaria como la suplente cuenten hasta con treinta años cumplidos al día de la elección. Artículo 54, numeral 2: en coaliciones y candidaturas comunes la obligación se tiene por cumplida para todos los integrantes si la fórmula se postula dentro del convenio; de no ser así, cada integrante debe cumplirla de manera individual en sus registros fuera del convenio.
 
 </details>
 
@@ -334,12 +321,12 @@ Artículo 20.2 de los Lineamientos.
 
 ### margenParidad
 
-Artículos 20.2, 20.3 y 23.1; 184, inciso e), fracción I de la LIPEED de los Lineamientos.
+Artículos 20.2, 20.3 y 23.1 de los Lineamientos.
 
 | Lectura | Qué significa | ¿Es la de la ley? |
 |---|---|---|
-| `acotado` | Ningún género supera la mitad redondeada hacia arriba: con quince distritos, 7 u 8 de cada uno. Criterio del Consejo General. | **Sí** |
-| `pisoMujeres` | Al menos la mitad redondeada hacia arriba son mujeres, sin techo. | No |
+| `pisoMujeres` | Al menos la mitad redondeada hacia arriba son mujeres, sin techo. | **Sí** |
+| `acotado` | Ningún género supera la mitad redondeada hacia arriba: con quince distritos, 7 u 8 de cada uno. Se apoya en el artículo 184, inciso e), fracción I de la LIPEED. | No |
 
 ### aritmeticaImposible
 

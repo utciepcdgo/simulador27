@@ -25,8 +25,8 @@ export interface Criterios {
    *   quien decide no contender en algunos distritos fuera del convenio: nada le
    *   obliga a postular en todos.
    * - `registradas` — solo las candidaturas efectivamente colocadas. Es lo que
-   *   dicen las palabras del 20.2. Con el margen de la ley equivale a que ningún
-   *   género supere al otro por más de una fórmula. A cambio, mientras el
+   *   dicen las palabras del 20.2. Con el criterio del 7 u 8 equivale a que
+   *   ningún género supere al otro por más de una fórmula. A cambio, mientras el
    *   tablero se arma el margen se mueve con cada ficha.
    */
   denominadorParidad: 'ambito' | 'registradas'
@@ -36,17 +36,17 @@ export interface Criterios {
    * ámbito. Solo se nota con un universo impar: con uno par las dos lecturas
    * piden la mitad exacta, salvo que la segunda no pone techo.
    *
-   * - `acotado` — ningún género supera la mitad redondeada hacia arriba. Con
-   *   quince distritos, 7 u 8 fórmulas de cada género, en los dos sentidos. Es el
-   *   criterio del Consejo General. El artículo 23.1 pide «por lo menos 50% de
-   *   fórmulas del género femenino y 50% del género masculino», y con un número
-   *   impar los dos no caben: la fórmula sobrante queda libre. El artículo 184,
-   *   inciso e), fracción I de la LIPEED prevé una postulación de mayoría
-   *   relativa con más del cincuenta por ciento de hombres y la compensa en la
-   *   Lista «A»; con un piso de ocho mujeres esa fracción no operaría nunca.
    * - `pisoMujeres` — al menos la mitad redondeada hacia arriba son mujeres, sin
-   *   techo. Es la letra de los artículos 20.2.1 y 20.3.2: «al menos el 50% de
-   *   mujeres». Fue la lectura del simulador hasta diciembre de 2026.
+   *   techo. Es la letra del artículo 23.1, «por lo menos 50% de fórmulas del
+   *   género femenino», y de los artículos 20.2.1 y 20.3.2, «al menos el 50% de
+   *   mujeres». Con quince distritos, 8 o más.
+   * - `acotado` — ningún género supera la mitad redondeada hacia arriba. Con
+   *   quince distritos, 7 u 8 fórmulas de cada género, en los dos sentidos. Lee
+   *   el 23.1 como dos pisos que con un número impar no caben a la vez, y se
+   *   apoya en el artículo 184, inciso e), fracción I de la LIPEED, que prevé
+   *   una postulación de mayoría relativa con más del cincuenta por ciento de
+   *   hombres. Fue la lectura del simulador del 4 al 14 de diciembre de 2026; el
+   *   área la retiró para volver a la letra de los Lineamientos.
    *
    * Ojo con los bloques: en un tablero de quince con bloques, el 26.3 y el 28.4
    * ya exigen ocho mujeres por su cuenta (3 + 3 + 2). Ahí `acotado` no abre el
@@ -119,7 +119,7 @@ export interface Criterios {
 /** Lo que corre en producción. Cambiarlo es una decisión jurídica, no técnica. */
 export const CRITERIOS_LEY: Criterios = {
   denominadorParidad: 'ambito',
-  margenParidad: 'acotado',
+  margenParidad: 'pisoMujeres',
   aritmeticaImposible: 'reportar',
   alcanceMenorVotacion: 'candidatura',
 }
