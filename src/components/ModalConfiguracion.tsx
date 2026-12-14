@@ -76,7 +76,17 @@ interface Criterio<K extends keyof Criterios = keyof Criterios> {
   clave: K
   /** El artículo que se interpreta. Es lo que permite defender la elección. */
   articulo: string
+  /**
+   * Las lecturas como opciones excluyentes. Sin `casilla`, se pintan todas; con
+   * ella, la de la ley queda implícita en la casilla desmarcada.
+   */
   lecturas: Lectura<K>[]
+  /**
+   * La lectura alterna como casilla, desmarcada por omisión. Para los criterios
+   * que no eligen entre dos lecturas con nombre propio, sino que relajan la de
+   * la ley: marcarla es activar algo que la ley no dice.
+   */
+  casilla?: Lectura<K>
 }
 
 /**
@@ -108,20 +118,13 @@ const CRITERIOS: Criterio[] = [
   {
     clave: 'margenParidad',
     articulo: 'Artículos 20.2, 20.3 y 23.1 de los Lineamientos',
-    lecturas: [
-      {
-        valor: 'pisoMujeres',
-        titulo: 'Exige al menos 8 mujeres, sin techo',
-        detalle:
-          'Recoge las palabras del artículo 23.1, «por lo menos 50% de fórmulas del género femenino», y de los artículos 20.2.1 y 20.3.2. Admite más mujeres que hombres en cualquier proporción.',
-      },
-      {
-        valor: 'acotado',
-        titulo: 'Admite 7 u 8 de cada género',
-        detalle:
-          'Ningún género supera la mitad redondeada hacia arriba. Se apoya en el artículo 184, inciso e), fracción I de la LIPEED, que prevé más del 50% de hombres en mayoría relativa.',
-      },
-    ],
+    lecturas: [],
+    casilla: {
+      valor: 'acotado',
+      titulo: 'Permitir 7 u 8 de cada género',
+      detalle:
+        'Ningún género supera la mitad redondeada hacia arriba. Se apoya en el artículo 184, inciso e), fracción I de la LIPEED. Sin marcar, rige el artículo 23.1: al menos la mitad son mujeres, sin techo.',
+    },
   },
   {
     clave: 'alcanceMenorVotacion',
@@ -276,6 +279,29 @@ export function ModalConfiguracion() {
                     {NOMBRE_CRITERIO[criterio.clave]}
                   </legend>
                   <p className="text-muted-foreground text-sm">{criterio.articulo}</p>
+                  {criterio.casilla && (
+                    <label className="hover:bg-muted flex cursor-pointer gap-3 rounded-md p-2">
+                      <input
+                        type="checkbox"
+                        className="accent-primary mt-0.5 size-4 shrink-0"
+                        checked={criterios[criterio.clave] === criterio.casilla.valor}
+                        onChange={(e) =>
+                          elegirCriterio(
+                            criterio.clave,
+                            e.target.checked
+                              ? criterio.casilla!.valor
+                              : CRITERIOS_LEY[criterio.clave],
+                          )
+                        }
+                      />
+                      <span className="min-w-0 space-y-1">
+                        <span className="block text-sm font-medium">{criterio.casilla.titulo}</span>
+                        <span className="text-muted-foreground block text-xs leading-snug">
+                          {criterio.casilla.detalle}
+                        </span>
+                      </span>
+                    </label>
+                  )}
                   {criterio.lecturas.map((lectura) => (
                     <label
                       key={String(lectura.valor)}

@@ -134,13 +134,27 @@ export const useConfiguracion = create<Configuracion>()(
       // Versión 1: el porcentaje de votación pasa a mostrarse de origen. Las
       // opciones se guardan completas, así que un navegador que ya abrió el
       // simulador traería el `false` de antes como si alguien lo hubiera elegido.
-      version: 1,
+      //
+      // Versión 2: el margen de la paridad global vuelve a la letra del 23.1.
+      // Del 4 al 14 de diciembre de 2026 la lectura de la ley era el 7 u 8, y
+      // los criterios también se guardan completos: sin esto, quien abrió la
+      // versión de desarrollo en esos días seguiría con la casilla marcada sin
+      // haberla marcado nunca. Se restablece una sola vez.
+      version: 2,
       migrate: (persistido, version) => {
-        const guardado = persistido as { opciones?: Partial<Opciones> } | undefined
+        let guardado = persistido as
+          | { opciones?: Partial<Opciones>; criterios?: Partial<Criterios> }
+          | undefined
         if (version < 1 && guardado?.opciones) {
-          return { ...guardado, opciones: { ...guardado.opciones, mostrarRentabilidad: true } }
+          guardado = { ...guardado, opciones: { ...guardado.opciones, mostrarRentabilidad: true } }
         }
-        return persistido
+        if (version < 2 && guardado?.criterios?.margenParidad === 'acotado') {
+          guardado = {
+            ...guardado,
+            criterios: { ...guardado.criterios, margenParidad: CRITERIOS_LEY.margenParidad },
+          }
+        }
+        return guardado
       },
       partialize: (estado) => ({
         opciones: estado.opciones,
