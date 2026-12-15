@@ -270,9 +270,32 @@ postula por su cuenta**:
 La clase de la candidatura común —total o parcial— no interviene en el cálculo: el 20.3 no la
 menciona. La paridad sale de lo que cada partido postula.
 
-El mismo registro decide el encabezado de la Lista «A» de cada partido (artículos 53.6 y 53.7),
-así que en candidatura común también se calcula sobre todo el convenio más lo propio. Es
-coherente con la regla: cada integrante postula todas las candidaturas comunes.
+### El encabezado de la Lista «A» mira lo que se postula, no lo que se sigla
+
+**Corregido.** El encabezado compensatorio se calculaba sobre el mismo universo que la paridad, y
+eso daba encabezados contradictorios entre socios del mismo convenio. Con once distritos
+siglados 5 al PAN y 6 al PRI y seis mujeres en total, el convenio está en mayoría femenina y los
+dos deben encabezar con hombre; medido sobre lo siglado, al PRI le salían tres de seis —una
+equivalencia que no existe— y quedaba libre de elegir.
+
+Los dos universos no coinciden, y es por el articulado:
+
+> **Artículo 20.2, fracción II.** …sumando las candidaturas de la Coalición **que le correspondan**
+> más sus registros individuales fuera de ella.
+
+> **Artículo 53, numeral 6.** Si de las postulaciones, más del 50% **en los distritos por el
+> principio de mayoría relativa** corresponde a hombres, la primera candidatura por el principio de
+> representación proporcional deberá ser para una mujer…
+
+La paridad está acotada a lo que le corresponde a cada partido; el encabezado habla de las
+postulaciones sin acotarlas. Así que el encabezado se calcula sobre la **huella de participación**
+—el convenio entero más los distritos propios—, la misma que decide el derecho a la lista
+(artículo 75.1.I). Es la regla que ya estaba escrita arriba: postular no es siglar.
+
+Alcanza a las tres figuras. En coalición total ya era así por otra vía; en candidatura común
+coincide con su paridad; en coalición parcial o flexible es donde cambia, y es donde estaba el
+defecto. Un integrante que sigló cero distritos queda obligado igual, porque postula en todos los
+del convenio.
 
 `Ambito.paridadPropia` es el campo que lo decide, y su comentario lleva el reparto completo.
 Al integrante exento se le emite `Paridad global del partido`, que cumple siempre y explica por

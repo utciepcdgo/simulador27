@@ -1636,7 +1636,7 @@ describe('encabezado compensatorio', () => {
     expect(encabezadoCompensatorioRP(ambitoRP(MR_EN_EQUIVALENCIA, 'MHMHM')).cumple).toBe(true)
   })
 
-  it('deja libre el encabezado del partido que sigló cero distritos', () => {
+  it('deja libre el encabezado mientras el convenio no tenga ninguna fórmula', () => {
     const alianza = coalicion(PARTIDO.PRI, PARTIDO.PAN)
     const estado = simulacion(
       repartir(tablero('...............', {}, alianza), () => PARTIDO.PAN),
@@ -1646,6 +1646,45 @@ describe('encabezado compensatorio', () => {
     const resultado = encabezadoCompensatorioRP(ambitosRP(estado)[0])
     expect(resultado.cumple).toBe(true)
     expect(resultado.mensaje).toContain('libre determinación')
+  })
+
+  it('obliga al integrante que sigló cero distritos, porque postula en todo el convenio', () => {
+    // Lo que decide el encabezado no es lo que el partido sigla, sino lo que
+    // postula: firmar el convenio es postular en todos sus distritos. El PRI no
+    // sigla ninguno y aun así le obliga la mayoría femenina del conjunto.
+    const alianza = coalicion(PARTIDO.PRI, PARTIDO.PAN)
+    const estado = simulacion(
+      repartir(tablero('MMMMM MMMHH HHHHH', {}, alianza), () => PARTIDO.PAN),
+      [lista(PARTIDO.PRI, 'MHMHM')],
+      alianza,
+    )
+    const resultado = encabezadoCompensatorioRP(ambitosRP(estado)[0])
+    expect(resultado.cumple).toBe(false)
+    expect(resultado.mensaje).toContain('el masculino')
+  })
+
+  it('los socios de un convenio no pueden exigirse encabezados distintos', () => {
+    // Once distritos siglados 5 al PAN y 6 al PRI, con seis mujeres en total:
+    // el convenio está en mayoría femenina y los dos deben encabezar con
+    // hombre. Medido sobre lo siglado, al PRI le salían tres de seis —una
+    // equivalencia que no existe— y quedaba libre de elegir.
+    const alianza = coalicion(PARTIDO.PAN, PARTIDO.PRI)
+    const once = retirar(
+      repartir(tablero('MMMHH MMMHH H....', {}, alianza), (p) =>
+        p <= 5 ? PARTIDO.PAN : PARTIDO.PRI,
+      ),
+      [12, 13, 14, 15],
+    )
+    const estado = simulacion(
+      once,
+      alianza.integrantes.map((partido) => lista(partido, '.....')),
+      alianza,
+    )
+
+    for (const ambito of ambitosRP(estado)) {
+      expect(ambito.distritosMR, siglasDe(ambito.partido)).toHaveLength(11)
+      expect(generoSubrepresentado(ambito.distritosMR), siglasDe(ambito.partido)).toBe('Hombre')
+    }
   })
 
   it('es pendiente mientras queden distritos de MR por asignar', () => {

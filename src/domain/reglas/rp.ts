@@ -24,20 +24,36 @@ export const POSICIONES_CON_ACCION_AFIRMATIVA = 3
 /**
  * Una Lista "A" con el contexto de MR que la condiciona.
  *
- * La lista se construye por partido, no por alianza. El encabezado compensatorio
- * mira la mayoría relativa que le cuenta a ese partido para la paridad:
- * compitiendo solo, los quince; en coalición parcial o candidatura común, su
- * registro consolidado; en coalición total, la coalición completa, porque ahí la
- * paridad no se mide por partido (artículo 20.2.I) y el siglado es un acuerdo
- * interno.
+ * La lista se construye por partido, no por alianza. Pero el encabezado
+ * compensatorio **no mira lo que el partido sigla, sino lo que postula**: el
+ * convenio entero más sus distritos propios, sea cual sea la figura. Firmar el
+ * convenio es postular en todos los distritos que abarca, con independencia de a
+ * quién se siglen.
+ *
+ * No coincide con el universo de la paridad, y es por el articulado: el 20.2.II
+ * acota la paridad a las candidaturas «que le correspondan», mientras que el
+ * 53.6 y el 53.7 hablan de «las postulaciones… en los distritos por el principio
+ * de mayoría relativa», sin acotarlas. Dos reglas, dos universos.
  */
 export interface AmbitoRP {
   partido: IdPartido
   etiqueta: string
   posiciones: readonly (TokenFormula | null)[]
   /**
-   * La mayoría relativa que decide el encabezado: el consolidado del partido, o
-   * el convenio entero en coalición total.
+   * La mayoría relativa que decide el encabezado: **todo lo que el partido
+   * postula**, no lo que sigla.
+   *
+   * Es la huella de participación, la misma que decide el derecho a la lista.
+   * Los artículos 53.6 y 53.7 hablan de «las postulaciones… en los distritos por
+   * el principio de mayoría relativa», sin acotarlas a las que le correspondan;
+   * el 20.2.II sí dice «que le correspondan», y por eso la paridad sí se mide
+   * sobre lo siglado. Son dos universos distintos porque los artículos usan
+   * palabras distintas.
+   *
+   * Medirlo sobre lo siglado daba encabezados contradictorios entre socios del
+   * mismo convenio: con once distritos repartidos 5 y 6 y seis mujeres en total,
+   * el convenio está en mayoría femenina y los dos deben encabezar con hombre,
+   * pero a quien siglaba tres de seis le salía una equivalencia que no existe.
    */
   distritosMR: readonly DistritoEvaluado[]
   /** De quién es esa mayoría relativa, como se lee en el dictamen. */
@@ -56,18 +72,24 @@ export function ambitosRP(
   // Los ámbitos se proyectan una sola vez: de ellos salen tanto el consolidado
   // de cada lista como la huella que decide su derecho a la asignación.
   const ambitos = ambitosDe(estado, criterios)
-  const consolidados = new Map(
-    ambitos.filter((a) => a.tipo === 'consolidado').map((a) => [a.partido, a.distritos]),
-  )
+  // El convenio entero más lo que cada quien postula por su cuenta: la huella
+  // de participación. Firmar el convenio es postular en todos los distritos que
+  // abarca, con independencia de a quién se siglen.
+  const convenio = ambitos.find((a) => a.tipo === 'tablero' && !a.fuera)
   const total = ambitos.find((a) => a.coalicionTotal)
-  return estado.listasRP.map((lista) => ({
-    partido: lista.partido,
-    etiqueta: `${siglasDe(lista.partido)}: Lista "A"`,
-    posiciones: lista.posiciones,
-    distritosMR: total ? total.distritos : (consolidados.get(lista.partido) ?? []),
-    titularMR: total ? `la ${total.etiqueta}` : nombreDe(lista.partido),
-    acceso: accesoRP(ambitos, lista.partido),
-  }))
+  return estado.listasRP.map((lista) => {
+    const propios = ambitos.find(
+      (a) => a.tipo === 'tablero' && a.fuera && a.partido === lista.partido,
+    )
+    return {
+      partido: lista.partido,
+      etiqueta: `${siglasDe(lista.partido)}: Lista "A"`,
+      posiciones: lista.posiciones,
+      distritosMR: [...(convenio?.distritos ?? []), ...(propios?.distritos ?? [])],
+      titularMR: total ? `la ${total.etiqueta}` : nombreDe(lista.partido),
+      acceso: accesoRP(ambitos, lista.partido),
+    }
+  })
 }
 
 /** Cuántas posiciones de la lista llevan fórmula. */

@@ -146,8 +146,14 @@ export function FaseProporcional({ arrastre }: { arrastre: boolean }) {
                   </span>
                 ) : (
                   <>
-                    {plural(propios.length, 'distrito', 'distritos')} de mayoría relativa
-                    con fórmula asignada.{' '}
+                    {/*
+                      Decía «con fórmula asignada» y contaba todos los distritos
+                      del ámbito, asignados o no. Lo que cuenta aquí es dónde
+                      postula el partido, que es el universo del que sale el
+                      encabezado: el convenio entero más lo suyo.
+                    */}
+                    Postula en {plural(propios.length, 'distrito', 'distritos')} de mayoría
+                    relativa.{' '}
                     {exigido
                       ? `Debe encabezarla ${exigido === 'Mujer' ? 'una mujer' : 'un hombre'}.`
                       : 'MR en equivalencia: el encabezado es de libre determinación.'}
