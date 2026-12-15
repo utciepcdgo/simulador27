@@ -298,9 +298,12 @@ defecto. Un integrante que sigló cero distritos queda obligado igual, porque po
 del convenio.
 
 `Ambito.paridadPropia` es el campo que lo decide, y su comentario lleva el reparto completo.
-Al integrante exento se le emite `Paridad global del partido`, que cumple siempre y explica por
-qué no se le mide: la regla es lo bastante contraintuitiva —el mismo partido, solo, sí cargaría
-siete de quince— como para que el silencio se leyera como una falla.
+
+En coalición total **no se proyecta ámbito consolidado**: el dictamen emite una sola paridad, la
+del convenio, y ninguna por partido. Hubo una versión que sí emitía al integrante exento una nota
+`Paridad global del partido`, cumplida siempre, para que el silencio no se leyera como una falla;
+se retiró al dejar de proyectarse el registro por partido. Si vuelve a hacer falta, es una nota
+que añadir, no un ámbito que recuperar.
 
 ## 6. Coalición parcial y flexible
 
