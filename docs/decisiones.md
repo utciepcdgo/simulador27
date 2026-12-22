@@ -151,7 +151,7 @@ supuesto **releva expresamente** al partido:
 |---|---|---|
 | Partido solo | — | Sí, sobre sus quince (art. 23.1) |
 | **Coalición total** | Sí, y cuenta para todos | **No existe** (art. 20.2.I) |
-| Coalición parcial o flexible | Sí | Sí, sobre lo que sigla más lo que postula por su cuenta (art. 20.2) |
+| Coalición parcial o flexible | Sí | Sí, sobre **todo el convenio** más lo que postula por su cuenta |
 | Candidatura común | Sí | Sí, sobre **todo el convenio** más lo que postula por su cuenta (art. 20.3) |
 
 > **Artículo 20.2, Coalición Total.** La paridad de género se verificará **exclusivamente** sobre
@@ -235,7 +235,7 @@ que ahí las dos lecturas solo se distinguen en el techo. Con quince comparten e
 también difieren solo en el techo. Donde sí cambian el mínimo es sin bloques —PESD, PV, PER, PAZ y SOMOS— y en los registros consolidados de una
 coalición parcial o flexible, que suman lo siglado y lo propio.
 
-### En candidatura común el convenio no se reparte entre los partidos
+### El convenio no se reparte entre los partidos
 
 **Corregido.** El motor aplicaba a la candidatura común la regla de la coalición: a cada
 integrante le contaba solo lo que siglaba. Con los quince distritos en el convenio, ocho mujeres
@@ -269,6 +269,14 @@ postula por su cuenta**:
 
 La clase de la candidatura común —total o parcial— no interviene en el cálculo: el 20.3 no la
 menciona. La paridad sale de lo que cada partido postula.
+
+**Alcanza también a la coalición parcial y flexible, por criterio del Instituto.** Si el convenio
+lleva diez mujeres, las diez se le cuentan a cada integrante, firme coalición o candidatura común.
+En candidatura común lo sostiene la letra del 20.3; en coalición, el 20.2.II dice «las
+candidaturas de la Coalición **que le correspondan**», que admite leerse como lo siglado, y se
+adopta la misma regla que en la común: quien firma el convenio postula todo lo que el convenio
+abarca, y el siglado sirve al reparto de votos, al financiamiento y a la Lista «B», no a la
+paridad. Queda anotada la letra del artículo para que el área jurídica la tenga a la vista.
 
 ### El encabezado de la Lista «A» mira lo que se postula, no lo que se sigla
 

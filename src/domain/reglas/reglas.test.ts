@@ -429,9 +429,10 @@ describe('ámbitos de evaluación', () => {
     // Los cuatro distritos fuera del convenio aparecen una vez por integrante.
     expect(ambitos[1].distritos).toHaveLength(4)
     expect(ambitos[3].distritos).toHaveLength(4)
-    // Y el registro de cada uno suma sus siglados más esos cuatro.
-    expect(ambitos[2].distritos).toHaveLength(5 + 4)
-    expect(ambitos[4].distritos).toHaveLength(6 + 4)
+    // Y el registro de cada uno suma el convenio entero más esos cuatro: el
+    // siglado no reparte las candidaturas para la paridad.
+    expect(ambitos[2].distritos).toHaveLength(11 + 4)
+    expect(ambitos[4].distritos).toHaveLength(11 + 4)
   })
 
   it('aísla los distritos huérfanos y les reintegra bloques propios', () => {
@@ -792,17 +793,22 @@ describe('paridad general', () => {
   })
 
   it('mide el mínimo sobre el registro del partido, no sobre los quince', () => {
-    // Coalición parcial: PAN sigla cuatro y postula por su cuenta el quince.
-    // Tres mujeres de cinco cumplen su mínimo; sobre los quince no alcanzarían.
+    // Coalición parcial: once distritos en convenio, dos en los que nadie
+    // postula y dos fuera. El registro del PAN son trece, no quince, y el
+    // mínimo sale de ese universo.
     const alianza = coalicion(PARTIDO.PRI, PARTIDO.PAN)
-    const distritos = repartir(tablero('MMMHH HHHHH HHHHH', {}, alianza), (p) =>
-      p <= 4 ? PARTIDO.PAN : p === 15 ? 'fuera' : PARTIDO.PRI,
+    const distritos = retirar(
+      repartir(tablero('MMMMM HHHHH HHHHH', {}, alianza), (p) =>
+        p <= 4 ? PARTIDO.PAN : p > 13 ? 'fuera' : PARTIDO.PRI,
+      ),
+      [12, 13],
     )
     const pan = ambitosDe(simulacion(distritos, [], alianza)).find(
       (a) => a.tipo === 'consolidado' && a.partido === PARTIDO.PAN,
     )!
-    expect(paridadGeneral(pan).mensaje).toContain('3 de 5')
-    expect(paridadGeneral(pan).cumple).toBe(true)
+    expect(pan.distritos).toHaveLength(13)
+    // Trece distritos piden siete; sobre los quince pediría ocho.
+    expect(paridadGeneral(pan).mensaje).toContain('mínimo de 7')
   })
 
   it('con un universo impar exige la mitad redondeada hacia arriba', () => {
@@ -948,7 +954,7 @@ describe('paridad general', () => {
       expect(registro(PARTIDO.PAN).distritos).toHaveLength(15)
       const pan = paridad('PAN: paridad global')
       expect(pan.cumple).toBe(false)
-      expect(pan.mensaje).toContain('Cuenta las candidaturas comunes y 3 distritos que PAN')
+      expect(pan.mensaje).toContain('Cuenta todas las candidaturas del convenio y 3 distritos que PAN')
 
       expect(registro(PARTIDO.PRI).distritos).toHaveLength(12)
       const pri = paridad('PRI: paridad global')
@@ -956,8 +962,11 @@ describe('paridad general', () => {
       expect(pri.mensaje).toContain('PRI no postula distritos por su cuenta')
     })
 
-    it('la coalición parcial sigue contando solo lo que sigla', () => {
-      // El mismo reparto como coalición: el 20.2 sí dice «que le correspondan».
+    it('la coalición parcial cuenta el convenio entero, igual que la común', () => {
+      // El convenio no se reparte por siglado en ninguna de las dos figuras: si
+      // el convenio lleva diez mujeres, las diez cuentan para cada integrante.
+      // Doce distritos en convenio —seis siglados a cada uno— y tres fuera que
+      // solo postula el PAN: su registro son los doce más esos tres.
       const alianza = coalicion(PARTIDO.PRI, PARTIDO.PAN)
       const distritos = priDeclina(
         repartir(tablero('MMMHHHMM MHHHHHH', {}, alianza), (p) =>
@@ -965,9 +974,13 @@ describe('paridad general', () => {
         ),
       )
       const { paridad, registro } = evaluar(distritos, alianza)
-      expect(registro(PARTIDO.PAN).distritos).toHaveLength(9)
-      expect(registro(PARTIDO.PAN).candidaturaComun).toBeUndefined()
-      expect(paridad('PAN: paridad global').mensaje).not.toContain('candidaturas comunes')
+      expect(registro(PARTIDO.PAN).distritos).toHaveLength(15)
+      expect(registro(PARTIDO.PAN).convenioCompleto).toEqual({ propias: 3 })
+      // El PRI declinó los de fuera, así que el suyo es el convenio y nada más.
+      expect(registro(PARTIDO.PRI).distritos).toHaveLength(12)
+      expect(paridad('PRI: paridad global').mensaje).toContain(
+        'Cuenta todas las candidaturas del convenio',
+      )
     })
 
     it('el encabezado de la Lista «A» mira el mismo universo', () => {
@@ -2697,8 +2710,9 @@ describe('no postular fuera del convenio', () => {
         (a) => a.tipo === 'consolidado' && a.partido === PARTIDO.PRI,
       )!
 
-    expect(consolidado(distritos).distritos).toHaveLength(9)
-    expect(consolidado(declinar(distritos, PARTIDO.PRI, [13, 14])).distritos).toHaveLength(7)
+    // Doce del convenio más los tres de fuera; al declinar dos, trece.
+    expect(consolidado(distritos).distritos).toHaveLength(15)
+    expect(consolidado(declinar(distritos, PARTIDO.PRI, [13, 14])).distritos).toHaveLength(13)
   })
 
   it('el convenio no se entera: sigue abarcando los mismos doce', () => {

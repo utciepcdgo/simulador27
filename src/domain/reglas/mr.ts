@@ -55,10 +55,10 @@ function ubicacionProhibida(cuantas: number): string {
  *
  * Se mide sobre el ámbito consolidado —lo que el partido registra dentro y fuera
  * del convenio, unificado—, que es lo que exige el artículo 20 de los
- * Lineamientos. En coalición parcial, un partido que sigló 8 distritos y compite
- * solo en 7 responde por los 15 juntos. En candidatura común carga el convenio
- * entero, no solo lo que sigla; ver `Ambito.candidaturaComun`. En coalición
- * total se mide solo sobre el convenio; ver `Ambito.coalicionTotal`.
+ * Lineamientos. En alianza carga **todo** el convenio, no lo que sigla, más lo
+ * que postula por su cuenta: si el convenio lleva diez mujeres, las diez cuentan
+ * para cada integrante. Ver `Ambito.convenioCompleto`. En coalición total se
+ * mide solo sobre el convenio; ver `Ambito.coalicionTotal`.
  */
 export function paridadGeneral(
   ambito: Ambito,
@@ -104,17 +104,17 @@ export function paridadGeneral(
   } else {
     mensaje = `Faltan ${minimo - mujeres} fórmulas encabezadas por mujeres para el mínimo de ${minimo}, y ${sinAsignar} distrito(s) sin asignar no bastan: habrá que sustituir alguna de las ya colocadas.`
   }
-  // En candidatura común se dice de qué se compone el universo. Sin esto, el
-  // registro de un partido que no postula nada propio repetiría la cifra del
-  // convenio sin explicar por qué, y el de quien sí postula mostraría un total
-  // mayor que lo que sigla sin decir de dónde sale.
-  const comun = ambito.candidaturaComun
-  if (comun && ambito.partido !== null) {
+  // En alianza se dice de qué se compone el universo. Sin esto, el registro de
+  // un partido que no postula nada propio repetiría la cifra del convenio sin
+  // explicar por qué, y el de quien sí postula mostraría un total mayor que lo
+  // que sigla sin decir de dónde sale.
+  const registro = ambito.convenioCompleto
+  if (registro && ambito.partido !== null) {
     const siglas = siglasDe(ambito.partido)
     const composicion =
-      comun.propias === 0
-        ? `Cuenta solo las candidaturas comunes. ${siglas} no postula distritos por su cuenta.`
-        : `Cuenta las candidaturas comunes y ${plural(comun.propias, 'distrito', 'distritos')} que ${siglas} postula por su cuenta.`
+      registro.propias === 0
+        ? `Cuenta todas las candidaturas del convenio. ${siglas} no postula distritos por su cuenta.`
+        : `Cuenta todas las candidaturas del convenio y ${plural(registro.propias, 'distrito', 'distritos')} que ${siglas} postula por su cuenta.`
     mensaje = `${composicion} ${mensaje}`
   }
   // En coalición total este es el único 50% que se mide. Se dice aquí una vez,

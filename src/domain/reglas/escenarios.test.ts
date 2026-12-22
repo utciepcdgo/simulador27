@@ -97,21 +97,23 @@ function consolidado(estado: EstadoSimulacion, partido: IdPartido) {
 }
 
 describe('escenarios parciales · qué universo mide cada regla', () => {
-  it('coalición parcial: la paridad de cada integrante cuenta solo lo que sigla', () => {
-    // Artículo 20.2.II: «las candidaturas de la Coalición que le correspondan».
-    const estado = armar(PAN_PRI, once.destino, once.genero)
-    expect(consolidado(estado, PARTIDO.PAN)?.distritos).toHaveLength(5)
-    expect(consolidado(estado, PARTIDO.PRI)?.distritos).toHaveLength(6)
-    expect(consolidado(estado, PARTIDO.PAN)?.paridadPropia).toBe(true)
-  })
-
-  it('candidatura común: la de cada integrante cuenta el convenio entero', () => {
-    // Artículo 20.3.II: «estos espacios», que remiten al total postulado de
-    // forma conjunta. El mismo reparto, otra figura, otro universo.
-    const estado = armar(COMUN, once.destino, once.genero)
-    for (const partido of COMUN.integrantes) {
-      expect(consolidado(estado, partido)?.distritos, siglasDe(partido)).toHaveLength(11)
-      expect(consolidado(estado, partido)?.paridadPropia, siglasDe(partido)).toBe(true)
+  it('el convenio no se reparte por siglado, en ninguna figura', () => {
+    // Si el convenio lleva seis mujeres, las seis cuentan para cada integrante.
+    // El siglado dice quién propone cada candidatura y pesa en la Lista "B", no
+    // reparte el convenio para la paridad. Once siglados 5 y 6: los dos
+    // registros son de once, con las mismas seis mujeres.
+    for (const postulante of [PAN_PRI, COMUN]) {
+      const estado = armar(postulante, once.destino, once.genero)
+      for (const partido of postulante.integrantes) {
+        const quien = `${postulante.modalidad} · ${siglasDe(partido)}`
+        const registro = consolidado(estado, partido)
+        expect(registro?.distritos, quien).toHaveLength(11)
+        expect(registro?.paridadPropia, quien).toBe(true)
+        const mujeres = registro!.distritos.filter(
+          (d) => d.formula_asignada?.propietario.genero === 'Mujer',
+        ).length
+        expect(mujeres, quien).toBe(6)
+      }
     }
   })
 
