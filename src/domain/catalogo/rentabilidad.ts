@@ -34,6 +34,20 @@ export function tamanosDeBloque(total: number): Record<Bloque, number> {
   }
 }
 
+/**
+ * Si el ámbito alcanza a conformar los tres bloques de competitividad. Con uno
+ * o dos distritos no: alguno queda vacío, y el artículo 27.1.II —«tres bloques
+ * conformados por un número igual de distritos»— no se puede satisfacer.
+ *
+ * Importa porque el 28.4 y el 28.5 hablan de «los tres bloques que se
+ * conformen». Donde no se conforman, no hay distribución entre bloques que
+ * regular. Ver `mayoriaBloqueImpar` y `docs/decisiones.md`.
+ */
+export function conformaTresBloques(total: number): boolean {
+  const tamanos = tamanosDeBloque(total)
+  return BLOQUES.every((bloque) => tamanos[bloque] > 0)
+}
+
 export function bloqueDePosicion(posicion: number, total: number = TOTAL_DISTRITOS): Bloque {
   const { Alta, Media } = tamanosDeBloque(total)
   if (posicion <= Alta) return 'Alta'

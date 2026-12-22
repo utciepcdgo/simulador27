@@ -184,7 +184,7 @@ Artículo 28, numeral 1 de los Lineamientos. En el caso de que se conformen los 
 
 **Condicionada.** Con los tres bloques impares, que al menos dos tengan mayoría de fórmulas encabezadas por mujeres. Con uno o dos bloques impares, que al menos uno de ellos la tenga.
 
-**Se mide sobre:** Los bloques de tamaño impar de un tablero de menos de quince distritos. Con los quince rige solo el 28.1, por criterio del Consejo General del 14 de diciembre de 2026.
+**Se mide sobre:** Los bloques de tamaño impar de un tablero de entre tres y catorce distritos. Con los quince rige solo el 28.1, por criterio del Consejo General del 14 de diciembre de 2026; con uno o dos no se conforman los tres bloques que el artículo supone.
 
 > En tableros de 5 y 11 distritos choca con la prohibición del 28.2 y ningún acomodo satisface las dos. Ver el criterio «aritmeticaImposible».
 

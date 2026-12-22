@@ -2,6 +2,7 @@ import {
   BLOQUES,
   posicionesBlindadas,
   TOTAL_DISTRITOS,
+  conformaTresBloques,
   tamanosDeBloque,
 } from '../catalogo/rentabilidad'
 import type { Bloque } from '../types'
@@ -122,6 +123,8 @@ function franjasDe(total: number, blindaje: number): Franja[] {
  */
 export function mayoriasExigidas(total: number): number {
   if (total === TOTAL_DISTRITOS) return 0
+  // Con uno o dos distritos no hay tres bloques que distribuir.
+  if (!conformaTresBloques(total)) return 0
   const tamanos = tamanosDeBloque(total)
   const impares = BLOQUES.filter((bloque) => tamanos[bloque] % 2 === 1).length
   if (impares === 3) return 2

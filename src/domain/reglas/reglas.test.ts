@@ -1199,23 +1199,28 @@ describe('mayoría femenina en bloques impares', () => {
     expect(mayoriaBloqueImpar(huerfanosPAN(7, { 1: M(), 2: H(), 3: H() })).cumple).toBe(false)
   })
 
-  it('se satisface con una sola mujer cuando los bloques impares son de uno', () => {
-    // Dos distritos reparten 1-1-0: bloques Alto y Medio impares, mayoría = 1.
-    expect(mayoriaBloqueImpar(huerfanosPAN(2, { 1: M(), 2: H() })).cumple).toBe(true)
+  it('no aplica con uno o dos distritos, que no conforman tres bloques', () => {
+    // El 28.5 distribuye entre «los tres bloques que se conformen». Uno reparte
+    // 1-0-0 y dos reparten 1-1-0: no se conforman tres. Exigir ahí la mayoría
+    // obligaría a encabezar por mujer todo distrito que un partido postule
+    // solo fuera del convenio.
+    for (const ambito of [
+      huerfanosPAN(1, { 1: H() }),
+      huerfanosPAN(2, { 1: H(), 2: H() }),
+      huerfanosPAN(2),
+    ]) {
+      const resultado = mayoriaBloqueImpar(ambito)
+      expect(resultado.cumple, `${ambito.distritos.length} distritos`).toBe(true)
+      expect(resultado.gravedad).toBeUndefined()
+      expect(resultado.mensaje).toContain('no se conforman los tres bloques')
+    }
   })
 
-  it('da igual en cuál de los dos bloques impares esté la mujer', () => {
-    expect(mayoriaBloqueImpar(huerfanosPAN(2, { 1: H(), 2: M() })).cumple).toBe(true)
-  })
-
-  it('es infracción si ambos bloques impares quedan sin mayoría femenina', () => {
-    const resultado = mayoriaBloqueImpar(huerfanosPAN(2, { 1: H(), 2: H() }))
-    expect(resultado.cumple).toBe(false)
-    expect(resultado.gravedad).toBe('sustitucion')
-  })
-
-  it('es pendiente mientras queden posiciones por asignar', () => {
-    expect(mayoriaBloqueImpar(huerfanosPAN(2)).gravedad).toBe('por-completar')
+  it('vuelve a aplicar con tres distritos, donde ya se conforman', () => {
+    // 1-1-1: los tres impares, así que dos deben llevar mayoría de mujeres.
+    expect(mayoriaBloqueImpar(huerfanosPAN(3, { 1: H(), 2: H(), 3: H() })).cumple).toBe(false)
+    expect(mayoriaBloqueImpar(huerfanosPAN(3, { 1: M(), 2: H(), 3: H() })).cumple).toBe(false)
+    expect(mayoriaBloqueImpar(huerfanosPAN(3, { 1: M(), 2: M(), 3: H() })).cumple).toBe(true)
   })
 
   it('no aplica cuando ningún bloque es impar', () => {

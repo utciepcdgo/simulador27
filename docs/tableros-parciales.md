@@ -32,8 +32,8 @@ compartirlas.
 
 | n | Bloques (art. 27) | Prohibidas (28.2) | Regla de mayoría | Piso (50%) | ¿Tiene solución? | Reparto mínimo | Cuota joven |
 |--:|---|---|---|--:|---|---|--:|
-| 1 | 1-0-0 | — | 28.5: Alta | 1 | sí | 1-0-0 | 0 |
-| 2 | 1-1-0 | — | 28.5: Alta o Media | 1 | sí | 0-1-0 | 0 |
+| 1 | 1-0-0 | — | — (no hay tres bloques) | 1 | sí | 1-0-0 | 0 |
+| 2 | 1-1-0 | — | — (no hay tres bloques) | 1 | sí | 0-1-0 | 0 |
 | 3 | 1-1-1 | 3 | 28.4: dos bloques | 2 | sí | 1-1-0 | 0 |
 | 4 | 2-1-1 | 4 | 28.5: Media o Baja | 2 | sí | 1-1-0 | 0 |
 | **5** | 2-2-1 | 5 | 28.5: **solo Baja** | 3 | **NO** | — | 0 |
@@ -167,7 +167,8 @@ necesidad de la lectura proporcional, y con un argumento más corto.
 **2. En el 28.5, ¿«al menos uno de dichos bloques» son los bloques impares o los tres?** Si son
 los impares, n = 5 y n = 11 son insatisfacibles por construcción. Si son los tres, la mayoría
 puede recaer en un bloque que sí la admita.
-**Tamaños afectados:** n = 1, 4, 5, 7, 10 y 11.
+**Tamaños afectados:** n = 4, 5, 7, 10 y 11. Con n = 1 la pregunta se volvió ociosa: el 28.5 ya
+no se aplica donde no se conforman los tres bloques.
 
 **3. ¿Cómo se reparte un bloque que no es de cinco?** El 26.3 dice «3 de un género y 2 del otro»
 para bloques de cinco. El 27.1.V solo dice «en proporción… y en lo que resulte aplicable». El motor

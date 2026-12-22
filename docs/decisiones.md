@@ -698,22 +698,44 @@ distritos, dos fuera, y al PAN le tocó siglar siete:
 |---|---|---|---|---|
 | Convenio de coalición | 13 | 5-4-4 | 12 y 13 | 7 |
 | PAN · fuera del convenio | 2 | 1-1-0 | ninguna | — |
-| PAN · registro | 9 | — | — | 5 |
+| PAN · registro | 15 | — | — | 7 |
 
 - El convenio de trece exige **7** porque el universo es impar y la mayoría corresponde al género
   femenino: `ceil(13/2)`.
-- El registro del PAN suma sus siete siglados más los dos huérfanos: nueve, y `ceil(9/2)` da **5**.
+- El registro del PAN suma el convenio entero más los dos huérfanos: quince. El siglado no lo
+  reparte, y con quince bastan **7**. Ver «El convenio no se reparte entre los partidos».
 - El tablero de dos huérfanos reparte 1-1-0. **El bloque Bajo queda vacío, así que el blindaje es
   matemáticamente inoperante** y el partido puede colocar mujeres en cualquiera de los dos, con
   plena libertad táctica. El dictamen lo dice con esas palabras en vez de callar.
-- Los bloques Alto y Medio son impares —de uno cada uno—, así que corre el 28.5: uno de los dos
-  debe tener mayoría femenina, y la mayoría de un bloque de uno es **una fórmula**. Con **una
-  mujer y un hombre** el tablero queda en verde; da igual en cuál de los dos vaya ella. Postular
-  mujeres en ambos solo es obligatorio si el registro consolidado lo necesita para llegar a su
-  mínimo de 5.
+- Tampoco corre ahí el 28.5, porque con dos distritos no se conforman los tres bloques. El tablero
+  de huérfanos no impone género por sí solo: lo que mande sale del registro consolidado.
 
 Queda un caso degenerado: un ámbito de cero distritos no tiene cabezas de bloque ni bloques
 impares, y las dos reglas se dan por satisfechas.
+
+### El 28.4 y el 28.5 no corren donde no se conforman tres bloques
+
+Un partido que postula por su cuenta en **un solo** distrito fuera del convenio formaba un tablero
+de uno. Sus bloques son 1-0-0, el Alto es impar, y el 28.5 pedía mayoría de mujeres: la mayoría de
+un bloque de uno es una, así que ese distrito tenía que ir encabezado por mujer **siempre**, sin
+excepción posible. Con dos distritos pasaba lo mismo en 1-1-0.
+
+Se decide que el 28.4 y el 28.5 **no aplican** cuando el ámbito no alcanza a conformar los tres
+bloques, es decir con uno o dos distritos. Los dos artículos hablan de «los tres bloques que se
+conformen», y el 27.1.II manda integrar «tres bloques conformados por un número igual de
+distritos», que con uno o dos es materialmente imposible. Donde no hay tres bloques no hay
+distribución entre bloques que regular, y sostener lo contrario convierte una regla de reparto en
+una obligación de género absoluta que la norma no enuncia en ninguna parte.
+
+**Lo que no cambia.** El piso del 23.1 sigue corriendo: `rangoParidad(1)` pide una mujer y
+`rangoParidad(2)` también, así que el reparto sugerido para esos tamaños es el mismo de antes. Un
+partido que fuera solo a la elección con un distrito seguiría necesitando encabezarlo con mujer,
+porque ahí la paridad se mide sobre su propio tablero. Lo que se corrige es el caso del partido
+coaligado: su 50% se mide en el registro consolidado, y el tablero de huérfanos ya no le impone
+género por su cuenta.
+
+El límite queda en tres distritos, donde 1-1-1 sí conforma los tres bloques y el 28.4 vuelve a
+exigir mayoría femenina en dos de ellos.
 
 ## Cambios al modelo del brief
 

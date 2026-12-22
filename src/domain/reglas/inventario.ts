@@ -129,7 +129,8 @@ export const INVENTARIO_REGLAS: readonly ReglaInventariada[] = [
     exigencia: 'condicionada',
     exige:
       'Con los tres bloques impares, que al menos dos tengan mayoría de fórmulas encabezadas por mujeres. Con uno o dos bloques impares, que al menos uno de ellos la tenga.',
-    universo: 'Los bloques de tamaño impar de un tablero de menos de quince distritos. Con los quince rige solo el 28.1, por criterio del Consejo General del 14 de diciembre de 2026.',
+    universo:
+      'Los bloques de tamaño impar de un tablero de entre tres y catorce distritos. Con los quince rige solo el 28.1, por criterio del Consejo General del 14 de diciembre de 2026; con uno o dos no se conforman los tres bloques que el artículo supone.',
     fundamento: FUNDAMENTOS.mayoriaBloqueImpar,
     nota: 'En tableros de 5 y 11 distritos choca con la prohibición del 28.2 y ningún acomodo satisface las dos. Ver el criterio «aritmeticaImposible».',
   },

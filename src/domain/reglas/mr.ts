@@ -2,6 +2,7 @@ import {nombreDe, siglasDe} from '../catalogo/partidos'
 import {
   BLOQUES,
   posicionesCabezaDeBloque,
+  conformaTresBloques,
   tamanosDeBloque,
   TOTAL_DISTRITOS,
 } from '../catalogo/rentabilidad'
@@ -284,6 +285,18 @@ export function mayoriaBloqueImpar(
     ambito: 'MR' as const,
     alcance: ambito.etiqueta,
     fundamento_legal: FUNDAMENTOS.mayoriaBloqueImpar,
+  }
+  // El 28.5 regula cómo se distribuyen las candidaturas entre «los tres
+  // bloques que se conformen». Con uno o dos distritos no se conforman tres,
+  // y exigir ahí la mayoría convertiría una regla de distribución en una
+  // obligación de género absoluta. Ver `docs/decisiones.md`.
+  const total = ambito.distritos.length
+  if (!conformaTresBloques(total)) {
+    return {
+      ...base,
+      cumple: true,
+      mensaje: `Con ${concuerda(total, 'un distrito', 'dos distritos')} no se conforman los tres bloques de competitividad, que son el supuesto de esta regla.`,
+    }
   }
   if (impares.length === 0) {
     return {
